@@ -1,47 +1,49 @@
-/* house: the default theme. Warm off-white ground, warm neutrals,
-   colour only where it means a category, system sans, light only.
+/* house: the default theme, light. Precision-instrument look derived from Linear:
+   cool near-colourless neutrals, Inter at low weights (cap 590), hairlines over shadows,
+   small radii, one accent. Dark counterpart: house-dark.css (load it under
+   prefers-color-scheme: dark; never invert these values).
    Copy this file to start a new brand; change values, never names. */
 :root {
   /* ground and containers */
-  --ds-bg: #F1EEE7;
-  --ds-surface: #FAF9F5;
-  --ds-panel: #EFEEE8;
+  --ds-bg: #F7F8F8;
+  --ds-surface: #FFFFFF;
+  --ds-panel: #F1F2F4;
   --ds-raised: #FFFFFF;
 
   /* type */
-  --ds-ink: #000000;
-  --ds-text: #33322E;
-  --ds-muted: #6A6A65;
-  --ds-line: #D8D4CB;
+  --ds-ink: #08090A;
+  --ds-text: #23252A;
+  --ds-muted: #62666D;
+  --ds-line: #E3E5E8;
 
-  /* primary action (buttons, active states) */
-  --ds-action: #1C1B18;
-  --ds-on-action: #FAF9F5;
+  /* primary action: ink in light mode (acid lime has no edge on white) */
+  --ds-action: #08090A;
+  --ds-on-action: #FFFFFF;
 
-  /* semantic pairs: pale fill + mid-tone stroke */
-  --ds-info-fill: #ECF5FC;      --ds-info-line: #6FA3D6;      /* content, data, results */
-  --ds-neutral-fill: #EFEEE8;   --ds-neutral-line: #82817B;   /* system, given */
-  --ds-note-fill: #F2F9E8;      --ds-note-line: #8CC152;      /* annotation, positive */
-  --ds-highlight-fill: #FAF3E6; --ds-highlight-line: #E0A94A; /* the step that matters */
-  --ds-danger-fill: #FBEDE9;    --ds-danger-line: #C8553D;    /* errors, negative change */
+  /* semantic pairs: pale fill + stroke at 3:1 or better on white */
+  --ds-info-fill: #EEEFFD;      --ds-info-line: #5E62E8;      /* content, data, results */
+  --ds-neutral-fill: #F1F2F4;   --ds-neutral-line: #8A8F98;   /* system, given */
+  --ds-note-fill: #EAF6EC;      --ds-note-line: #27A644;      /* annotation, positive */
+  --ds-highlight-fill: #F8FBCF; --ds-highlight-line: #7E8A00; /* the step that matters (lime) */
+  --ds-danger-fill: #FDECEB;    --ds-danger-line: #D9443F;    /* errors, negative change */
 
   /* data series, in order of use */
-  --ds-series-1: #6FA3D6;
-  --ds-series-2: #E0A94A;
-  --ds-series-3: #8CC152;
-  --ds-series-4: #82817B;
-  --ds-series-5: #C8553D;
+  --ds-series-1: #5E62E8;
+  --ds-series-2: #02A3B5;
+  --ds-series-3: #27A644;
+  --ds-series-4: #8A8F98;
+  --ds-series-5: #D9443F;
 
   /* type families and display personality */
-  --ds-font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ds-font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --ds-font-display: var(--ds-font-sans);
   --ds-font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --ds-font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
-  --ds-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ds-weight-display: 800;
-  --ds-tracking-display: -0.02em;
+  --ds-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-weight-display: 510;
+  --ds-tracking-display: -0.022em;
 
-  /* shape personality: 1 = house, 0 = square, 1.5 = soft */
-  --ds-radius-scale: 1;
+  /* shape personality: 0.5 gives 3 / 4 / 6 / 12px (badge, button, card) */
+  --ds-radius-scale: 0.5;
   color-scheme: light;
 }

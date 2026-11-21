@@ -1,0 +1,40 @@
+/* house-dark: the house theme's dark mode, on Linear's midnight surfaces
+   (void, carbon, obsidian). Acid lime is the action here. Same token names as house.css;
+   load it under @media (prefers-color-scheme: dark) or [data-theme="dark"]. */
+:root {
+  --ds-bg: #08090A;
+  --ds-surface: #0F1011;
+  --ds-panel: #161718;
+  --ds-raised: #1C1D20;
+
+  --ds-ink: #FFFFFF;
+  --ds-text: #D0D6E0;
+  --ds-muted: #8A8F98;
+  --ds-line: #23252A;
+
+  --ds-action: #E4F222;
+  --ds-on-action: #08090A;
+
+  --ds-info-fill: #1A1B33;      --ds-info-line: #8183F4;
+  --ds-neutral-fill: #161718;   --ds-neutral-line: #62666D;
+  --ds-note-fill: #0F2214;      --ds-note-line: #3CC25A;
+  --ds-highlight-fill: #22250A; --ds-highlight-line: #E4F222;
+  --ds-danger-fill: #2A1414;    --ds-danger-line: #EB5757;
+
+  --ds-series-1: #8183F4;
+  --ds-series-2: #02B8CC;
+  --ds-series-3: #3CC25A;
+  --ds-series-4: #8A8F98;
+  --ds-series-5: #EB5757;
+
+  --ds-font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --ds-font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  --ds-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-weight-display: 510;
+  --ds-tracking-display: -0.022em;
+
+  --ds-radius-scale: 0.5;
+  color-scheme: dark;
+}
