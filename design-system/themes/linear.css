@@ -1,0 +1,47 @@
+/* linear: the Linear-derived house theme of 2026-11-21 (superseded by Fryland the same day).
+   Cool near-colourless neutrals, Inter at low weights, hairlines over shadows, small radii.
+   Dark counterpart: linear-dark.css. */
+:root {
+  /* ground and containers */
+  --ds-bg: #F7F8F8;
+  --ds-surface: #FFFFFF;
+  --ds-panel: #F1F2F4;
+  --ds-raised: #FFFFFF;
+
+  /* type */
+  --ds-ink: #08090A;
+  --ds-text: #23252A;
+  --ds-muted: #62666D;
+  --ds-line: #E3E5E8;
+
+  /* primary action: ink in light mode (acid lime has no edge on white) */
+  --ds-action: #08090A;
+  --ds-on-action: #FFFFFF;
+
+  /* semantic pairs: pale fill + stroke at 3:1 or better on white */
+  --ds-info-fill: #EEEFFD;      --ds-info-line: #5E62E8;      /* content, data, results */
+  --ds-neutral-fill: #F1F2F4;   --ds-neutral-line: #8A8F98;   /* system, given */
+  --ds-note-fill: #EAF6EC;      --ds-note-line: #27A644;      /* annotation, positive */
+  --ds-highlight-fill: #F8FBCF; --ds-highlight-line: #7E8A00; /* the step that matters (lime) */
+  --ds-danger-fill: #FDECEB;    --ds-danger-line: #D9443F;    /* errors, negative change */
+
+  /* data series, in order of use */
+  --ds-series-1: #5E62E8;
+  --ds-series-2: #02A3B5;
+  --ds-series-3: #27A644;
+  --ds-series-4: #8A8F98;
+  --ds-series-5: #D9443F;
+
+  /* type families and display personality */
+  --ds-font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: var(--ds-font-sans);
+  --ds-font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --ds-font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  --ds-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-weight-display: 510;
+  --ds-tracking-display: -0.022em;
+
+  /* shape personality: 0.5 gives 3 / 4 / 6 / 12px (badge, button, card) */
+  --ds-radius-scale: 0.5;
+  color-scheme: light;
+}

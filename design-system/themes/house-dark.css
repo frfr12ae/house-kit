@@ -1,40 +1,42 @@
-/* house-dark: the house theme's dark mode, on Linear's midnight surfaces
-   (void, carbon, obsidian). Acid lime is the action here. Same token names as house.css;
-   load it under @media (prefers-color-scheme: dark) or [data-theme="dark"]. */
+/* house-dark: the Fryland design system, dark. Honey Sandstone's own dark set: warm charcoal
+   ground, light ink as the action, a deeper honey (#C4972A) as the highlight. Same token names
+   as house.css; load it under @media (prefers-color-scheme: dark) or [data-theme="dark"]. */
 :root {
-  --ds-bg: #08090A;
-  --ds-surface: #0F1011;
-  --ds-panel: #161718;
-  --ds-raised: #1C1D20;
+  --ds-bg: #1A1A19;
+  --ds-surface: #222220;
+  --ds-panel: #272725;
+  --ds-raised: #2A2A27;
 
-  --ds-ink: #FFFFFF;
-  --ds-text: #D0D6E0;
-  --ds-muted: #8A8F98;
-  --ds-line: #23252A;
+  --ds-ink: #EEEEEC;
+  --ds-text: #D6D6D2;
+  --ds-muted: #A3A39C;
+  --ds-line: #34342F;
 
-  --ds-action: #E4F222;
-  --ds-on-action: #08090A;
+  --ds-action: #EEEEEC;
+  --ds-on-action: #1A1A19;
 
-  --ds-info-fill: #1A1B33;      --ds-info-line: #8183F4;
-  --ds-neutral-fill: #161718;   --ds-neutral-line: #62666D;
-  --ds-note-fill: #0F2214;      --ds-note-line: #3CC25A;
-  --ds-highlight-fill: #22250A; --ds-highlight-line: #E4F222;
-  --ds-danger-fill: #2A1414;    --ds-danger-line: #EB5757;
+  --ds-info-fill: #1F262E;      --ds-info-line: #8FA8C2;
+  --ds-neutral-fill: #272725;   --ds-neutral-line: #8D8D85;
+  --ds-note-fill: #1F2A1A;      --ds-note-line: #8DB36F;
+  --ds-highlight-fill: #2E2612; --ds-highlight-line: #DEB54B;
+  --ds-danger-fill: #2E1716;    --ds-danger-line: #E36464;
 
-  --ds-series-1: #8183F4;
-  --ds-series-2: #02B8CC;
-  --ds-series-3: #3CC25A;
-  --ds-series-4: #8A8F98;
-  --ds-series-5: #EB5757;
+  --ds-series-1: #DEB54B;
+  --ds-series-2: #8FA8C2;
+  --ds-series-3: #8DB36F;
+  --ds-series-4: #D3A473;
+  --ds-series-5: #A3A39C;
 
-  --ds-font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --ds-font-display: var(--ds-font-sans);
-  --ds-font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --ds-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: "DM Serif Text", "Iowan Old Style", Georgia, serif;
+  --ds-font-serif: "DM Serif Text", "Iowan Old Style", Georgia, serif;
   --ds-font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
-  --ds-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ds-weight-display: 510;
-  --ds-tracking-display: -0.022em;
+  --ds-font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-weight-display: 600;
+  --ds-tracking-display: -0.015em;
 
-  --ds-radius-scale: 0.5;
+  --ds-radius-scale: 0.75;
+
+  --fr-honey: #C4972A;
   color-scheme: dark;
 }

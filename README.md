@@ -26,9 +26,12 @@ index.html                 the navigator
 design-system/
   tokens.css               spacing, type scale, radii, shadows, motion (theme-independent)
   base.css                 optional minimal reset
-  themes/house.css         default theme (light); copy it to make a brand theme
-  themes/house-dark.css    its dark mode; load under prefers-color-scheme: dark
-  themes/warm.css          the previous warm off-white house theme
+  themes/house.css         default theme: the Fryland design system, light; copy it to make a brand theme
+  themes/house-dark.css    Fryland dark; load under prefers-color-scheme: dark
+  themes/linear.css, linear-dark.css   the Linear-derived house theme (superseded 2026-11-21)
+  themes/warm.css          the earlier warm off-white house theme
+  fryland.css              Fryland component classes (.fr-*), tokens only
+  showcase.html            the Fryland design system: every token and component, light and dark
   themes/ink.css, loop.css  more demo brand themes
   themes/tech.css, creative.css, corporate.css   archetype themes
 components/<category>/     one self-contained .html file per component

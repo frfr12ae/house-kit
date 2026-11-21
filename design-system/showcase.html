@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fryland design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Text:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="themes/house.css">
+<link rel="stylesheet" href="themes/house-dark.css" id="dark-theme" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="fryland.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+  header.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--ds-bg) 92%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--ds-line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; }
+  .brand { font-family: var(--ds-font-display); font-weight: var(--ds-weight-display); font-size: 20px; color: var(--ds-ink); }
+  nav.toc { display: flex; gap: 18px; font-size: var(--ds-text-sm); overflow-x: auto; }
+  nav.toc a { color: var(--ds-muted); text-decoration: none; white-space: nowrap; }
+  nav.toc a:hover { color: var(--ds-ink); }
+  .seg { display: inline-flex; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); overflow: hidden; flex: 0 0 auto; }
+  .seg button { font: inherit; font-size: var(--ds-text-xs); font-weight: 600; padding: 7px 10px; border: 0; background: var(--ds-surface);
+    color: var(--ds-muted); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--ds-action); color: var(--ds-on-action); }
+  @media (max-width: 860px) { nav.toc { display: none; } }
+
+  .hero { padding: 72px 0 48px; }
+  .hero .fr-display { font-size: clamp(44px, 7vw, 84px); max-width: 15ch; }
+  .hero .fr-lead { margin-top: 20px; }
+  section.s { padding: 56px 0; border-top: 1px solid var(--ds-line); }
+  .s-head { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 28px; }
+  .s-head .fr-h2 { font-size: clamp(30px, 4vw, 40px); }
+  .s-head p { margin: 0; max-width: 64ch; color: var(--ds-text); }
+  h3.sub { font-family: var(--ds-font-sans); font-size: var(--ds-text-md); font-weight: 600; color: var(--ds-ink); margin: 32px 0 12px; }
+
+  .swatches { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+  .sw { border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); overflow: hidden; background: var(--ds-surface); }
+  .sw i { display: block; height: 64px; border-bottom: 1px solid var(--ds-line); }
+  .sw div { padding: 8px 10px; font-size: var(--ds-text-xs); line-height: 1.45; }
+  .sw b { display: block; color: var(--ds-ink); font-size: var(--ds-text-sm); }
+  .sw code { color: var(--ds-muted); }
+  .pairs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+  .pair { border-radius: var(--ds-radius-md); border: 1.5px solid; padding: 14px; font-size: var(--ds-text-sm); }
+  .pair b { display: block; color: var(--ds-ink); }
+  .pair code { font-size: 11px; color: var(--ds-muted); }
+
+  .spec { display: grid; grid-template-columns: 170px 1fr; gap: 6px 24px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--ds-line); }
+  .spec .meta { font-size: var(--ds-text-xs); color: var(--ds-muted); line-height: 1.5; }
+  .spec .meta b { display: block; color: var(--ds-ink); font-size: var(--ds-text-sm); }
+  @media (max-width: 640px) { .spec { grid-template-columns: 1fr; } }
+
+  .scale { display: grid; gap: 8px; }
+  .scale div { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .scale span { display: block; height: 14px; background: var(--fr-honey); border-radius: 3px; }
+  .radii, .shadows { display: flex; gap: 16px; flex-wrap: wrap; }
+  .radii div, .shadows div { width: 120px; height: 84px; background: var(--ds-surface); border: 1px solid var(--ds-line);
+    display: flex; align-items: flex-end; padding: 8px; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .shadows div { border-color: transparent; border-radius: var(--ds-radius-md); }
+
+  .demo { background: var(--ds-panel); border-radius: var(--ds-radius-lg); padding: 24px; }
+  .demo + .demo { margin-top: 16px; }
+  .fr-ph { background: linear-gradient(180deg, #b9cde0 0 42%, #8aa36a 42% 62%, #6f8a52 62%); }
+  [data-dark] .fr-ph { filter: brightness(.8); }
+
+  .diagram { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .frame { border: 1.5px solid var(--ds-neutral-line); background: var(--ds-surface); border-radius: var(--ds-radius-lg); padding: 18px;
+    display: flex; gap: 14px; align-items: center; flex-wrap: wrap; position: relative; }
+  .frame .ar { color: var(--ds-muted); }
+  .annot-wrap { display: flex; align-items: center; gap: 8px; }
+  .annot-wrap svg { flex: 0 0 auto; }
+
+  .chart { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: end; height: 180px; padding: 0 4px;
+    border-bottom: 1px solid var(--ds-ink); }
+  .chart div { border-radius: 3px 3px 0 0; position: relative; }
+  .chart div span { position: absolute; top: -20px; left: 0; right: 0; text-align: center; font-size: var(--ds-text-xs); color: var(--ds-ink); font-weight: 600; }
+  .chart-l { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; font-size: var(--ds-text-xs); color: var(--ds-muted); padding: 6px 4px 0; text-align: center; }
+
+  .sheet-wrap { overflow: hidden; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); }
+  .sheet-scale { transform-origin: top left; }
+  .sheet-demo .fr-steps .fr-step { padding: 5mm 6mm; }
+  .sheet-demo .fr-figure > .fr-ph { aspect-ratio: auto; flex: 1; min-height: 0; }
+
+  .dos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+  .dos ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; }
+  pre { background: var(--ds-panel); border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); padding: 14px 16px;
+    overflow-x: auto; font-family: var(--ds-font-mono); font-size: 12.5px; line-height: 1.6; color: var(--ds-ink); margin: 0; }
+  footer { padding: 40px 0 64px; border-top: 1px solid var(--ds-line); color: var(--ds-muted); font-size: var(--ds-text-sm); }
+</style>
+</head>
+<body class="fr">
+
+<header class="top"><div class="wrap">
+  <div class="brand">Fryland</div>
+  <nav class="toc"><a href="#principles">Principles</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Space &amp; shape</a>
+    <a href="#components">Components</a><a href="#diagrams">Diagrams &amp; data</a><a href="#print">Print page</a><a href="#use">Use</a></nav>
+  <div class="seg" role="group" aria-label="Theme"><button data-mode="auto">Auto</button><button data-mode="light">Light</button><button data-mode="dark">Dark</button></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="fr-eyebrow">Fryland design system · v1 · 21 November 2026</div>
+    <h1 class="fr-display">Quiet pages that let the work speak.</h1>
+    <p class="fr-lead">The default look for everything Fryland makes when no client brand is in play: reports, proposals, diagrams, decks and small tools. Warm white paper, white cards, a serif for headings, a calm sans for everything else, and <span class="fr-mark">one honey highlight</span> for the thing that matters.</p>
+    <div class="fr-row" style="margin-top:28px"><a class="fr-btn" href="#use">Use it in a project</a><a class="fr-btn fr-btn--secondary" href="#components">See the components</a></div>
+  </div>
+
+  <section class="s" id="principles">
+    <div class="s-head"><div class="fr-eyebrow">01</div><h2 class="fr-h2">Principles</h2></div>
+    <div class="fr-grid">
+      <div class="fr-card"><h4 class="fr-h4">Paper first</h4><p class="fr-small" style="margin:6px 0 0">Warm white ground, white cards with hairline borders. Depth comes from borders and nesting, rarely from shadows.</p></div>
+      <div class="fr-card"><h4 class="fr-h4">Two voices</h4><p class="fr-small" style="margin:6px 0 0">DM Serif Text for headings and big numbers. DM Sans for everything you read. DM Mono only for code, paths and literal data.</p></div>
+      <div class="fr-card"><h4 class="fr-h4">Black acts, honey points</h4><p class="fr-small" style="margin:6px 0 0">Actions and numbered steps are near-black. Honey yellow marks the single most important thing on a view, never more than once.</p></div>
+      <div class="fr-card"><h4 class="fr-h4">Colour means a kind</h4><p class="fr-small" style="margin:6px 0 0">Blue, grey, green, honey and red each name a category. If a colour only says "important", take it out.</p></div>
+    </div>
+  </section>
+
+  <section class="s" id="colour">
+    <div class="s-head"><div class="fr-eyebrow">02</div><h2 class="fr-h2">Colour</h2>
+      <p>Values below are read live from the active theme, so switching to dark shows the dark set. Text tokens meet 4.5:1 on every ground and fill (checked by the house-kit build); strokes meet 3:1 on white.</p></div>
+    <h3 class="sub">Ground and containers</h3><div class="swatches" data-tokens="--ds-bg:Page ground|--ds-surface:Card|--ds-panel:Recessed panel|--ds-raised:Raised surface"></div>
+    <h3 class="sub">Type and lines</h3><div class="swatches" data-tokens="--ds-ink:Headings|--ds-text:Body text|--ds-muted:Secondary text|--ds-line:Hairlines"></div>
+    <h3 class="sub">Action and highlight</h3><div class="swatches" data-tokens="--ds-action:Primary action|--ds-on-action:Text on action|--fr-honey:Honey highlight"></div>
+    <h3 class="sub">Semantic pairs</h3>
+    <div class="pairs">
+      <div class="pair" style="background:var(--ds-info-fill);border-color:var(--ds-info-line)"><b>Info</b>content, data, results<br><code>--ds-info-fill / -line</code></div>
+      <div class="pair" style="background:var(--ds-neutral-fill);border-color:var(--ds-neutral-line)"><b>Neutral</b>system, given<br><code>--ds-neutral-fill / -line</code></div>
+      <div class="pair" style="background:var(--ds-note-fill);border-color:var(--ds-note-line)"><b>Note</b>annotation, positive<br><code>--ds-note-fill / -line</code></div>
+      <div class="pair" style="background:var(--ds-highlight-fill);border-color:var(--ds-highlight-line)"><b>Highlight</b>the step that matters<br><code>--ds-highlight-fill / -line</code></div>
+      <div class="pair" style="background:var(--ds-danger-fill);border-color:var(--ds-danger-line)"><b>Danger</b>errors, negative change<br><code>--ds-danger-fill / -line</code></div>
+    </div>
+    <h3 class="sub">Data series, in order of use</h3><div class="swatches" data-tokens="--ds-series-1:Series 1|--ds-series-2:Series 2|--ds-series-3:Series 3|--ds-series-4:Series 4|--ds-series-5:Series 5"></div>
+  </section>
+
+  <section class="s" id="type">
+    <div class="s-head"><div class="fr-eyebrow">03</div><h2 class="fr-h2">Typography</h2>
+      <p>Headings are DM Serif Text set at weight 600 (the face has one weight, so the browser bolds it; this is the look approved on the terrace proposal). Hierarchy comes from size; body text never goes bold beyond 600.</p></div>
+    <div class="spec"><div class="meta"><b>Display</b>DM Serif Text · clamp 48 to 96px · lh 1.0 · -0.015em</div><div class="fr-display" style="font-size:clamp(40px,6vw,72px)">Trappe ned i haven</div></div>
+    <div class="spec"><div class="meta"><b>Heading 1</b>DM Serif Text · 56px · lh 1.02</div><div class="fr-h1" style="font-size:clamp(34px,5vw,56px)">Sauna i buskene mod vest</div></div>
+    <div class="spec"><div class="meta"><b>Heading 2</b>DM Serif Text · 40px · lh 1.08</div><div class="fr-h2" style="font-size:clamp(28px,4vw,40px)">What changes for the client</div></div>
+    <div class="spec"><div class="meta"><b>Heading 3</b>DM Serif Text · 28px · lh 1.15</div><div class="fr-h3">Three choices, in order</div></div>
+    <div class="spec"><div class="meta"><b>Heading 4</b>DM Sans 600 · 20px · lh 1.3</div><div class="fr-h4">Trappen følger saunaen</div></div>
+    <div class="spec"><div class="meta"><b>Lead</b>DM Sans 400 · 20px · lh 1.5</div><p class="fr-lead" style="margin:0">A short paragraph that opens a section and says what the reader will get from it.</p></div>
+    <div class="spec"><div class="meta"><b>Body</b>DM Sans 400 · 16px · lh 1.6 · max 68ch</div><p class="fr-body" style="margin:0">Running text sits in the warm near-black. Keep paragraphs short, put the point first, and let headings carry the structure so the page can be skimmed.</p></div>
+    <div class="spec"><div class="meta"><b>Small and label</b>DM Sans · 14px muted / 12px 600</div><div><span class="fr-small">Secondary text and captions</span><br><span class="fr-label">FIELD LABEL</span></div></div>
+    <div class="spec"><div class="meta"><b>Mono</b>DM Mono · code, paths, IDs only</div><div class="fr-mono">design-system/themes/house.css</div></div>
+    <div class="spec"><div class="meta"><b>Marker</b>.fr-mark · honey under the words</div><div>Use it once: <span class="fr-mark">the stair follows the sauna</span>.</div></div>
+  </section>
+
+  <section class="s" id="space">
+    <div class="s-head"><div class="fr-eyebrow">04</div><h2 class="fr-h2">Space and shape</h2><p>A 4px base. Radii are small and calm: 6px for cards and buttons, 9px for figures, 18px for large panels.</p></div>
+    <h3 class="sub">Spacing</h3>
+    <div class="scale" id="space-scale"></div>
+    <h3 class="sub">Radii</h3>
+    <div class="radii"><div style="border-radius:var(--ds-radius-sm)">sm · badge</div><div style="border-radius:var(--ds-radius-md)">md · card, button</div><div style="border-radius:var(--ds-radius-lg)">lg · figure</div><div style="border-radius:var(--ds-radius-xl)">xl · panel</div><div style="border-radius:var(--ds-radius-pill)">pill</div></div>
+    <h3 class="sub">Elevation</h3>
+    <div class="shadows"><div style="box-shadow:none;border:1px solid var(--ds-line)">hairline (default)</div><div style="box-shadow:var(--ds-shadow-sm)">shadow sm</div><div style="box-shadow:var(--ds-shadow-md)">shadow md · menus</div><div style="box-shadow:var(--ds-shadow-lg)">shadow lg · dialogs</div></div>
+  </section>
+
+  <section class="s" id="components">
+    <div class="s-head"><div class="fr-eyebrow">05</div><h2 class="fr-h2">Components</h2><p>All classes live in <code>fryland.css</code> and read only <code>--ds-*</code> tokens.</p></div>
+
+    <h3 class="sub">Buttons · .fr-btn</h3>
+    <div class="demo fr-row" style="align-items:center"><button class="fr-btn">Primary</button><button class="fr-btn fr-btn--secondary">Secondary</button><button class="fr-btn fr-btn--ghost">Ghost</button><button class="fr-btn fr-btn--sm">Small</button><button class="fr-btn" disabled>Disabled</button></div>
+
+    <h3 class="sub">Pills, badges and step numbers</h3>
+    <div class="demo fr-stack">
+      <div class="fr-row" style="gap:8px"><span class="fr-pill fr-pill--on">Sauna 6</span><span class="fr-pill">Sauna 7</span><span class="fr-pill">Ingen sauna</span></div>
+      <div class="fr-row" style="gap:8px"><span class="fr-badge">Neutral</span><span class="fr-badge fr-badge--info">Info</span><span class="fr-badge fr-badge--note">Approved</span><span class="fr-badge fr-badge--highlight">Decide</span><span class="fr-badge fr-badge--danger">Blocked</span></div>
+      <div class="fr-row" style="gap:8px"><span class="fr-num">1</span><span class="fr-num">2</span><span class="fr-num">3</span></div>
+    </div>
+
+    <h3 class="sub">Steps · .fr-steps</h3>
+    <div class="demo"><div class="fr-steps">
+      <div class="fr-step"><span class="fr-num">1</span><div><b>Sauna</b><span>none, west (6) or east (7)</span></div></div><div class="fr-arrow">→</div>
+      <div class="fr-step"><span class="fr-num">2</span><div><b>The stair follows</b><span>6 from the east, 7 from the west</span></div></div><div class="fr-arrow">→</div>
+      <div class="fr-step"><span class="fr-num">3</span><div><b>Skirting under the stair</b><span>with or without</span></div></div></div></div>
+
+    <h3 class="sub">Facts · .fr-facts</h3>
+    <div class="demo"><div class="fr-facts">
+      <div class="fr-fact"><b>Placement</b><span>Bushes at the west edge of the lawn</span></div>
+      <div class="fr-fact"><b>Stair</b><span>From the east (option 3)</span></div>
+      <div class="fr-fact"><b>Garden steps</b><span>5 up, about 6.2 m</span></div>
+      <div class="fr-fact"><b>Platform 3.8 x 2.8 m</b><span>Up to 1.0 m above ground</span></div></div></div>
+
+    <h3 class="sub">Cards, stats and figures</h3>
+    <div class="demo fr-stack">
+      <div class="fr-grid">
+        <div class="fr-stat"><b>16</b><span>risers, 174 mm each</span></div>
+        <div class="fr-stat"><b>4.2 m</b><span>stair run from the east</span></div>
+        <div class="fr-stat"><b>1.2 m</b><span>highest platform edge</span></div>
+      </div>
+      <div class="fr-grid">
+        <figure class="fr-figure"><div class="fr-ph"></div><figcaption><b>6</b> · sauna in the bushes to the west, page 3</figcaption></figure>
+        <figure class="fr-figure"><div class="fr-ph"></div><figcaption><b>7</b> · sauna further down to the east, page 4</figcaption></figure>
+      </div>
+      <div class="fr-card fr-card--raised"><h4 class="fr-h4">Raised card</h4><p class="fr-small" style="margin:6px 0 0">Only for things that float above the page: menus, popovers, a dialog.</p></div>
+    </div>
+
+    <h3 class="sub">Notes and callouts</h3>
+    <div class="demo fr-stack">
+      <div class="fr-note"><b>Open for both</b>grass or gravel between the garden steps · wood or stone for the steps</div>
+      <div class="fr-callout"><b>Decision needed.</b> The sauna position decides which side the stair comes from.</div>
+      <div class="fr-callout fr-callout--danger"><b>Blocked.</b> The drawing set still shows stair A.</div>
+    </div>
+
+    <h3 class="sub">Table · .fr-table</h3>
+    <div class="demo" style="overflow-x:auto"><table class="fr-table">
+      <thead><tr><th>Option</th><th>Stair from</th><th class="n">Risers</th><th class="n">Run</th><th>Status</th></tr></thead>
+      <tbody><tr><td>1</td><td>West</td><td class="n">18</td><td class="n">4.8 m</td><td><span class="fr-badge">Open</span></td></tr>
+      <tr><td>3</td><td>East</td><td class="n">16</td><td class="n">4.2 m</td><td><span class="fr-badge fr-badge--highlight">Preferred</span></td></tr>
+      <tr><td>5</td><td>East, sauna deck</td><td class="n">16</td><td class="n">4.2 m</td><td><span class="fr-badge fr-badge--danger">Dropped</span></td></tr></tbody></table></div>
+
+    <h3 class="sub">Forms</h3>
+    <div class="demo"><div class="fr-grid">
+      <div class="fr-field"><label for="f1">Project name</label><input class="fr-input" id="f1" value="Terrasse Jukkerupvænge 28"><small>Shown on every page header.</small></div>
+      <div class="fr-field"><label for="f2">Option</label><select class="fr-input" id="f2"><option>Sauna 6, stair from the east</option><option>Sauna 7, stair from the west</option></select></div>
+      <div class="fr-field"><label>Include</label><label class="fr-check"><input type="checkbox" checked> Skirting under the stair</label><label class="fr-check"><input type="checkbox"> Railing on the platform</label></div>
+    </div></div>
+  </section>
+
+  <section class="s" id="diagrams">
+    <div class="s-head"><div class="fr-eyebrow">06</div><h2 class="fr-h2">Diagrams and data</h2><p>Boxes take one semantic pair each. Commentary sits outside the frame in a green box and points in with a thin green arrow.</p></div>
+    <div class="demo diagram">
+      <div class="frame">
+        <div class="fr-box">input.csv</div><span class="ar">→</span><div class="fr-box fr-box--highlight">dedupe()</div><span class="ar">→</span><div class="fr-box fr-box--info">results.json</div><div class="fr-box fr-box--danger">errors.log</div>
+      </div>
+      <div class="annot-wrap"><svg width="44" height="16" viewBox="0 0 44 16" aria-hidden="true"><path d="M43 8H3M9 2L3 8l6 6" fill="none" stroke="var(--ds-note-line)" stroke-width="1.5"/></svg>
+        <div class="fr-annot">The honey step is the only one that changes.</div></div>
+    </div>
+    <h3 class="sub">Bar chart, series in order</h3>
+    <div class="demo">
+      <div class="chart">
+        <div style="height:82%;background:var(--ds-series-1)"><span>41</span></div><div style="height:64%;background:var(--ds-series-2)"><span>32</span></div>
+        <div style="height:50%;background:var(--ds-series-3)"><span>25</span></div><div style="height:30%;background:var(--ds-series-4)"><span>15</span></div>
+        <div style="height:18%;background:var(--ds-series-5)"><span>9</span></div></div>
+      <div class="chart-l"><span>Series 1</span><span>Series 2</span><span>Series 3</span><span>Series 4</span><span>Series 5</span></div>
+    </div>
+  </section>
+
+  <section class="s" id="print">
+    <div class="s-head"><div class="fr-eyebrow">07</div><h2 class="fr-h2">Print page</h2><p><code>.fr-sheet</code> is an A3 landscape page, the format of the terrace proposal. Print with headless Chrome and give web fonts time to load (<code>--virtual-time-budget=15000</code>). Print is always light.</p></div>
+    <div class="sheet-wrap" id="sheet-wrap"><div class="sheet-scale" id="sheet-scale">
+      <div class="fr-sheet sheet-demo">
+        <div class="fr-eyebrow" style="font-size:13pt">Terrasse i to niveauer · Jukkerupvænge 28 · forslag til drøftelse, ikke ansøgt</div>
+        <h1 class="fr-h1" style="font-size:46pt">Trappe ned i haven og sauna</h1>
+        <div class="fr-steps">
+          <div class="fr-step"><span class="fr-num">1</span><div><b>Sauna</b><span>ingen, mod vest (6) eller mod øst (7)</span></div></div><div class="fr-arrow">→</div>
+          <div class="fr-step"><span class="fr-num">2</span><div><b>Trappen følger saunaen</b><span>sauna 6 fra øst, sauna 7 fra vest</span></div></div><div class="fr-arrow">→</div>
+          <div class="fr-step"><span class="fr-num">3</span><div><b>Inddækning under trappen</b><span>med eller uden</span></div></div></div>
+        <div style="display:flex;gap:8mm;flex:1;min-height:0">
+          <figure class="fr-figure" style="flex:1"><div class="fr-ph"></div><figcaption><b>6</b> · sauna i buskene mod vest, side 3</figcaption></figure>
+          <figure class="fr-figure" style="flex:1"><div class="fr-ph"></div><figcaption><b>7</b> · sauna længere nede mod øst, side 4</figcaption></figure></div>
+        <div class="fr-note"><b>Åbent for begge</b>græs eller grus mellem havetrinnene · træ eller sten til trinnene</div>
+      </div></div></div>
+  </section>
+
+  <section class="s" id="use">
+    <div class="s-head"><div class="fr-eyebrow">08</div><h2 class="fr-h2">Use it</h2><p>Fryland is house-kit's default theme. Load four stylesheets and the fonts; then use the classes or the raw tokens.</p></div>
+<pre>&lt;link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&amp;family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&amp;family=DM+Serif+Text:ital@0;1&amp;display=swap" rel="stylesheet"&gt;
+&lt;link rel="stylesheet" href="design-system/tokens.css"&gt;
+&lt;link rel="stylesheet" href="design-system/themes/house.css"&gt;
+&lt;link rel="stylesheet" href="design-system/themes/house-dark.css" media="(prefers-color-scheme: dark)"&gt;
+&lt;link rel="stylesheet" href="design-system/fryland.css"&gt;
+&lt;body class="fr"&gt; ... &lt;/body&gt;</pre>
+    <div class="dos" style="margin-top:24px">
+      <div class="fr-card"><h4 class="fr-h4">Do</h4><ul class="fr-small" style="color:var(--ds-text)">
+        <li>One honey highlight per view, and one serif display element.</li><li>Black for actions and step numbers.</li>
+        <li>Hairline borders and nesting before shadows.</li><li>Captions under figures, facts as label over value.</li>
+        <li>Keep photos at their real proportions when the subject sits near an edge.</li></ul></div>
+      <div class="fr-card"><h4 class="fr-h4">Don't</h4><ul class="fr-small" style="color:var(--ds-text)">
+        <li>Honey as text colour or as a line on white (1.45:1).</li><li>Serif for body text or UI labels.</li>
+        <li>Cool blue-grey grounds, or colour used only for emphasis.</li><li>Radii above 18px, or pill-shaped cards.</li>
+        <li>Dark mode made by inverting the light tokens; use house-dark.css.</li></ul></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Fryland design system · house-kit <code>design-system/</code> · theme based on Honey Sandstone (21st.dev, serafimcloud) · rules in workOS <code>resources/taste/DESIGN-SYSTEM.md</code></div></footer>
+
+<script>
+  // theme switch: auto follows the OS, light/dark force it. Stored per browser only.
+  const dark = document.getElementById('dark-theme');
+  const btns = document.querySelectorAll('.seg button');
+  function apply(mode) {
+    dark.media = mode === 'dark' ? 'all' : mode === 'light' ? 'not all' : '(prefers-color-scheme: dark)';
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    requestAnimationFrame(() => setTimeout(fillSwatches, 30));
+  }
+  let saved = 'auto'; try { saved = localStorage.getItem('fr-theme') || 'auto'; } catch (e) {}
+  btns.forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('fr-theme', b.dataset.mode); } catch (e) {} apply(b.dataset.mode); }));
+
+  function fillSwatches() {
+    const cs = getComputedStyle(document.documentElement);
+    document.querySelectorAll('.swatches').forEach(el => {
+      el.innerHTML = el.dataset.tokens.split('|').map(t => { const [k, label] = t.split(':');
+        const v = cs.getPropertyValue(k).trim();
+        return `<div class="sw"><i style="background:var(${k})"></i><div><b>${label}</b><code>${k}</code><br><code>${v}</code></div></div>`; }).join('');
+    });
+    const sc = document.getElementById('space-scale');
+    sc.innerHTML = [1,2,3,4,5,6,7,8,9,10].map(i => { const v = cs.getPropertyValue('--ds-space-' + i).trim();
+      return `<div><code>--ds-space-${i}</code><span style="width:${v}"></span></div>`; }).join('');
+  }
+  function fitSheet() {
+    const wrap = document.getElementById('sheet-wrap'), s = document.getElementById('sheet-scale'), sheet = s.firstElementChild;
+    const k = wrap.clientWidth / sheet.offsetWidth; s.style.transform = `scale(${k})`; wrap.style.height = (sheet.offsetHeight * k) + 'px';
+  }
+  apply(saved); fitSheet(); window.addEventListener('resize', fitSheet);
+  document.fonts && document.fonts.ready.then(fitSheet);
+</script>
+</body>
+</html>

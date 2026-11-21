@@ -1,49 +1,52 @@
-/* house: the default theme, light. Precision-instrument look derived from Linear:
-   cool near-colourless neutrals, Inter at low weights (cap 590), hairlines over shadows,
-   small radii, one accent. Dark counterpart: house-dark.css (load it under
-   prefers-color-scheme: dark; never invert these values).
+/* house: the Fryland design system, light (default since 2026-11-21).
+   Based on the Honey Sandstone theme (21st.dev, serafimcloud). Warm white ground, white cards,
+   near-black text and actions, DM Serif Text headings over DM Sans, honey yellow as the one
+   highlight. Dark counterpart: house-dark.css. Showcase: design-system/showcase.html.
    Copy this file to start a new brand; change values, never names. */
 :root {
   /* ground and containers */
-  --ds-bg: #F7F8F8;
+  --ds-bg: #F8F8F7;
   --ds-surface: #FFFFFF;
-  --ds-panel: #F1F2F4;
+  --ds-panel: #F6F3EE;
   --ds-raised: #FFFFFF;
 
   /* type */
-  --ds-ink: #08090A;
-  --ds-text: #23252A;
-  --ds-muted: #62666D;
-  --ds-line: #E3E5E8;
+  --ds-ink: #1D1D1B;
+  --ds-text: #33332F;
+  --ds-muted: #6E6E68;
+  --ds-line: #E7E4DD;
 
-  /* primary action: ink in light mode (acid lime has no edge on white) */
-  --ds-action: #08090A;
-  --ds-on-action: #FFFFFF;
+  /* primary action: near-black, never honey */
+  --ds-action: #2C2C2C;
+  --ds-on-action: #F8F8F7;
 
   /* semantic pairs: pale fill + stroke at 3:1 or better on white */
-  --ds-info-fill: #EEEFFD;      --ds-info-line: #5E62E8;      /* content, data, results */
-  --ds-neutral-fill: #F1F2F4;   --ds-neutral-line: #8A8F98;   /* system, given */
-  --ds-note-fill: #EAF6EC;      --ds-note-line: #27A644;      /* annotation, positive */
-  --ds-highlight-fill: #F8FBCF; --ds-highlight-line: #7E8A00; /* the step that matters (lime) */
-  --ds-danger-fill: #FDECEB;    --ds-danger-line: #D9443F;    /* errors, negative change */
+  --ds-info-fill: #EEF2F6;      --ds-info-line: #5A7590;      /* content, data, results */
+  --ds-neutral-fill: #F5F5F0;   --ds-neutral-line: #8D8D85;   /* system, given */
+  --ds-note-fill: #EFF4EA;      --ds-note-line: #6B8F4E;      /* annotation, positive */
+  --ds-highlight-fill: #FFF3CC; --ds-highlight-line: #A8801C; /* the step that matters (honey) */
+  --ds-danger-fill: #FDF0EF;    --ds-danger-line: #DB3837;    /* errors, negative change */
 
   /* data series, in order of use */
-  --ds-series-1: #5E62E8;
-  --ds-series-2: #02A3B5;
-  --ds-series-3: #27A644;
-  --ds-series-4: #8A8F98;
-  --ds-series-5: #D9443F;
+  --ds-series-1: #A8801C;
+  --ds-series-2: #5A7590;
+  --ds-series-3: #6B8F4E;
+  --ds-series-4: #B9875A;
+  --ds-series-5: #8D8D85;
 
   /* type families and display personality */
-  --ds-font-sans: "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --ds-font-display: var(--ds-font-sans);
-  --ds-font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --ds-font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --ds-font-display: "DM Serif Text", "Iowan Old Style", Georgia, serif;
+  --ds-font-serif: "DM Serif Text", "Iowan Old Style", Georgia, serif;
   --ds-font-hand: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
-  --ds-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --ds-weight-display: 510;
-  --ds-tracking-display: -0.022em;
+  --ds-font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ds-weight-display: 600;
+  --ds-tracking-display: -0.015em;
 
-  /* shape personality: 0.5 gives 3 / 4 / 6 / 12px (badge, button, card) */
-  --ds-radius-scale: 0.5;
+  /* shape personality: 0.75 gives 4.5 / 6 / 9 / 18px (badge, card and button, figure, panel) */
+  --ds-radius-scale: 0.75;
+
+  /* Fryland-only: the honey highlight itself (markers, focus, the one emphasised thing) */
+  --fr-honey: #FFD061;
   color-scheme: light;
 }
