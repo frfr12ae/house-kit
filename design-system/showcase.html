@@ -20,7 +20,7 @@
   .brand { font-family: var(--ds-font-display); font-weight: var(--ds-weight-display); font-size: 20px; color: var(--ds-ink); }
   nav.toc { display: flex; gap: 18px; font-size: var(--ds-text-sm); overflow-x: auto; }
   nav.toc a { color: var(--ds-muted); text-decoration: none; white-space: nowrap; }
-  nav.toc a:hover { color: var(--ds-ink); }
+  @media (hover: hover) { nav.toc a:hover { color: var(--ds-ink); } }
   .seg { display: inline-flex; border: 1px solid var(--ds-line); border-radius: var(--ds-radius-md); overflow: hidden; flex: 0 0 auto; }
   .seg button { font: inherit; font-size: var(--ds-text-xs); font-weight: 600; padding: 7px 10px; border: 0; background: var(--ds-surface);
     color: var(--ds-muted); cursor: pointer; }
