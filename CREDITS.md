@@ -262,7 +262,10 @@ Code adapted from other projects keeps its license. The full texts are in [LICEN
 | [Scroll report shell](components/reports/scroll-report-shell.html) | reports | Original | Frederik | MIT |
 | [Stat strip](components/reports/stat-strip.html) | reports | Original | Frederik | MIT |
 | [Timeline](components/reports/timeline.html) | reports | Original | Frederik | MIT |
+| [Agent best practices](components/skills/agent-best-practices.html) | skills | Inspired by [Best practices for Claude Code, Anthropic](https://code.claude.com/docs/en/best-practices); Inspired by [Skill authoring best practices, Anthropic](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices); Inspired by [All Code Is Slop (Except Mine), Lauren Tan](https://www.youtube.com/watch?v=O_zcc6Xl12g); Inspired by [Karpathy-inspired guidelines, multica-ai](https://github.com/multica-ai/andrej-karpathy-skills) | Frederik | MIT |
 | [Communicator](components/skills/communicator.html) | skills | Inspired by [Barbara Minto, The Pyramid Principle](https://www.barbaraminto.com); Inspired by [Chip and Dan Heath, Made to Stick](https://heathbrothers.com); Inspired by [Diátaxis](https://diataxis.fr) | Frederik | MIT |
+| [Session wrap-up](components/skills/session-wrap-up.html) | skills | Original | Frederik | MIT |
+| [Verify before done](components/skills/verify-before-done.html) | skills | Original | Frederik | MIT |
 | [Workspace audit](components/skills/workspace-audit.html) | skills | Inspired by [Interpretable Context Methodology, Van Clief and McDermott](https://arxiv.org/abs/2603.16021); Inspired by [icm-architect](https://github.com/RinDig/icm-architect) | Frederik | MIT |
 | [Annotation kit](components/social/annotation-kit.html) | social | Original | Frederik | MIT |
 | [Carousel cover](components/social/carousel-cover.html) | social | Original | Frederik | MIT |
