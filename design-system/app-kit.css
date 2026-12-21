@@ -197,7 +197,7 @@
 & .c-check label { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
 & .c-check input { margin: 0 !important; }
 & .c-act { width: 52px; text-align: end; }
-& .only-sm { display: none; }
+@container (min-width: 700.02px) { & .only-sm { display: none !important; } } /* must beat rules like ".list small" */
 & .cell-link { display: inline-block; padding-block: 2px; font-weight: 600; color: var(--ds-ink); text-decoration-color: var(--ds-neutral-line); }
 @media (hover: hover) {
   & tbody tr:hover { background: color-mix(in srgb, var(--ds-panel) 60%, transparent); }

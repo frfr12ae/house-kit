@@ -131,7 +131,7 @@ function createApp(root, cfg) {
   };
   // Text someone typed but has not sent yet also survives, and so does the position of inner scrollers. fresh: a new page, so nothing carries over.
   const drafts = (host) => new Map($$('input[name],textarea[name],select[name]', host).filter((el) => !/^(range|checkbox|radio|hidden)$/.test(el.type)).map((el) => [[el.form && el.form.dataset.act, el.form && el.form.dataset.id, el.name].join('|'), el]));
-  const edited = (el) => (el.options ? ![...el.options].some((o) => o.selected && o.defaultSelected) && [...el.options].some((o) => o.defaultSelected) : el.value !== el.defaultValue);
+  const edited = (el) => (el.options ? el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)) : el.value !== el.defaultValue);
   const SCROLLS = '.table, .board, .seg, .tabs, nav, .scroll';
   const paint = (host, html, fresh) => {
     const a = document.activeElement;

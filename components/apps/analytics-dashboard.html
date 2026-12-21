@@ -211,7 +211,7 @@
   .c-analytics-dashboard .c-check label { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
   .c-analytics-dashboard .c-check input { margin: 0 !important; }
   .c-analytics-dashboard .c-act { width: 52px; text-align: end; }
-  .c-analytics-dashboard .only-sm { display: none; }
+  @container (min-width: 700.02px) { .c-analytics-dashboard .only-sm { display: none !important; } } /* must beat rules like ".list small" */
   .c-analytics-dashboard .cell-link { display: inline-block; padding-block: 2px; font-weight: 600; color: var(--ds-ink); text-decoration-color: var(--ds-neutral-line); }
   @media (hover: hover) {
     .c-analytics-dashboard tbody tr:hover { background: color-mix(in srgb, var(--ds-panel) 60%, transparent); }
@@ -559,7 +559,7 @@
     };
     // Text someone typed but has not sent yet also survives, and so does the position of inner scrollers. fresh: a new page, so nothing carries over.
     const drafts = (host) => new Map($$('input[name],textarea[name],select[name]', host).filter((el) => !/^(range|checkbox|radio|hidden)$/.test(el.type)).map((el) => [[el.form && el.form.dataset.act, el.form && el.form.dataset.id, el.name].join('|'), el]));
-    const edited = (el) => (el.options ? ![...el.options].some((o) => o.selected && o.defaultSelected) && [...el.options].some((o) => o.defaultSelected) : el.value !== el.defaultValue);
+    const edited = (el) => (el.options ? el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)) : el.value !== el.defaultValue);
     const SCROLLS = '.table, .board, .seg, .tabs, nav, .scroll';
     const paint = (host, html, fresh) => {
       const a = document.activeElement;
