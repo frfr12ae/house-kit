@@ -263,6 +263,7 @@ Code adapted from other projects keeps its license. The full texts are in [LICEN
 | [Stat strip](components/reports/stat-strip.html) | reports | Original | Frederik | MIT |
 | [Timeline](components/reports/timeline.html) | reports | Original | Frederik | MIT |
 | [Communicator](components/skills/communicator.html) | skills | Inspired by [Barbara Minto, The Pyramid Principle](https://www.barbaraminto.com); Inspired by [Chip and Dan Heath, Made to Stick](https://heathbrothers.com); Inspired by [Diátaxis](https://diataxis.fr) | Frederik | MIT |
+| [Workspace audit](components/skills/workspace-audit.html) | skills | Inspired by [Interpretable Context Methodology, Van Clief and McDermott](https://arxiv.org/abs/2603.16021); Inspired by [icm-architect](https://github.com/RinDig/icm-architect) | Frederik | MIT |
 | [Annotation kit](components/social/annotation-kit.html) | social | Original | Frederik | MIT |
 | [Carousel cover](components/social/carousel-cover.html) | social | Original | Frederik | MIT |
 | [Carousel end](components/social/carousel-end.html) | social | Original | Frederik | MIT |
