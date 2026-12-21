@@ -65,7 +65,8 @@
 
   /* layout helpers */
   .c-analytics-dashboard .grid { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 240px)), 1fr)); }
-    .c-analytics-dashboard .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-analytics-dashboard .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-analytics-dashboard .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* four numbers: 4, then 2 by 2, then 1, never 3 and 1 */
   .c-analytics-dashboard .cols { display: grid; gap: var(--ds-space-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .c-analytics-dashboard .stack { display: grid; align-content: start; gap: var(--ds-space-4); min-width: 0; }
   .c-analytics-dashboard .stack.tight { gap: var(--ds-space-2); }
@@ -272,6 +273,7 @@
   .c-analytics-dashboard details[open] > summary::after { transform: rotate(225deg); }
   .c-analytics-dashboard details > div { padding-bottom: var(--ds-space-4); max-width: 68ch; }
 
+  @container (max-width: 1100px) { .c-analytics-dashboard .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @container (max-width: 900px) {
     .c-analytics-dashboard .cols { grid-template-columns: minmax(0, 1fr); }
   }
@@ -287,6 +289,8 @@
     .c-analytics-dashboard .dl dd { margin-bottom: var(--ds-space-3); }
     .c-analytics-dashboard .dlg > footer .btn { flex: 1; }
   }
+
+  @container (max-width: 480px) { .c-analytics-dashboard .grid.four { grid-template-columns: minmax(0, 1fr); } }
 
   /* high contrast mode drops every fill: keep the ones that carry data or state, and outline the current item */
   @media (forced-colors: active) {
@@ -346,8 +350,8 @@
   .c-analytics-dashboard .cohort tbody th { text-align: start; white-space: nowrap; }
   .c-analytics-dashboard .cohort td { min-width: 48px; background: color-mix(in srgb, var(--ds-series-2) var(--v), var(--ds-surface)); color: var(--ds-ink); }
   .c-analytics-dashboard .cohort td.none { background: none; }
-  .c-analytics-dashboard .funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-3); }
-  .c-analytics-dashboard .funnel li { display: grid; grid-template-rows: auto 160px auto; gap: var(--ds-space-2); min-width: 0; }
+  .c-analytics-dashboard .funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto 160px auto; gap: var(--ds-space-2) var(--ds-space-3); }
+  .c-analytics-dashboard .funnel li { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }
   .c-analytics-dashboard .funnel .tube { display: flex; align-items: flex-end; border-radius: var(--ds-radius-md); background: var(--ds-panel); overflow: hidden; }
   .c-analytics-dashboard .funnel .tube i { width: 100%; height: var(--h); background: var(--ds-series-2); }
   .c-analytics-dashboard .funnel li.is-worst .tube i { background: var(--ds-series-1); }
@@ -369,8 +373,8 @@
   @container (max-width: 700px) {
     .c-analytics-dashboard .top { padding-inline: var(--ds-space-4); gap: var(--ds-space-2); }
     .c-analytics-dashboard .chart > svg { height: 200px; }
-    .c-analytics-dashboard .funnel { grid-template-columns: minmax(0, 1fr); }
-    .c-analytics-dashboard .funnel li { grid-template-rows: auto 14px auto; }
+    .c-analytics-dashboard .funnel { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--ds-space-3); }
+    .c-analytics-dashboard .funnel li { grid-row: auto; grid-template-rows: auto 14px auto; gap: var(--ds-space-2); }
     .c-analytics-dashboard .funnel .tube i { width: var(--h); height: 100%; }
     .c-analytics-dashboard .stepper li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .c-analytics-dashboard .stepper li[aria-current] span { position: static; width: auto; height: auto; clip-path: none; }
@@ -928,7 +932,7 @@
         const k = (l, key, f) => kpi(l, f(t[key]), S.compare ? vs + f(p[key]) : span(), S.compare ? delta(t[key], p[key]) : '');
         const bad = D.sources.find((s) => s.state === 'bad');
         return '<div class="page">' + pageHead('Overview', 'Traffic and sign-ups for northwind.example, ' + span() + '.', btn('Export days', 'export-days', { icon: 'download' })) + filters(true) + (bad ? note('<b>' + bad.name + ' is not sending data.</b> ' + bad.detail + '. <a href="#/sources" data-nav="sources" class="strong">Fix it in Data sources</a>', 'bad', 'alert') : '') +
-          '<div class="grid" style="--min:210px">' + k('Visitors', 'visitors', num) + k('Sign-ups', 'signups', num) + k('Conversion', 'conv', (v) => pct(v, 2)) + k('New revenue', 'revenue', money) + '</div>' +
+          '<div class="grid four">' + k('Visitors', 'visitors', num) + k('Sign-ups', 'signups', num) + k('Conversion', 'conv', (v) => pct(v, 2)) + k('New revenue', 'revenue', money) + '</div>' +
           card(cardHead('Visitors per day', span(), '<div class="row wrap"><ul class="keys"><li><i class="key" style="--c:var(--ds-series-1)"></i>Desktop</li><li><i class="key" style="--c:var(--ds-series-2)"></i>Mobile</li>' + (S.compare ? '<li><i class="key dash"></i>Previous period</li>' : '') + '</ul>' + btn(S.asTable ? 'Show chart' : 'Show table', 'as-table', { cls: 'sm' }) + '</div>') + (S.asTable ? dayTable() : chart())) +
           '<div class="cols">' + card(cardHead('Sign-ups by channel', 'Where new accounts came from', '<a href="#/acquisition" data-nav="acquisition" class="strong">Acquisition</a>') + bars(split(t.signups))) + card(cardHead('Goals for December', '', '<a href="#/goals" data-nav="goals" class="strong">All goals</a>') + '<ul class="list">' + D.goals.slice(0, 3).map((g) => { const v = metric(g.metric); return '<li><div class="grow stack tight"><div class="row"><b class="grow">' + esc(g.name) + '</b><span class="num">' + pct(v / g.target, 0) + '</span></div>' + meter((v / g.target) * 100, g.name + ': ' + pct(v / g.target, 0)) + '</div></li>'; }).join('') + '</ul>') + '</div></div>';
       }, mount: () => { if (A.$('.chart')) read(S.range - 1, false); } },

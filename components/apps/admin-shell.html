@@ -67,7 +67,8 @@
 
   /* layout helpers */
   .c-admin-shell .grid { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 240px)), 1fr)); }
-    .c-admin-shell .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-admin-shell .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-admin-shell .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* four numbers: 4, then 2 by 2, then 1, never 3 and 1 */
   .c-admin-shell .cols { display: grid; gap: var(--ds-space-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .c-admin-shell .stack { display: grid; align-content: start; gap: var(--ds-space-4); min-width: 0; }
   .c-admin-shell .stack.tight { gap: var(--ds-space-2); }
@@ -274,6 +275,7 @@
   .c-admin-shell details[open] > summary::after { transform: rotate(225deg); }
   .c-admin-shell details > div { padding-bottom: var(--ds-space-4); max-width: 68ch; }
 
+  @container (max-width: 1100px) { .c-admin-shell .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @container (max-width: 900px) {
     .c-admin-shell .cols { grid-template-columns: minmax(0, 1fr); }
   }
@@ -289,6 +291,8 @@
     .c-admin-shell .dl dd { margin-bottom: var(--ds-space-3); }
     .c-admin-shell .dlg > footer .btn { flex: 1; }
   }
+
+  @container (max-width: 480px) { .c-admin-shell .grid.four { grid-template-columns: minmax(0, 1fr); } }
 
   /* high contrast mode drops every fill: keep the ones that carry data or state, and outline the current item */
   @media (forced-colors: active) {
@@ -997,7 +1001,7 @@
         const active = D.users.filter((u) => u.status === 'Active').length; const late = D.tasks.filter(isLate); const open = D.tasks.filter((t) => t.lane !== 'Done').length; const done = D.setup.filter((s) => s[1]).length; const mx = Math.max(...D.signups.map((s) => s[1])); const inv = D.invoices.filter((i) => i.status === 'Open');
         return '<div class="page">' + pageHead('Welcome back, Maja', 'What changed in Northwind Studio, and what is waiting for you.', btn('New task', 'new-task', { cls: 'primary', icon: 'plus' })) +
           (late.length ? note('<b>' + plural(late.length, { one: '{n} task is overdue', other: '{n} tasks are overdue' }) + '.</b> ' + esc(late[0].title) + ' was due ' + day(late[0].due) + '. ' + link('tasks', '', 'Open tasks', 'strong'), 'warn', 'clock') : '') +
-          '<div class="grid" style="--min:200px">' + kpi('Active users', num(active), 'of ' + D.users.length + ' in the workspace') + kpi('Open tasks', num(open), plural(late.length, { one: '{n} overdue', other: '{n} overdue' })) + kpi('New customers', num(101), 'in December, 92 in November', tag('↑ 9.8%', 'good')) + kpi('To pay', money(inv.reduce((s, i) => s + i.amount, 0)), plural(inv.length, { one: '{n} open invoice', other: '{n} open invoices' })) + '</div>' +
+          '<div class="grid four">' + kpi('Active users', num(active), 'of ' + D.users.length + ' in the workspace') + kpi('Open tasks', num(open), plural(late.length, { one: '{n} overdue', other: '{n} overdue' })) + kpi('New customers', num(101), 'in December, 92 in November', tag('↑ 9.8%', 'good')) + kpi('To pay', money(inv.reduce((s, i) => s + i.amount, 0)), plural(inv.length, { one: '{n} open invoice', other: '{n} open invoices' })) + '</div>' +
           '<div class="cols">' + card(cardHead('New customers', 'Per month, 2026') + '<ul class="cols-v">' + D.signups.map(([m, v]) => '<li><span class="num">' + v + '</span><i style="--h:' + ((v / mx) * 100).toFixed(1) + '%"></i><small>' + m + '</small></li>').join('') + '</ul>') +
           card(cardHead('Set up your workspace', done + ' of ' + D.setup.length + ' done') + meter((done / D.setup.length) * 100, done + ' of ' + D.setup.length + ' steps done', 'var(--ds-series-3)') + '<ul class="list steps" style="margin-top:16px">' + D.setup.map(([t, ok]) => '<li class="' + (ok ? 'is-done' : '') + '">' + dot(ok ? 'ok' : 'off', ok ? 'Done' : 'To do') + '<b class="grow">' + t + '</b></li>').join('') + '</ul>') + '</div>' +
           '<div class="cols">' + card(cardHead('Next up', 'Open tasks by due date', link('tasks', '', 'All tasks', 'strong')) + '<ul class="list">' + D.tasks.filter((t) => t.lane !== 'Done').sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4).map((t) => '<li>' + avatar((user(t.who) || { name: '? ?' }).name) + '<div class="grow"><b>' + esc(t.title) + '</b><small>' + (isLate(t) ? 'Overdue, ' : 'Due ') + day(t.due) + '</small></div>' + tag(t.lane, t.lane === 'In review' ? 'info' : '') + '</li>').join('') + '</ul>') +
@@ -1030,7 +1034,12 @@
     const appList = () => { const q = S.appQ.trim().toLowerCase(); const l = D.apps.filter((a) => (!S.appCat || a.cat === S.appCat) && (!q || (a.name + a.text).toLowerCase().includes(q))); return l.length ? '<ul class="grid">' + l.map((a) => '<li class="card stack"><div class="row"><span class="logo" aria-hidden="true">' + a.name[0] + '</span><div class="grow"><h2>' + a.name + '</h2><span class="s">' + a.cat + '</span></div>' + (a.on ? tag('Connected', 'good') : '') + '</div><p class="muted">' + a.text + '</p><div>' + btn(a.on ? 'Disconnect' : 'Connect', 'app-toggle', { id: a.id, cls: 'sm', attrs: { 'aria-label': (a.on ? 'Disconnect ' : 'Connect ') + a.name } }) + '</div></li>').join('') + '</ul>' : empty({ title: 'No apps match', text: 'Try another word or category.', act: 'app-reset', label: 'Show all apps', primary: false }); };
     const faqList = () => { const q = S.helpQ.trim().toLowerCase(); const l = FAQ.filter((f) => f.join(' ').toLowerCase().includes(q)); return l.map(([, t, a]) => '<details' + (q && l.length < 3 ? ' open' : '') + '><summary>' + t + '</summary><div>' + a + '</div></details>').join('') || '<p class="muted">No answer matches “' + esc(S.helpQ) + '”. Write to support below.</p>'; };
     const unread = () => { const n = D.chats.reduce((s, c) => s + c.unread, 0); root.querySelectorAll('[data-unread]').forEach((el) => { el.innerHTML = n ? '<span class="tag warn">' + n + '<span class="sr"> unread</span></span>' : ''; }); };
-    const density = () => { A.app.classList.toggle('is-compact', D.prefs.density === 'compact'); root.classList.toggle('is-collapsed', D.prefs.side === 'rail'); A.$('[data-act="toggle-side"]').setAttribute('aria-expanded', String(D.prefs.side === 'open')); };
+    const density = () => { A.app.classList.toggle('is-compact', D.prefs.density === 'compact'); sidebar(); };
+    // the sidebar is a choice on wide screens, an icon rail in between (it can be opened), and a drawer on phones
+    let midOpen = false;
+    const band = () => (root.offsetWidth > 960 ? 'wide' : root.offsetWidth > 700 ? 'mid' : 'phone');
+    const sidebar = () => { const b = band(); const open = b === 'wide' ? D.prefs.side === 'open' : b === 'mid' && midOpen; root.classList.toggle('is-collapsed', b !== 'phone' && !open); A.$('[data-act="toggle-side"]').setAttribute('aria-expanded', String(open)); };
+    new ResizeObserver(sidebar).observe(root);
     root.dataset.n = [...document.querySelectorAll('.c-admin-shell')].indexOf(root);
 
     A = createApp(root, {
@@ -1089,7 +1098,8 @@
         'change-plan': () => A.dialog({ title: 'Change plan', wide: true, ok: 'Change plan', body: radios('Plan', 'plan', PLANS.map(([n, t, p]) => [n, n + ', ' + money(p), t]), D.plan, { hideLegend: true }) + '<p class="muted small">Upgrades start now. Downgrades start on 1 January.</p>', onOk: (v) => { if (v.plan === D.plan) return true; if (v.plan === 'Starter' && D.users.length > 5) return { top: 'Starter allows 5 users and you have ' + D.users.length + '. Remove users first, or choose another plan.' }; D.plan = v.plan; A.render(); A.toast('You are now on ' + v.plan); return true; } }),
         'replace-card': () => A.dialog({ title: 'Replace card', ok: 'Continue', text: 'Card details are entered on your payment provider’s own page, never here.', onOk: () => { A.emit('replace-card'); } }),
         'toggle-side': () => {
-          if (root.offsetWidth > 700) { D.prefs.side = D.prefs.side === 'open' ? 'rail' : 'open'; density(); return; }
+          const b = band(); if (b === 'mid') { midOpen = !midOpen; sidebar(); return; }
+          if (b === 'wide') { D.prefs.side = D.prefs.side === 'open' ? 'rail' : 'open'; density(); return; }
           const side = A.$('.side'); const home = side.parentElement;
           A.dialog({ title: 'Menu', sheet: true, cls: 'start', onOpen: (d) => { A.$('.dlg-body', d).append(side); A.$('.nav a[aria-current], .nav a', side).focus(); }, onClose: () => home.prepend(side) });
         },

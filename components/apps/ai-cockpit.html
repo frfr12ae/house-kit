@@ -65,7 +65,8 @@
 
   /* layout helpers */
   .c-ai-cockpit .grid { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 240px)), 1fr)); }
-    .c-ai-cockpit .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-ai-cockpit .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-ai-cockpit .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } /* four numbers: 4, then 2 by 2, then 1, never 3 and 1 */
   .c-ai-cockpit .cols { display: grid; gap: var(--ds-space-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .c-ai-cockpit .stack { display: grid; align-content: start; gap: var(--ds-space-4); min-width: 0; }
   .c-ai-cockpit .stack.tight { gap: var(--ds-space-2); }
@@ -272,6 +273,7 @@
   .c-ai-cockpit details[open] > summary::after { transform: rotate(225deg); }
   .c-ai-cockpit details > div { padding-bottom: var(--ds-space-4); max-width: 68ch; }
 
+  @container (max-width: 1100px) { .c-ai-cockpit .grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @container (max-width: 900px) {
     .c-ai-cockpit .cols { grid-template-columns: minmax(0, 1fr); }
   }
@@ -287,6 +289,8 @@
     .c-ai-cockpit .dl dd { margin-bottom: var(--ds-space-3); }
     .c-ai-cockpit .dlg > footer .btn { flex: 1; }
   }
+
+  @container (max-width: 480px) { .c-ai-cockpit .grid.four { grid-template-columns: minmax(0, 1fr); } }
 
   /* high contrast mode drops every fill: keep the ones that carry data or state, and outline the current item */
   @media (forced-colors: active) {
@@ -979,7 +983,7 @@
         const n = D.needs.length; const bad = D.needs.filter((x) => x.state === 'bad').length; const news = D.knowledge.filter((k) => k.fresh);
         return '<div class="page"><section class="card needs' + (n ? '' : ' is-clear') + '"><h1 tabindex="-1">' + (n ? plural(n, { one: '{n} thing needs you', other: '{n} things need you' }) : 'All clear') + '</h1><p style="margin-bottom:12px">' + (n ? bad + ' failing, ' + (n - bad) + ' to look at' : 'Nothing needs you right now.') + '</p>' + (n ? '<ul class="list">' + D.needs.map((x, i) => '<li>' + dot(x.state) + '<div class="grow"><b>' + esc(x.where) + '</b><small>' + esc(x.what) + '</small></div>' + btn(x.fix || 'Open', 'fix', { id: i, cls: 'sm', attrs: { 'aria-label': (x.fix || 'Open') + ', ' + x.where } }) + '</li>').join('') + '</ul>' : '') + '</section>' +
           '<form class="ask" data-act="ask-home" novalidate><input class="in" name="q" aria-label="Ask your OS" placeholder="What did I ship for Atlas this week?" autocomplete="off">' + btn('Ask', null, { type: 'submit', cls: 'primary' }) + '</form>' +
-          '<div class="grid" style="--min:270px">' + card(cardHead('Today') + '<div class="stack">' + D.today.map((b) => '<div><h3 style="margin-bottom:4px">' + b.label + '</h3>' + (b.items.some((x) => x[0]) ? '<dl class="when">' + b.items.map(([t, x]) => '<dt>' + t + '</dt><dd>' + esc(x) + '</dd>').join('') + '</dl>' : '<ul>' + b.items.map((x) => '<li>' + esc(x[1]) + '</li>').join('') + '</ul>') + '</div>').join('') + '</div>') +
+          '<div class="grid four">' + card(cardHead('Today') + '<div class="stack">' + D.today.map((b) => '<div><h3 style="margin-bottom:4px">' + b.label + '</h3>' + (b.items.some((x) => x[0]) ? '<dl class="when">' + b.items.map(([t, x]) => '<dt>' + t + '</dt><dd>' + esc(x) + '</dd>').join('') + '</dl>' : '<ul>' + b.items.map((x) => '<li>' + esc(x[1]) + '</li>').join('') + '</ul>') + '</div>').join('') + '</div>') +
           card(cardHead('Waiting for approval', '', link('approvals', '', 'Review', 'strong')) + (D.approvals.length ? '<ul class="list">' + D.approvals.map((a) => '<li><div class="grow"><b>' + esc(a.title) + '</b><small>' + a.agent + ', ' + a.kind.toLowerCase() + '</small></div></li>').join('') + '</ul>' : '<p class="muted">No requests. Agents can keep working.</p>')) +
           card(cardHead('New in knowledge', '', link('knowledge', '', 'Read', 'strong')) + (news.length ? '<ul class="list">' + news.map((k) => '<li><div class="grow">' + link('knowledge', k.id, k.title) + '<small>' + k.kind + ', ' + k.when + '</small></div></li>').join('') + '</ul>' : '<p class="muted">You are up to date.</p>')) +
           card(cardHead('Shipped this week', '', link('outputs', '', 'Outputs', 'strong')) + '<ul class="list">' + D.outputs.slice(0, 3).map((o) => '<li><div class="grow"><b>' + esc(o.title) + '</b><small>' + by('projects', o.project).name + ', ' + o.when + '</small></div>' + tag(o.kind) + '</li>').join('') + '</ul>') + '</div>' +
