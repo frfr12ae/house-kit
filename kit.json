@@ -43,7 +43,7 @@
           "id": "apps",
           "label": "App screens",
           "icon": "apps",
-          "blurb": "Whole screens to start an internal tool from: an admin shell, an analytics dashboard and an AI OS cockpit, each driven by one data object."
+          "blurb": "Whole multi-page apps to start an internal tool from: an admin app, an analytics app and an AI OS cockpit. Each has working navigation, tables, forms, dialogs and empty, loading and error states, driven by one data object."
         },
         {
           "id": "email",

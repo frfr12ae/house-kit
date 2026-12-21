@@ -15,6 +15,17 @@ This repo is a library of copy-paste UI components on one design system. Use it 
 4. In a framework project (React, Vue, Svelte, Astro), convert to an idiomatic component with the same class names and tokens. Move the IIFE's work into the framework's mount hook.
 5. Keep the credit comment, and replace placeholder copy with real content.
 
+## Starting an app from an App screen
+
+`components/apps/*.html` are multi-page apps in one file. Pick by shell: `admin-shell` (sidebar, for records and settings), `analytics-dashboard` (top navigation, for reading numbers), `ai-cockpit` (icon rail and a bottom bar on phones, for agents and daily work). Then:
+
+1. When the app is the whole page, set `--app-h: 100dvh` on the root and add `data-router="hash"` for real addresses, Back and page titles. Leave both off when it is embedded.
+2. Replace the data object, then delete the pages you do not need from `pages` and their links in the navigation. Keep `notFound`.
+3. Return a promise from `load(page, id)` to get the skeleton and the error page with a retry for free.
+4. Save real changes by listening for the `app:<type>` events on the root. The cockpit also sends `cockpit:run` with `{ job }`.
+
+Nothing is stored and there is no sign-in: the sign-in, reset and security pages are interface only.
+
 ## Adding a component
 
 Follow [CONTRIBUTING.md](CONTRIBUTING.md) exactly, then run `node scripts/build.mjs` and fix every lint error. Credit any source honestly with `@source`; never copy code whose license does not allow it. Do not use en or em dashes; the lint rejects them.

@@ -1,302 +1,1017 @@
 <!--
-@title Analytics dashboard
-@description A full analytics screen: tabs, a 7, 30 or 90 day range that drives everything, four KPI cards with change badges, an interactive stacked area chart with a hover readout, a channel bar chart, recent conversions and a top pages table. Swap series() for your own data.
-@tags analytics, dashboard, kpi, area chart, metrics, traffic, shadcn, app screen
+@title Analytics app
+@description A complete analytics app in one block: overview, acquisition, audience with cohort retention, funnel, content with page details, live view, goals, scheduled reports with a step-by-step builder, and data sources. One range, segment and comparison filter drives every number, and every chart works from the keyboard and as a table. Swap series() for your own data.
+@tags analytics, dashboard, kpi, area chart, cohort, retention, funnel, goals, reports, wizard, live, metrics, traffic, boilerplate, shadcn, app screen
 @preview fill
-@height 1080
+@height 860
 @featured true
 @added 2026-11-02
 @source shadcn/ui dashboard example and chart-area-interactive | https://ui.shadcn.com/blocks | inspired-by
+@source WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/patterns/ | inspired-by
+@source Carbon Design System, empty states and loading | https://carbondesignsystem.com/patterns/loading-pattern/ | inspired-by
 -->
 <style>
+  /* app-kit:css */
+  /* app-kit: shared interface layer for the app screens. Edit design-system/app-kit.css, then run
+     scripts/build.mjs: it copies this into every component that carries the app-kit markers.
+     ".c-analytics-dashboard" stands for the component's root class. */
   .c-analytics-dashboard {
-    padding: var(--ds-space-6) var(--ds-space-5);
-    background: var(--ds-bg);
+    position: relative;
+    height: var(--app-h, 860px); /* set --app-h: 100dvh when the screen is the whole page */
     border: var(--ds-hairline) solid var(--ds-line);
     border-radius: var(--ds-radius-lg);
+    background: var(--ds-bg);
+    color: var(--ds-text);
     font-family: var(--ds-font-sans);
     font-size: var(--ds-text-sm);
-    color: var(--ds-text);
+    line-height: 1.5;
+    overflow: hidden;
     container-type: inline-size;
   }
-  .c-analytics-dashboard button { font: inherit; color: inherit; }
-  .c-analytics-dashboard button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
-  .c-analytics-dashboard .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); margin-bottom: var(--ds-space-5); }
-  .c-analytics-dashboard h2 { margin: 0; font-size: var(--ds-text-xl); font-weight: 700; letter-spacing: -0.01em; color: var(--ds-ink); }
-  .c-analytics-dashboard .head p { margin: var(--ds-space-1) 0 0; color: var(--ds-muted); }
-  .c-analytics-dashboard .seg { display: inline-flex; padding: 3px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel); }
-  .c-analytics-dashboard .seg button { padding: 5px var(--ds-space-3); border: 0; border-radius: var(--ds-radius-sm); background: transparent; font-weight: 600; color: var(--ds-muted); cursor: pointer; white-space: nowrap; }
-  .c-analytics-dashboard .seg button[aria-pressed="true"], .c-analytics-dashboard .seg button[aria-selected="true"] { background: var(--ds-raised); color: var(--ds-ink); box-shadow: var(--ds-shadow-sm); }
-  .c-analytics-dashboard .tabs { margin-bottom: var(--ds-space-5); }
-  .c-analytics-dashboard [role="tabpanel"][hidden] { display: none; }
+  .c-analytics-dashboard .app { --ctl: 36px; --row: var(--ds-space-3); --field-line: var(--ds-neutral-line); position: relative; height: 100%; }
+  .c-analytics-dashboard .app.is-compact { --ctl: 32px; --row: 6px; }
+  .c-analytics-dashboard *, .c-analytics-dashboard *::before, .c-analytics-dashboard *::after { box-sizing: border-box; }
+  .c-analytics-dashboard [hidden] { display: none !important; }
+  .c-analytics-dashboard button, .c-analytics-dashboard input, .c-analytics-dashboard select, .c-analytics-dashboard textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  .c-analytics-dashboard h1, .c-analytics-dashboard h2, .c-analytics-dashboard h3, .c-analytics-dashboard h4, .c-analytics-dashboard p, .c-analytics-dashboard ul, .c-analytics-dashboard ol, .c-analytics-dashboard dl, .c-analytics-dashboard dd, .c-analytics-dashboard figure, .c-analytics-dashboard fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .c-analytics-dashboard ul, .c-analytics-dashboard ol { list-style: none; }
+  .c-analytics-dashboard a { color: inherit; text-underline-offset: 3px; }
+  .c-analytics-dashboard svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .c-analytics-dashboard .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .c-analytics-dashboard :focus-visible { outline: 2px solid var(--ds-info-line); outline-offset: 2px; box-shadow: none; border-radius: var(--ds-radius-sm); }
+  .c-analytics-dashboard [tabindex="-1"]:focus-visible { outline: none; }
+  .c-analytics-dashboard .skip { position: absolute; inset-block-start: var(--ds-space-2); inset-inline-start: var(--ds-space-2); z-index: 60; padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-md); background: var(--ds-action); color: var(--ds-on-action); font-weight: 600; transform: translateY(-200%); }
+  .c-analytics-dashboard .skip:focus { transform: none; }
 
-  .c-analytics-dashboard .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-4); margin-bottom: var(--ds-space-4); }
-  .c-analytics-dashboard .card { min-width: 0; padding: var(--ds-space-5); background: var(--ds-raised); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); }
-  .c-analytics-dashboard .kpi .top { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); color: var(--ds-muted); }
-  .c-analytics-dashboard .kpi .val { margin: var(--ds-space-2) 0 var(--ds-space-3); font-size: var(--ds-text-xl); font-weight: 700; letter-spacing: -0.01em; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
-  .c-analytics-dashboard .kpi .foot { margin: 0; font-size: var(--ds-text-xs); color: var(--ds-muted); }
-  .c-analytics-dashboard .delta { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border: var(--ds-hairline) solid var(--ds-note-line); border-radius: var(--ds-radius-pill); background: var(--ds-note-fill); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
-  .c-analytics-dashboard .delta.down { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
+  /* page frame */
+  .c-analytics-dashboard .view { min-width: 0; min-height: 0; overflow-y: auto; scroll-padding-block: var(--ds-space-6); overscroll-behavior: contain; }
+  .c-analytics-dashboard .page { max-width: 1240px; margin-inline: auto; padding: var(--ds-space-6) var(--ds-space-5) var(--ds-space-8); display: grid; gap: var(--ds-space-5); align-content: start; }
+  .c-analytics-dashboard .page > * { min-width: 0; }
+  .c-analytics-dashboard .page.narrow { max-width: 780px; }
+  .c-analytics-dashboard .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); }
+  .c-analytics-dashboard .head > div:first-child { min-width: 0; flex: 1 1 280px; }
+  .c-analytics-dashboard h1 { font-family: var(--ds-font-display); font-size: var(--ds-text-xl); font-weight: var(--ds-weight-display); letter-spacing: var(--ds-tracking-display); line-height: 1.2; color: var(--ds-ink); text-wrap: balance; overflow-wrap: anywhere; }
+  .c-analytics-dashboard h2 { font-size: var(--ds-text-md); font-weight: 600; line-height: 1.3; color: var(--ds-ink); }
+  .c-analytics-dashboard h3 { font-size: var(--ds-text-sm); font-weight: 600; line-height: 1.4; color: var(--ds-ink); }
+  .c-analytics-dashboard .lead { margin-top: var(--ds-space-1); color: var(--ds-muted); max-width: 68ch; text-wrap: pretty; }
+  .c-analytics-dashboard .actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+  .c-analytics-dashboard .muted { color: var(--ds-muted); }
+  .c-analytics-dashboard .small { font-size: var(--ds-text-xs); }
+  .c-analytics-dashboard .num { font-variant-numeric: tabular-nums; }
+  .c-analytics-dashboard .strong { color: var(--ds-ink); font-weight: 600; }
+  .c-analytics-dashboard .card-head a.strong { padding-block: 2px; min-height: 24px; display: inline-block; }
+  .c-analytics-dashboard code, .c-analytics-dashboard .mono { font-family: var(--ds-font-mono); font-size: 0.92em; color: var(--ds-ink); overflow-wrap: anywhere; }
+  .c-analytics-dashboard kbd { padding: 1px 6px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-panel); font-family: var(--ds-font-mono); font-size: 11px; color: var(--ds-muted); }
 
-  .c-analytics-dashboard .card h3 { margin: 0; font-size: var(--ds-text-md); font-weight: 700; color: var(--ds-ink); }
-  .c-analytics-dashboard .card .sub { margin: 2px 0 0; color: var(--ds-muted); }
-  .c-analytics-dashboard .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); margin-bottom: var(--ds-space-4); }
-  .c-analytics-dashboard .legend { display: flex; gap: var(--ds-space-4); margin: 0; padding: 0; list-style: none; color: var(--ds-muted); }
-  .c-analytics-dashboard .legend li { display: inline-flex; align-items: center; gap: 6px; }
-  .c-analytics-dashboard .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  /* layout helpers */
+  .c-analytics-dashboard .grid { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 240px)), 1fr)); }
+    .c-analytics-dashboard .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-analytics-dashboard .cols { display: grid; gap: var(--ds-space-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .c-analytics-dashboard .stack { display: grid; align-content: start; gap: var(--ds-space-4); min-width: 0; }
+  .c-analytics-dashboard .stack.tight { gap: var(--ds-space-2); }
+  .c-analytics-dashboard .row { display: flex; align-items: center; gap: var(--ds-space-3); min-width: 0; }
+  .c-analytics-dashboard .row.wrap { flex-wrap: wrap; }
+  .c-analytics-dashboard .row > .grow { flex: 1; min-width: 0; }
+  .c-analytics-dashboard .end { margin-inline-start: auto; }
 
-  .c-analytics-dashboard .chart { position: relative; }
-  .c-analytics-dashboard .chart svg { display: block; width: 100%; height: 260px; overflow: visible; }
-  .c-analytics-dashboard .grid line { stroke: var(--ds-line); stroke-dasharray: 3 4; }
-  .c-analytics-dashboard .axis { position: absolute; inset: 0; pointer-events: none; font-size: 11px; color: var(--ds-muted); font-variant-numeric: tabular-nums; }
-  .c-analytics-dashboard .axis span { position: absolute; line-height: 1; white-space: nowrap; }
-  .c-analytics-dashboard .axis .yl { left: 0; width: 32px; text-align: right; transform: translateY(-50%); }
-  .c-analytics-dashboard .axis .xl { bottom: 2px; transform: translateX(-50%); }
-  .c-analytics-dashboard .area-a { fill: color-mix(in srgb, var(--ds-series-1) 28%, transparent); }
-  .c-analytics-dashboard .line-a { fill: none; stroke: var(--ds-series-1); stroke-width: 2; }
-  .c-analytics-dashboard .area-b { fill: color-mix(in srgb, var(--ds-series-2) 30%, transparent); }
-  .c-analytics-dashboard .line-b { fill: none; stroke: var(--ds-series-2); stroke-width: 2; }
-  .c-analytics-dashboard .cross { stroke: var(--ds-ink); stroke-width: 1; opacity: 0; }
-  .c-analytics-dashboard .chart.is-hover .cross { opacity: .35; }
-  .c-analytics-dashboard .tip { position: absolute; top: 0; z-index: 2; min-width: 150px; padding: var(--ds-space-2) var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); font-size: var(--ds-text-xs); pointer-events: none; opacity: 0; transition: opacity var(--ds-dur-fast) var(--ds-ease); }
-  .c-analytics-dashboard .chart.is-hover .tip { opacity: 1; }
-  .c-analytics-dashboard .tip b { display: block; margin-bottom: 4px; color: var(--ds-ink); }
-  .c-analytics-dashboard .tip div { display: flex; align-items: center; gap: 6px; }
-  .c-analytics-dashboard .tip i { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
-  .c-analytics-dashboard .tip span { margin-left: auto; padding-left: var(--ds-space-3); color: var(--ds-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* cards */
+  .c-analytics-dashboard .card { padding: var(--ds-space-5); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); min-width: 0; }
+  .c-analytics-dashboard .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-2) var(--ds-space-4); margin-bottom: var(--ds-space-4); }
+  .c-analytics-dashboard .card-head p { color: var(--ds-muted); }
+  .c-analytics-dashboard .kpi .lab { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); color: var(--ds-muted); }
+  .c-analytics-dashboard .kpi .lab h2 { font-size: inherit; font-weight: 400; color: inherit; }
+  .c-analytics-dashboard .kpi .val { margin-block: var(--ds-space-2) var(--ds-space-1); font-size: var(--ds-text-xl); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+  .c-analytics-dashboard .kpi .foot { font-size: var(--ds-text-xs); color: var(--ds-muted); }
 
-  .c-analytics-dashboard .split { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--ds-space-4); margin-top: var(--ds-space-4); }
-  .c-analytics-dashboard .bars { display: grid; gap: var(--ds-space-3); margin: 0; padding: 0; list-style: none; }
-  .c-analytics-dashboard .bars li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 64px; align-items: center; gap: var(--ds-space-3); }
-  .c-analytics-dashboard .bars .track { height: 10px; border-radius: var(--ds-radius-pill); background: var(--ds-panel); overflow: hidden; }
-  .c-analytics-dashboard .bars .fill { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--ds-series-1); transition: width var(--ds-dur-slow) var(--ds-ease); }
-  .c-analytics-dashboard .bars .n { text-align: right; color: var(--ds-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .c-analytics-dashboard .people { display: grid; gap: var(--ds-space-4); margin: 0; padding: 0; list-style: none; }
-  .c-analytics-dashboard .people li { display: flex; align-items: center; gap: var(--ds-space-3); }
-  .c-analytics-dashboard .av { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--ds-info-fill); border: var(--ds-hairline) solid var(--ds-info-line); font-size: var(--ds-text-xs); font-weight: 700; color: var(--ds-ink); }
-  .c-analytics-dashboard .people b { display: block; color: var(--ds-ink); font-weight: 600; }
-  .c-analytics-dashboard .people small { color: var(--ds-muted); font-size: var(--ds-text-xs); }
-  .c-analytics-dashboard .people .amt { margin-left: auto; color: var(--ds-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* list: rows inside a card or on their own */
+  .c-analytics-dashboard .list > li { display: flex; align-items: center; gap: var(--ds-space-3); padding-block: var(--row); border-top: var(--ds-hairline) solid var(--ds-line); min-width: 0; }
+  .c-analytics-dashboard .list > li:first-child { border-top: 0; padding-top: 0; }
+  .c-analytics-dashboard .list > li:last-child { padding-bottom: 0; }
+  .c-analytics-dashboard .list .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .c-analytics-dashboard .list b, .c-analytics-dashboard .t { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .list small, .c-analytics-dashboard .s { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-analytics-dashboard .dl { display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); gap: var(--ds-space-3) var(--ds-space-4); }
+  .c-analytics-dashboard .dl dt { color: var(--ds-muted); }
+  .c-analytics-dashboard .dl dd { color: var(--ds-ink); overflow-wrap: anywhere; }
 
+  /* buttons */
+  .c-analytics-dashboard .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: var(--ctl); padding: 6px var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease), scale var(--ds-dur-fast) var(--ds-ease); }
+  .c-analytics-dashboard .btn:has(> svg:first-child) { padding-inline-start: 14px; }
+  .c-analytics-dashboard .btn.primary { background: var(--ds-action); border-color: var(--ds-action); color: var(--ds-on-action); }
+  .c-analytics-dashboard .btn.danger { background: var(--ds-danger-fill); border-color: var(--ds-danger-line); }
+  .c-analytics-dashboard .btn.quiet { border-color: transparent; background: transparent; color: var(--ds-text); }
+  .c-analytics-dashboard .btn.sm { min-height: max(28px, calc(var(--ctl) - 6px)); padding: 3px var(--ds-space-3); font-size: var(--ds-text-xs); }
+  .c-analytics-dashboard .btn:not(:disabled):active, .c-analytics-dashboard .icon-btn:not(:disabled):active { scale: 0.96; }
+  .c-analytics-dashboard .btn:disabled, .c-analytics-dashboard .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .c-analytics-dashboard .btn[aria-busy="true"] { cursor: progress; }
+  .c-analytics-dashboard .icon-btn { display: grid; place-items: center; width: var(--ctl); height: var(--ctl); flex: none; padding: 0; border: var(--ds-hairline) solid transparent; border-radius: var(--ds-radius-md); background: transparent; color: var(--ds-muted); cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease), scale var(--ds-dur-fast) var(--ds-ease); }
+  .c-analytics-dashboard .icon-btn.line { border-color: var(--ds-neutral-line); background: var(--ds-raised); }
+  .c-analytics-dashboard .link { padding: 2px 0; min-height: 24px; border: 0; background: none; color: var(--ds-ink); font-weight: 600; text-align: start; text-decoration: underline; text-decoration-color: var(--ds-neutral-line); text-underline-offset: 3px; cursor: pointer; }
+  @media (hover: hover) {
+    .c-analytics-dashboard .btn:not(:disabled):hover, .c-analytics-dashboard .icon-btn:not(:disabled):hover { background: var(--ds-panel); color: var(--ds-ink); }
+    .c-analytics-dashboard .btn.primary:not(:disabled):hover { background: color-mix(in srgb, var(--ds-action) 88%, var(--ds-bg)); color: var(--ds-on-action); }
+    .c-analytics-dashboard .btn.danger:not(:disabled):hover { background: color-mix(in srgb, var(--ds-danger-fill) 85%, var(--ds-danger-line)); }
+    .c-analytics-dashboard .link:hover { text-decoration-color: currentColor; }
+  }
+
+  /* status */
+  .c-analytics-dashboard .tag { align-self: center; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-pill); background: var(--ds-neutral-fill); font-size: var(--ds-text-xs); font-weight: 600; line-height: 1.5; color: var(--ds-ink); white-space: nowrap; }
+  .c-analytics-dashboard .tag.good { background: var(--ds-note-fill); border-color: var(--ds-note-line); }
+  .c-analytics-dashboard .tag.info { background: var(--ds-info-fill); border-color: var(--ds-info-line); }
+  .c-analytics-dashboard .tag.warn { background: var(--ds-highlight-fill); border-color: var(--ds-highlight-line); }
+  .c-analytics-dashboard .tag.bad { background: var(--ds-danger-fill); border-color: var(--ds-danger-line); }
+  .c-analytics-dashboard .dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--ds-note-line); }
+  .c-analytics-dashboard .dot.warn { background: var(--ds-highlight-line); border-radius: 2px; }
+  .c-analytics-dashboard .dot.bad { background: var(--ds-danger-line); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .c-analytics-dashboard .dot.off { background: transparent; border: 2px solid var(--ds-neutral-line); }
+  .c-analytics-dashboard .av { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: var(--ds-hairline) solid var(--ds-info-line); border-radius: 50%; background: var(--ds-info-fill); font-size: 11px; font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .av.lg { width: 56px; height: 56px; font-size: var(--ds-text-md); }
+  .c-analytics-dashboard .note { display: flex; align-items: flex-start; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); }
+  .c-analytics-dashboard .note > svg { margin-top: 2px; }
+  .c-analytics-dashboard .note.warn { border-color: var(--ds-highlight-line); background: var(--ds-highlight-fill); }
+  .c-analytics-dashboard .note.bad { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
+  .c-analytics-dashboard .meter { display: block; height: 8px; border-radius: var(--ds-radius-pill); background: color-mix(in srgb, var(--ds-neutral-line) 25%, var(--ds-surface)); overflow: hidden; }
+  .c-analytics-dashboard .meter > i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--c, var(--ds-series-2)); transition: width var(--ds-dur-slow) var(--ds-ease); }
+  .c-analytics-dashboard .bars > li { display: grid; grid-template-columns: minmax(84px, 130px) minmax(0, 1fr) minmax(52px, auto); align-items: center; gap: var(--ds-space-3); padding-block: 5px; }
+  .c-analytics-dashboard .bars .num { text-align: end; color: var(--ds-ink); font-weight: 600; }
+
+  /* forms */
+  .c-analytics-dashboard .form { display: grid; gap: var(--ds-space-5); }
+  .c-analytics-dashboard .field { display: grid; gap: 6px; min-width: 0; }
+  .c-analytics-dashboard .field > label, .c-analytics-dashboard .legend { padding: 0; font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .field .hint { font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-analytics-dashboard .field .err { display: flex; gap: 6px; font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .field .err::before { content: "!"; display: grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--ds-danger-line); font-size: 11px; line-height: 1; }
+  .c-analytics-dashboard .in { width: 100%; min-height: var(--ctl); padding: 6px var(--ds-space-3); border: var(--ds-hairline) solid var(--field-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); }
+  .c-analytics-dashboard .in::placeholder { color: var(--ds-muted); opacity: 1; }
+  .c-analytics-dashboard .in[aria-invalid="true"] { border-color: var(--ds-danger-line); box-shadow: inset 0 0 0 1px var(--ds-danger-line); }
+  .c-analytics-dashboard textarea.in { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .c-analytics-dashboard select.in { width: auto; max-width: 100%; }
+  .c-analytics-dashboard .field select.in { width: 100%; }
+  .c-analytics-dashboard .two { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
+  .c-analytics-dashboard .check { display: flex; align-items: flex-start; gap: var(--ds-space-3); padding-block: 6px; cursor: pointer; }
+  .c-analytics-dashboard .check small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-analytics-dashboard .check b { font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard input[type="checkbox"]:not([role="switch"]), .c-analytics-dashboard input[type="radio"] { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--ds-action); }
+  .c-analytics-dashboard input[role="switch"] { appearance: none; position: relative; width: 38px; height: 22px; flex: none; margin: 0; border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-pill); background: var(--ds-panel); cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease); }
+  .c-analytics-dashboard input[role="switch"]::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ds-neutral-line); transition: translate var(--ds-dur-fast) var(--ds-ease); }
+  .c-analytics-dashboard input[role="switch"]:checked { background: var(--ds-action); border-color: var(--ds-action); }
+  .c-analytics-dashboard input[role="switch"]:checked::after { translate: 16px 0; background: var(--ds-on-action); }
+  .c-analytics-dashboard input[role="switch"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  .c-analytics-dashboard .set { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-5); padding-block: var(--ds-space-3); border-top: var(--ds-hairline) solid var(--ds-line); cursor: pointer; }
+  .c-analytics-dashboard .set:first-of-type { border-top: 0; }
+  .c-analytics-dashboard .set b { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .set small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-analytics-dashboard .choices { display: grid; gap: var(--ds-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 180px)), 1fr)); }
+  .c-analytics-dashboard .choice { display: flex; gap: var(--ds-space-3); padding: var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); cursor: pointer; }
+  .c-analytics-dashboard .choice:has(:checked) { border-color: var(--ds-action); box-shadow: inset 0 0 0 1px var(--ds-action); }
+  .c-analytics-dashboard .choice b { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-analytics-dashboard .choice small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-analytics-dashboard .summary { padding: var(--ds-space-4); border: 2px solid var(--ds-danger-line); border-radius: var(--ds-radius-md); background: var(--ds-danger-fill); color: var(--ds-ink); }
+  .c-analytics-dashboard .summary ul { margin-top: var(--ds-space-2); display: grid; gap: var(--ds-space-1); }
+  .c-analytics-dashboard .bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); }
+
+  /* segmented control and tabs */
+  .c-analytics-dashboard .seg { width: fit-content; max-width: 100%; display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel); overflow-x: auto; }
+  .c-analytics-dashboard .seg button { min-height: calc(var(--ctl) - 6px); padding: 3px var(--ds-space-3); border: var(--ds-hairline) solid transparent; border-radius: var(--ds-radius-sm); background: transparent; color: var(--ds-muted); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .c-analytics-dashboard .seg button[aria-pressed="true"] { background: var(--ds-raised); border-color: var(--ds-neutral-line); color: var(--ds-ink); }
+  .c-analytics-dashboard .tabs { display: flex; gap: var(--ds-space-1); border-bottom: var(--ds-hairline) solid var(--ds-line); overflow-x: auto; scrollbar-width: thin; }
+  .c-analytics-dashboard .tabs [role="tab"] { min-height: var(--ctl); padding: 6px var(--ds-space-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ds-muted); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .c-analytics-dashboard .tabs [role="tab"][aria-selected="true"] { color: var(--ds-ink); border-bottom-color: var(--ds-action); }
+  .c-analytics-dashboard .tabs [role="tab"]:focus-visible, .c-analytics-dashboard .seg button:focus-visible { outline-offset: -2px; }
+
+  /* data table */
+  .c-analytics-dashboard .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); }
+  .c-analytics-dashboard .tools .q { flex: 1 1 220px; max-width: 300px; }
+  .c-analytics-dashboard .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); padding: var(--ds-space-2) var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); }
+  .c-analytics-dashboard .bulk b { margin-inline-end: auto; }
+  .c-analytics-dashboard .table { border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); overflow-x: auto; }
+  .c-analytics-dashboard .card > .table { border: 0; border-radius: 0; margin-inline: calc(-1 * var(--ds-space-2)); }
   .c-analytics-dashboard table { width: 100%; border-collapse: collapse; }
-  .c-analytics-dashboard th, .c-analytics-dashboard td { padding: var(--ds-space-3) var(--ds-space-2); text-align: left; border-bottom: var(--ds-hairline) solid var(--ds-line); }
-  .c-analytics-dashboard th { font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
-  .c-analytics-dashboard td.num, .c-analytics-dashboard th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .c-analytics-dashboard td code { font-family: var(--ds-font-mono); font-size: var(--ds-text-xs); color: var(--ds-ink); }
-  .c-analytics-dashboard tr:last-child td { border-bottom: 0; }
-  .c-analytics-dashboard .table-wrap { overflow-x: auto; }
+  .c-analytics-dashboard th, .c-analytics-dashboard td { padding: var(--row) var(--ds-space-3); text-align: start; vertical-align: middle; border-bottom: var(--ds-hairline) solid var(--ds-line); color: var(--ds-text); font-weight: 400; }
+  .c-analytics-dashboard th:first-child, .c-analytics-dashboard td:first-child { padding-inline-start: var(--ds-space-4); }
+  .c-analytics-dashboard tbody tr:last-child > * { border-bottom: 0; }
+  .c-analytics-dashboard thead th { padding-block: var(--ds-space-2); background: var(--ds-panel); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); white-space: nowrap; }
+  .c-analytics-dashboard th.num, .c-analytics-dashboard td.num { text-align: end; }
+  .c-analytics-dashboard tbody tr.is-sel { background: var(--ds-info-fill); }
+  .c-analytics-dashboard th .sort { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+  .c-analytics-dashboard th .sort::after { content: "\2195"; opacity: 0.55; }
+  .c-analytics-dashboard th[aria-sort="ascending"] .sort, .c-analytics-dashboard th[aria-sort="descending"] .sort { color: var(--ds-ink); }
+  .c-analytics-dashboard th[aria-sort="ascending"] .sort::after { content: "\2191"; opacity: 1; }
+  .c-analytics-dashboard th[aria-sort="descending"] .sort::after { content: "\2193"; opacity: 1; }
+  .c-analytics-dashboard .c-check { width: 44px; }
+  .c-analytics-dashboard .c-check label { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
+  .c-analytics-dashboard .c-check input { margin: 0 !important; }
+  .c-analytics-dashboard .c-act { width: 52px; text-align: end; }
+  .c-analytics-dashboard .only-sm { display: none; }
+  .c-analytics-dashboard .cell-link { display: inline-block; padding-block: 2px; font-weight: 600; color: var(--ds-ink); text-decoration-color: transparent; }
+  @media (hover: hover) {
+    .c-analytics-dashboard tbody tr:hover { background: color-mix(in srgb, var(--ds-panel) 60%, transparent); }
+    .c-analytics-dashboard tbody tr.is-sel:hover { background: var(--ds-info-fill); }
+    .c-analytics-dashboard .cell-link:hover { text-decoration-color: currentColor; }
+  }
+  .c-analytics-dashboard .cell-link:focus-visible { text-decoration-color: currentColor; }
+  .c-analytics-dashboard .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-top: var(--ds-space-3); color: var(--ds-muted); }
+  .c-analytics-dashboard .pager .row { gap: var(--ds-space-2); }
+
+  /* empty, error, loading */
+  .c-analytics-dashboard .empty { display: grid; justify-items: center; gap: var(--ds-space-2); padding: var(--ds-space-8) var(--ds-space-5); border: var(--ds-hairline) dashed var(--ds-neutral-line); border-radius: var(--ds-radius-lg); text-align: center; }
+  .c-analytics-dashboard .empty > svg { width: 28px; height: 28px; color: var(--ds-muted); }
+  .c-analytics-dashboard .empty p { max-width: 46ch; color: var(--ds-muted); text-wrap: pretty; }
+  .c-analytics-dashboard .empty .btn { margin-top: var(--ds-space-3); }
+  .c-analytics-dashboard .sk { display: block; min-height: 12px; border-radius: var(--ds-radius-sm); background: color-mix(in srgb, var(--ds-neutral-line) 22%, var(--ds-surface)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .c-analytics-dashboard .sk { animation: c-analytics-dashboard-pulse 1.4s ease-in-out infinite alternate; }
+  }
+  @keyframes c-analytics-dashboard-pulse { from { opacity: 1; } to { opacity: 0.45; } }
+
+  /* layers: menu, tooltip, toast, dialog, sheet */
+  .c-analytics-dashboard .menu { position: absolute; z-index: 40; min-width: 184px; max-width: 280px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-1); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); }
+  .c-analytics-dashboard .menu [role="menuitem"] { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; min-height: var(--ctl); padding: 6px var(--ds-space-3); border: 0; border-radius: var(--ds-radius-sm); background: none; color: var(--ds-ink); text-align: start; cursor: pointer; }
+  .c-analytics-dashboard .menu [role="menuitem"]:focus { background: var(--ds-panel); outline: 2px solid var(--ds-info-line); outline-offset: -2px; }
+  .c-analytics-dashboard .menu hr { margin: var(--ds-space-1) 0; border: 0; border-top: var(--ds-hairline) solid var(--ds-line); }
+  .c-analytics-dashboard .menu .is-danger svg { color: var(--ds-danger-line); }
+  .c-analytics-dashboard .tip { position: absolute; z-index: 50; max-width: 240px; padding: 4px 8px; border-radius: var(--ds-radius-sm); background: var(--ds-action); color: var(--ds-on-action); font-size: var(--ds-text-xs); font-weight: 500; pointer-events: none; }
+  .c-analytics-dashboard .toasts { position: absolute; z-index: 45; inset-block-end: var(--ds-space-4); inset-inline-end: var(--ds-space-4); display: grid; gap: var(--ds-space-2); justify-items: end; width: min(380px, calc(100% - 2 * var(--ds-space-4))); pointer-events: none; }
+  .c-analytics-dashboard .toast { display: flex; align-items: center; gap: var(--ds-space-3); max-width: 100%; padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); box-shadow: var(--ds-shadow-lg); pointer-events: auto; animation: c-analytics-dashboard-in var(--ds-dur-base) var(--ds-ease); }
+  .c-analytics-dashboard .toast span { flex: 1; min-width: 0; padding-block: var(--ds-space-1); }
+  @keyframes c-analytics-dashboard-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes c-analytics-dashboard-side { from { opacity: 0; transform: translateX(48px); } }
+  .c-analytics-dashboard dialog { width: min(480px, calc(100% - 32px)); max-width: none; max-height: min(720px, calc(100% - 32px)); margin: auto; padding: 0; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-lg); overflow: hidden; }
+  .c-analytics-dashboard dialog[open] { display: grid; animation: c-analytics-dashboard-in var(--ds-dur-base) var(--ds-ease); }
+  .c-analytics-dashboard dialog::backdrop { background: color-mix(in srgb, var(--ds-ink) 36%, transparent); }
+  .c-analytics-dashboard dialog.wide { width: min(640px, calc(100% - 32px)); }
+  .c-analytics-dashboard dialog.sheet { width: min(460px, 100%); height: 100%; max-height: 100%; margin: 0; margin-inline-start: auto; border-width: 0; border-inline-start-width: var(--ds-hairline); border-radius: 0; }
+  .c-analytics-dashboard dialog.sheet[open] { animation-name: c-analytics-dashboard-side; }
+  .c-analytics-dashboard dialog.sheet.start { margin-inline: 0 auto; width: min(300px, 88%); animation-name: c-analytics-dashboard-in; }
+  .c-analytics-dashboard .dlg { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; max-height: inherit; }
+  .c-analytics-dashboard dialog.sheet .dlg { height: 100%; }
+  .c-analytics-dashboard .dlg > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-3); }
+  .c-analytics-dashboard .dlg > header h2 { padding-top: 6px; font-size: var(--ds-text-lg); }
+  .c-analytics-dashboard .dlg-body { display: grid; align-content: start; gap: var(--ds-space-4); padding: var(--ds-space-1) var(--ds-space-5) var(--ds-space-5); overflow-y: auto; overscroll-behavior: contain; }
+  .c-analytics-dashboard .dlg > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-2); padding: var(--ds-space-3) var(--ds-space-5); border-top: var(--ds-hairline) solid var(--ds-line); }
+
+  /* command palette */
+  .c-analytics-dashboard dialog.palette { width: min(560px, calc(100% - 32px)); margin-block-start: min(96px, 10vh); }
+  .c-analytics-dashboard .palette .find { display: flex; align-items: center; gap: var(--ds-space-3); padding-inline: var(--ds-space-4); border-bottom: var(--ds-hairline) solid var(--ds-line); }
+  .c-analytics-dashboard .palette .find input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; font-size: var(--ds-text-md); color: var(--ds-ink); outline: none; }
+  .c-analytics-dashboard .palette .find:focus-within { box-shadow: inset 0 -2px 0 var(--ds-info-line); }
+  .c-analytics-dashboard .palette [role="listbox"] { max-height: 380px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-2); }
+  .c-analytics-dashboard .palette [role="group"] > span { display: block; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
+  .c-analytics-dashboard .palette [role="option"] { display: flex; align-items: center; gap: var(--ds-space-3); min-height: 40px; padding: 6px var(--ds-space-3); border-radius: var(--ds-radius-sm); color: var(--ds-ink); cursor: pointer; }
+  .c-analytics-dashboard .palette [role="option"] small { margin-inline-start: auto; color: var(--ds-muted); font-size: var(--ds-text-xs); }
+  .c-analytics-dashboard .palette [role="option"][aria-selected="true"] { background: var(--ds-panel); box-shadow: inset 2px 0 0 var(--ds-action); }
+  .c-analytics-dashboard .palette .none { padding: var(--ds-space-5); color: var(--ds-muted); text-align: center; }
+
+  /* disclosure */
+  .c-analytics-dashboard details { border-top: var(--ds-hairline) solid var(--ds-line); }
+  .c-analytics-dashboard details:first-of-type { border-top: 0; }
+  .c-analytics-dashboard summary { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); min-height: 44px; padding-block: var(--ds-space-2); font-weight: 600; color: var(--ds-ink); cursor: pointer; list-style: none; }
+  .c-analytics-dashboard summary::-webkit-details-marker { display: none; }
+  .c-analytics-dashboard summary::after { content: ""; width: 8px; height: 8px; flex: none; margin-inline-end: 4px; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); }
+  .c-analytics-dashboard details[open] > summary::after { transform: rotate(225deg); }
+  .c-analytics-dashboard details > div { padding-bottom: var(--ds-space-4); max-width: 68ch; }
 
   @container (max-width: 900px) {
-    .c-analytics-dashboard .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .c-analytics-dashboard .split { grid-template-columns: minmax(0, 1fr); }
+    .c-analytics-dashboard .cols { grid-template-columns: minmax(0, 1fr); }
   }
-  @container (max-width: 520px) {
-    .c-analytics-dashboard .cards { grid-template-columns: minmax(0, 1fr); }
+  @container (max-width: 700px) {
+    .c-analytics-dashboard .app, .c-analytics-dashboard .app.is-compact { --ctl: 44px; }
+    .c-analytics-dashboard .page { padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-7); }
     .c-analytics-dashboard .card { padding: var(--ds-space-4); }
-    .c-analytics-dashboard .chart svg { height: 200px; }
-    .c-analytics-dashboard .axis .yl { display: none; }
-    .c-analytics-dashboard .bars li { grid-template-columns: 84px minmax(0, 1fr) 52px; }
-    .c-analytics-dashboard .hide-sm { display: none; }
+    .c-analytics-dashboard .in { font-size: 16px; } /* below 16px iOS zooms the page on focus */
+    .c-analytics-dashboard .hide-sm { display: none !important; }
+    .c-analytics-dashboard .only-sm { display: block; }
+    .c-analytics-dashboard .tools .q { max-width: none; flex-basis: 100%; }
+    .c-analytics-dashboard .dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .c-analytics-dashboard .dl dd { margin-bottom: var(--ds-space-3); }
+    .c-analytics-dashboard .dlg > footer .btn { flex: 1; }
+  }
+
+  /* high contrast mode drops every fill: keep the ones that carry data or state, and outline the current item */
+  @media (forced-colors: active) {
+    .c-analytics-dashboard i, .c-analytics-dashboard .dot, .c-analytics-dashboard .meter, .c-analytics-dashboard .key, .c-analytics-dashboard input[type="checkbox"], .c-analytics-dashboard input[type="radio"] { forced-color-adjust: none; }
+    .c-analytics-dashboard .meter { border: 1px solid CanvasText; }
+    .c-analytics-dashboard [aria-current], .c-analytics-dashboard [aria-pressed="true"], .c-analytics-dashboard [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .c-analytics-dashboard :focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+  }
+/* app-kit:css end */
+
+  /* shell: top navigation, a menu button when narrow */
+  .c-analytics-dashboard .shell { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+  .c-analytics-dashboard .top { display: flex; align-items: center; gap: var(--ds-space-4); min-height: 60px; padding: 0 var(--ds-space-5); border-bottom: var(--ds-hairline) solid var(--ds-line); background: var(--ds-surface); }
+  .c-analytics-dashboard .brand { display: flex; align-items: center; gap: var(--ds-space-2); font-weight: 600; color: var(--ds-ink); white-space: nowrap; }
+  .c-analytics-dashboard .brand svg.i { width: 20px; height: 20px; }
+  .c-analytics-dashboard .main-nav { align-self: stretch; min-width: 0; }
+  .c-analytics-dashboard .main-nav ul { display: flex; height: 100%; }
+  .c-analytics-dashboard .main-nav a { display: flex; align-items: center; height: 100%; min-height: var(--ctl); padding: 0 var(--ds-space-3); border-block: 2px solid transparent; color: var(--ds-muted); font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .c-analytics-dashboard .main-nav a[aria-current="page"] { color: var(--ds-ink); font-weight: 600; border-bottom-color: var(--ds-action); }
+  .c-analytics-dashboard .main-nav a:focus-visible { outline-offset: -4px; }
+  .c-analytics-dashboard .menu-btn { display: none; }
+  .c-analytics-dashboard dialog .main-nav ul { display: grid; gap: 2px; height: auto; }
+  .c-analytics-dashboard dialog .main-nav a { height: auto; padding-inline: var(--ds-space-3); border: 0; border-radius: var(--ds-radius-md); }
+  .c-analytics-dashboard dialog .main-nav a[aria-current="page"] { background: var(--ds-panel); box-shadow: inset 2px 0 0 var(--ds-action); }
+  @media (hover: hover) { .c-analytics-dashboard .main-nav a:hover { color: var(--ds-ink); } }
+
+  /* filter bar */
+  .c-analytics-dashboard .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); }
+  .c-analytics-dashboard .filters .check { padding: 0; align-items: center; }
+
+  /* area chart */
+  .c-analytics-dashboard .keys { display: flex; flex-wrap: wrap; gap: var(--ds-space-1) var(--ds-space-4); color: var(--ds-muted); }
+  .c-analytics-dashboard .keys li { display: flex; align-items: center; gap: 6px; }
+  .c-analytics-dashboard .key { width: 10px; height: 10px; flex: none; border-radius: 2px; background: var(--c); }
+  .c-analytics-dashboard .key.dash { height: 0; width: 16px; border-top: 2px dashed var(--ds-neutral-line); border-radius: 0; background: none; }
+  .c-analytics-dashboard .chart { position: relative; margin-inline-start: 34px; padding-bottom: 22px; border-radius: var(--ds-radius-sm); }
+  .c-analytics-dashboard .chart > svg { display: block; width: 100%; height: 240px; overflow: visible; }
+  .c-analytics-dashboard .chart .g { stroke: var(--ds-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .c-analytics-dashboard .chart .yl, .c-analytics-dashboard .chart .xl { position: absolute; font-size: 11px; color: var(--ds-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .c-analytics-dashboard .chart .yl { inset-inline-start: -34px; transform: translateY(-50%); }
+  .c-analytics-dashboard .chart .xl { bottom: 0; transform: translateX(-50%); }
+  .c-analytics-dashboard .chart .cross { position: absolute; top: 0; bottom: 22px; width: 1px; background: var(--ds-ink); visibility: hidden; pointer-events: none; }
+  .c-analytics-dashboard .chart .read { position: absolute; top: 4px; min-width: 150px; padding: var(--ds-space-2) var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); font-size: var(--ds-text-xs); visibility: hidden; pointer-events: none; }
+  .c-analytics-dashboard .chart .read div { display: flex; align-items: center; gap: 6px; }
+  .c-analytics-dashboard .chart .read div span { margin-inline-start: auto; padding-inline-start: var(--ds-space-3); color: var(--ds-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .c-analytics-dashboard .chart.is-on .cross, .c-analytics-dashboard .chart.is-on .read { visibility: visible; }
+  .c-analytics-dashboard .chart input { position: absolute; inset: 0 0 22px; width: 100%; height: calc(100% - 22px); margin: 0; opacity: 0; cursor: crosshair; }
+  .c-analytics-dashboard .chart:has(input:focus-visible) { outline: 2px solid var(--ds-info-line); outline-offset: 4px; }
+  .c-analytics-dashboard .scroll { max-height: 262px; overflow: auto; }
+  .c-analytics-dashboard .scroll thead th { position: sticky; top: 0; }
+
+  /* donut, cohort grid, funnel, live, stepper */
+  .c-analytics-dashboard .donut { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-5); }
+  .c-analytics-dashboard .donut svg { width: 132px; height: 132px; flex: none; transform: rotate(-90deg); }
+  .c-analytics-dashboard .donut ul { flex: 1; min-width: 150px; }
+  .c-analytics-dashboard .cohort td, .c-analytics-dashboard .cohort th { padding: 6px; text-align: center; font-variant-numeric: tabular-nums; border: 2px solid var(--ds-surface); }
+  .c-analytics-dashboard .cohort tbody th { text-align: start; white-space: nowrap; }
+  .c-analytics-dashboard .cohort td { min-width: 48px; background: color-mix(in srgb, var(--ds-series-2) var(--v), var(--ds-surface)); color: var(--ds-ink); }
+  .c-analytics-dashboard .cohort td.none { background: none; }
+  .c-analytics-dashboard .funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-3); }
+  .c-analytics-dashboard .funnel li { display: grid; grid-template-rows: auto 160px auto; gap: var(--ds-space-2); min-width: 0; }
+  .c-analytics-dashboard .funnel .tube { display: flex; align-items: flex-end; border-radius: var(--ds-radius-md); background: var(--ds-panel); overflow: hidden; }
+  .c-analytics-dashboard .funnel .tube i { width: 100%; height: var(--h); background: var(--ds-series-2); }
+  .c-analytics-dashboard .funnel li.is-worst .tube i { background: var(--ds-series-1); }
+  .c-analytics-dashboard .big { font-size: var(--ds-text-3xl); font-weight: 600; line-height: 1; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+  .c-analytics-dashboard .ticks { display: flex; align-items: flex-end; gap: 3px; height: 72px; }
+  .c-analytics-dashboard .ticks i { flex: 1; min-height: 3px; height: var(--h); border-radius: 2px; background: var(--ds-series-2); }
+  .c-analytics-dashboard .stepper { display: flex; gap: var(--ds-space-3); counter-reset: n; }
+  .c-analytics-dashboard .stepper li { flex: 1; display: flex; align-items: center; gap: var(--ds-space-2); padding-top: var(--ds-space-3); border-top: 3px solid var(--ds-line); color: var(--ds-muted); font-weight: 600; counter-increment: n; }
+  .c-analytics-dashboard .stepper li::before { content: counter(n); display: grid; place-items: center; width: 24px; height: 24px; flex: none; border: 1.5px solid var(--ds-neutral-line); border-radius: 50%; font-size: var(--ds-text-xs); }
+  .c-analytics-dashboard .stepper li.is-done, .c-analytics-dashboard .stepper li[aria-current] { border-top-color: var(--ds-action); color: var(--ds-ink); }
+  .c-analytics-dashboard .stepper li.is-done::before, .c-analytics-dashboard .stepper li[aria-current]::before { background: var(--ds-action); border-color: var(--ds-action); color: var(--ds-on-action); }
+  .c-analytics-dashboard .stepper li.is-done::before { content: "\2713"; }
+  .c-analytics-dashboard .code { display: block; padding: var(--ds-space-3) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel); overflow-wrap: anywhere; }
+
+  @container (max-width: 1080px) {
+    .c-analytics-dashboard .menu-btn { display: inline-flex; }
+    .c-analytics-dashboard .shell .main-nav { display: none; }
+  }
+  @container (max-width: 700px) {
+    .c-analytics-dashboard .top { padding-inline: var(--ds-space-4); gap: var(--ds-space-2); }
+    .c-analytics-dashboard .chart > svg { height: 200px; }
+    .c-analytics-dashboard .funnel { grid-template-columns: minmax(0, 1fr); }
+    .c-analytics-dashboard .funnel li { grid-template-rows: auto 14px auto; }
+    .c-analytics-dashboard .funnel .tube i { width: var(--h); height: 100%; }
+    .c-analytics-dashboard .stepper li span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .c-analytics-dashboard .stepper li[aria-current] span { position: static; width: auto; height: auto; clip-path: none; }
   }
 </style>
 
-<section class="c-analytics-dashboard" aria-label="Analytics">
-  <div class="head">
-    <div>
-      <h2>Analytics</h2>
-      <p>Traffic and conversions for northwind.example</p>
-    </div>
-    <div class="seg" role="group" aria-label="Date range">
-      <button type="button" data-range="7" aria-pressed="false">7 days</button>
-      <button type="button" data-range="30" aria-pressed="true">30 days</button>
-      <button type="button" data-range="90" aria-pressed="false">90 days</button>
-    </div>
-  </div>
-
-  <div class="seg tabs" role="tablist" aria-label="Views">
-    <button type="button" role="tab" id="c-analytics-dashboard-t1" aria-controls="c-analytics-dashboard-p1" aria-selected="true">Overview</button>
-    <button type="button" role="tab" id="c-analytics-dashboard-t2" aria-controls="c-analytics-dashboard-p2" aria-selected="false" tabindex="-1">Content</button>
-  </div>
-
-  <div role="tabpanel" id="c-analytics-dashboard-p1" aria-labelledby="c-analytics-dashboard-t1">
-    <div class="cards" data-out="cards"></div>
-
-    <div class="card">
-      <div class="card-head">
-        <div><h3>Visitors</h3><p class="sub" data-out="chart-sub"></p></div>
-        <ul class="legend"><li><i style="--c: var(--ds-series-1)"></i>Desktop</li><li><i style="--c: var(--ds-series-2)"></i>Mobile</li></ul>
-      </div>
-      <div class="chart" data-out="chart"></div>
-    </div>
-
-    <div class="split">
-      <div class="card">
-        <div class="card-head"><div><h3>Signups by channel</h3><p class="sub">Where new accounts came from</p></div></div>
-        <ul class="bars" data-out="bars"></ul>
-      </div>
-      <div class="card">
-        <div class="card-head"><div><h3>Recent conversions</h3><p class="sub" data-out="conv-sub"></p></div></div>
-        <ul class="people" data-out="people"></ul>
-      </div>
+<div class="c-analytics-dashboard">
+  <div class="app">
+    <button class="skip" type="button">Skip to content</button>
+    <div class="shell">
+      <header class="top">
+        <button class="btn sm menu-btn" type="button" data-act="nav-open" aria-haspopup="dialog"><i data-i="menu"></i>Menu</button>
+        <span class="brand"><i data-i="chart"></i>Northwind</span>
+        <nav class="main-nav" aria-label="Main">
+          <ul>
+            <li><a href="#/overview" data-nav="overview">Overview</a></li>
+            <li><a href="#/acquisition" data-nav="acquisition">Acquisition</a></li>
+            <li><a href="#/audience" data-nav="audience">Audience</a></li>
+            <li><a href="#/funnel" data-nav="funnel">Funnel</a></li>
+            <li><a href="#/content" data-nav="content">Content</a></li>
+            <li><a href="#/live" data-nav="live">Live</a></li>
+            <li><a href="#/goals" data-nav="goals">Goals</a></li>
+            <li><a href="#/reports" data-nav="reports">Reports</a></li>
+            <li><a href="#/sources" data-nav="sources">Data sources</a></li>
+          </ul>
+        </nav>
+        <button class="icon-btn end" type="button" data-act="k-search" data-tip="Search" aria-label="Search"><i data-i="search"></i></button>
+      </header>
+      <main class="view"></main>
     </div>
   </div>
-
-  <div role="tabpanel" id="c-analytics-dashboard-p2" aria-labelledby="c-analytics-dashboard-t2" hidden>
-    <div class="card">
-      <div class="card-head"><div><h3>Top pages</h3><p class="sub">Sorted by views in the selected range</p></div></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Page</th><th class="num">Views</th><th class="num hide-sm">Avg. time</th><th class="num">Bounce</th></tr></thead>
-          <tbody data-out="pages"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</section>
+</div>
 
 <script>
 (() => {
-  // Replace series() with your own daily numbers: [{ date, desktop, mobile }].
-  function series(days) {
-    const out = [];
-    const end = new Date(2026, 9, 31);
-    for (let i = days - 1; i >= 0; i -= 1) {
-      const d = new Date(end);
-      d.setDate(end.getDate() - i);
-      const t = 120 - i;
-      const wk = d.getDay() === 0 || d.getDay() === 6 ? 0.72 : 1;
-      out.push({
-        date: d,
-        desktop: Math.round((380 + t * 2.4 + Math.sin(t / 3.1) * 70 + Math.sin(t * 1.7) * 30) * wk),
-        mobile: Math.round((240 + t * 1.6 + Math.cos(t / 2.6) * 50 + Math.sin(t * 2.3) * 24) * (wk === 1 ? 0.9 : 1.15)),
-      });
-    }
-    return out;
-  }
-  const CHANNELS = [['Organic search', 0.38], ['Direct', 0.22], ['Newsletter', 0.17], ['LinkedIn', 0.14], ['Referral', 0.09]];
-  const PEOPLE = [['Astrid Nyborg', 'Team plan', 1490], ['Kasper Lind', 'Starter', 390], ['Rosa Ebbesen', 'Team plan', 1490], ['Theo Mikkelsen', 'Starter', 390], ['Signe Rask', 'Business', 4900]];
-  const PAGES = [['/', 0.31, 52, 41], ['/pricing', 0.18, 94, 28], ['/guides/onboarding', 0.13, 188, 22], ['/blog/quarterly-review', 0.11, 156, 47], ['/integrations', 0.08, 71, 35], ['/contact', 0.05, 43, 19]];
+  /* app-kit:js */
+  // app-kit: shared behaviour for the app screens (routing, menus, dialogs, tables, forms, toasts).
+  // Source: design-system/app-kit.js. scripts/build.mjs copies it here; edit it there.
+  // Key maps follow the WAI-ARIA Authoring Practices.
+  const ICONS = {
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    tasks: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
+    user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    dots: '<circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/>',
+    left: '<path d="M14.5 6l-6 6 6 6"/>',
+    right: '<path d="M9.5 6l6 6-6 6"/>',
+    down: '<path d="M6 9.5l6 6 6-6"/>',
+    updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>',
+    edit: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>',
+    trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    play: '<path d="M7 5l12 7-12 7z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+    chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+    funnel: '<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>',
+    link: '<path d="M10 14l4-4M9 8l2-2a4 4 0 0 1 6 6l-2 2M15 16l-2 2a4 4 0 0 1-6-6l2-2"/>',
+    plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+    book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/>',
+    bot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9.5 13h.01M14.5 13h.01M3 13v2M21 13v2"/>',
+    pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    send: '<path d="M4 12l16-8-6 16-3-6z"/>',
+    refresh: '<path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/>',
+    alert: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+    out: '<path d="M14 4h6v16h-6M4 12h11M11 8l4 4-4 4"/>',
+  };
+  const LANG = 'en-GB';
+  const svg = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (n, o) => new Intl.NumberFormat(LANG, o).format(n);
+  const money = (n) => num(n, { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 });
+  const day = (d, o = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(LANG, o).format(new Date(d));
+  // Whole sentences per plural form, so they translate: plural(3, { one: '{n} user', other: '{n} users' }).
+  const plural = (n, forms) => (forms[new Intl.PluralRules(LANG).select(n)] || forms.other).replace('{n}', num(n));
+  const ago = (min) => { const [v, u] = min < 60 ? [min, 'minute'] : min < 1440 ? [min / 60, 'hour'] : [min / 1440, 'day']; return new Intl.RelativeTimeFormat(LANG, { numeric: 'auto', style: 'short' }).format(-Math.round(v), u); };
+  const initials = (n) => n.split(' ').map((p) => p[0]).slice(0, 2).join('');
+  const attrs = (o) => Object.entries(o || {}).map(([k, v]) => (v === true ? ' ' + k : v === false || v == null ? '' : ' ' + k + '="' + esc(v) + '"')).join('');
 
-  const fmt = new Intl.NumberFormat('en-GB');
-  const mon = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+  /* ---- markup helpers: each returns a string ---- */
+  const btn = (label, act, o = {}) => '<button type="' + (o.type || 'button') + '" class="btn ' + (o.cls || '') + '"' + attrs({ 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + (o.icon ? svg(o.icon) : '') + esc(label) + '</button>';
+  const iconBtn = (label, icon, act, o = {}) => '<button type="button" class="icon-btn ' + (o.cls || '') + '"' + attrs({ 'aria-label': label, 'data-tip': label, 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + svg(icon) + '</button>';
+  const menuBtn = (label, menu, id, o = {}) => '<button type="button" class="' + (o.text ? 'btn' : 'icon-btn') + ' ' + (o.cls || '') + '"' + attrs({ 'aria-label': o.text ? null : label, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-menu': menu, 'data-id': id }) + '>' + (o.text ? esc(o.text) + svg('down') : svg(o.icon || 'dots')) + '</button>';
+  const tag = (label, tone = '') => '<span class="tag ' + tone + '">' + esc(label) + '</span>';
+  const avatar = (name, cls = '') => '<span class="av ' + cls + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
+  const DOTS = { ok: 'OK', warn: 'Attention', bad: 'Failing', off: 'Off' };
+  const dot = (s, label = DOTS[s]) => '<span class="dot ' + s + '" aria-hidden="true"></span><span class="sr">' + label + '</span>';
+  const meter = (pct, label, c) => '<span class="meter" role="img" aria-label="' + esc(label) + '"><i style="--w:' + Math.min(100, pct).toFixed(1) + '%' + (c ? ';--c:' + c : '') + '"></i></span>';
+  const note = (html, tone = '', icon = 'info') => '<div class="note ' + tone + '">' + svg(icon) + '<div>' + html + '</div></div>';
+  const empty = ({ icon = 'search', title, text, act, label, id, primary = true }) => '<div class="empty">' + svg(icon) + '<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (act ? btn(label, act, { cls: primary ? 'primary' : '', id }) : '') + '</div>';
+  const pageHead = (title, lead, actions = '') => '<div class="head"><div><h1 tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '') + '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>';
+  const cardHead = (title, sub = '', right = '') => '<div class="card-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="small">' + esc(sub) + '</p>' : '') + '</div>' + right + '</div>';
+  const card = (html, cls = '') => '<section class="card ' + cls + '">' + html + '</section>';
+  const kpi = (label, val, foot, right = '') => card('<div class="lab"><h2>' + esc(label) + '</h2>' + right + '</div><p class="val">' + esc(val) + '</p><p class="foot">' + esc(foot) + '</p>', 'kpi');
+  const seg = (label, act, items, value) => '<div class="seg" role="group" aria-label="' + esc(label) + '">' + items.map(([v, t]) => '<button type="button" data-act="' + act + '" data-id="' + esc(v) + '" aria-pressed="' + (String(v) === String(value)) + '">' + esc(t) + '</button>').join('') + '</div>';
+  const skeleton = () => '<div class="page" aria-hidden="true"><div class="stack tight"><span class="sk" style="width:220px;height:30px"></span><span class="sk" style="width:min(340px,80%)"></span></div><div class="grid">' + '<div class="card stack"><span class="sk" style="width:40%"></span><span class="sk" style="width:70%;height:26px"></span></div>'.repeat(4) + '</div><div class="card stack">' + '<span class="sk" style="height:22px"></span>'.repeat(7) + '</div></div>';
+  const spark = (vals, label) => { const mx = Math.max(...vals); const mn = Math.min(...vals); return '<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="' + esc(label) + '"><polyline fill="none" stroke="var(--ds-series-2)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="' + vals.map((v, i) => (2 + (i / (vals.length - 1)) * 76).toFixed(1) + ',' + (21 - ((v - mn) / (mx - mn || 1)) * 18).toFixed(1)).join(' ') + '"/></svg>'; };
+
+  // Form field. rules: required (message), min (length), check: 'email' | 'url' | 'number'.
+  let fieldNo = 0;
+  const field = (label, name, o = {}) => {
+    const id = 'f' + (fieldNo += 1) + '-' + name;
+    const common = attrs({ id, name, 'data-req': o.required, 'data-min': o.min, 'data-check': o.check, 'data-label': label, 'aria-required': o.required ? 'true' : null, 'aria-describedby': o.hint ? id + '-h' : null, autocomplete: o.autocomplete, inputmode: o.inputmode, placeholder: o.placeholder, 'data-act': o.act, autofocus: o.autofocus, ...o.attrs });
+    const control = o.options
+      ? '<select class="in"' + common + '>' + o.options.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x]; return '<option value="' + esc(v) + '"' + (String(v) === String(o.value) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>'
+      : o.rows ? '<textarea class="in" rows="' + o.rows + '"' + common + '>' + esc(o.value) + '</textarea>'
+      : '<input class="in" type="' + (o.type || 'text') + '" value="' + esc(o.value) + '"' + common + '>';
+    return '<div class="field"><label for="' + id + '">' + esc(label) + (o.optional ? ' <span class="muted small">(optional)</span>' : '') + '</label>' + (o.hint ? '<p class="hint" id="' + id + '-h">' + esc(o.hint) + '</p>' : '') + control + '</div>';
+  };
+  const toggle = (title, sub, name, on, o = {}) => '<label class="set"><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><input type="checkbox" role="switch"' + attrs({ name, checked: on, 'data-act': o.act, 'data-id': o.id, disabled: o.disabled }) + '></label>';
+  const radios = (legend, name, items, value, o = {}) => '<fieldset><legend class="legend' + (o.hideLegend ? ' sr' : '') + '" style="margin-bottom:8px">' + esc(legend) + '</legend><div class="choices">' + items.map(([v, t, s]) => '<label class="choice"><input type="radio"' + attrs({ name, value: v, checked: v === value, 'data-act': o.act }) + '><span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span></label>').join('') + '</div></fieldset>';
+
+  /* ---- app: call once per root ---- */
+  function createApp(root, cfg) {
+    const app = root.querySelector('.app');
+    const view = root.querySelector('.view');
+    const $ = (s, el = root) => el.querySelector(s);
+    const $$ = (s, el = root) => [...el.querySelectorAll(s)];
+    const uid = 'k' + Math.random().toString(36).slice(2, 8);
+    const layer = (html) => { app.insertAdjacentHTML('beforeend', html); return app.lastElementChild; };
+    let token = 0; // counts page changes, so late loads and closing dialogs know the page moved on
+    const live = layer('<p class="sr" role="status" aria-live="polite"></p>');
+    const toasts = layer('<div class="toasts" role="region" aria-label="Notifications"></div>');
+    const say = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); };
+    // Every user action also leaves the component as an event, so real code can listen for it.
+    const emit = (type, detail = {}) => root.dispatchEvent(new CustomEvent('app:' + type, { bubbles: true, detail }));
+    const visible = (el) => el && el.getClientRects().length > 0;
+
+    /* paint: replace markup and keep keyboard focus and the text caret where they were */
+    const keyOf = (el) => (el && root.contains(el) ? [el.dataset.act, el.dataset.menu, el.dataset.id, el.dataset.nav, el.name, el.dataset.tab].filter(Boolean).join('|') : '');
+    const refocus = (key, fallback) => {
+      const t = key && $$('[data-act],[data-menu],[data-nav],[data-tab],[name]').find((el) => visible(el) && !el.disabled && keyOf(el) === key);
+      const to = t || fallback || $('h1', view);
+      if (to) to.focus({ preventScroll: true });
+      return to;
+    };
+    const paint = (host, html) => {
+      const a = document.activeElement;
+      const inside = host.contains(a);
+      const key = inside ? keyOf(a) : '';
+      let caret = null;
+      if (inside) try { caret = a.selectionStart; } catch { caret = null; }
+      host.innerHTML = html;
+      if (!inside) return;
+      const t = refocus(key);
+      if (caret != null && t && t.setSelectionRange) try { t.setSelectionRange(caret, caret); } catch { /* not a text field */ }
+    };
+
+    /* toasts: plain ones leave after 6 s (paused on hover and focus), ones with an action stay */
+    const toast = (text, o = {}) => {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = svg(o.icon || 'check') + '<span>' + esc(text) + '</span>' + (o.undo ? '<button type="button" class="btn sm">Undo</button>' : '') + '<button type="button" class="icon-btn" aria-label="Dismiss notification">' + svg('x') + '</button>';
+      let timer;
+      const close = () => { clearTimeout(timer); const had = el.contains(document.activeElement); el.remove(); if (had) refocus(''); };
+      const wait = () => { if (!o.undo) timer = setTimeout(close, 6000); };
+      el.lastElementChild.addEventListener('click', close);
+      if (o.undo) $('.btn', el).addEventListener('click', () => { o.undo(); close(); say('Undone'); });
+      ['pointerenter', 'focusin'].forEach((e) => el.addEventListener(e, () => clearTimeout(timer)));
+      ['pointerleave', 'focusout'].forEach((e) => el.addEventListener(e, wait));
+      toasts.append(el);
+      while (toasts.children.length > 3) toasts.firstElementChild.remove();
+      say(text + (o.undo ? '. Undo is available' : ''));
+      wait();
+    };
+
+    /* validation: on submit, then live on the fields that failed */
+    const RULES = { email: [/^\S+@\S+\.\S+$/, 'Enter an email address like name@example.com'], url: [/^https?:\/\/\S+\.\S+/, 'Enter a web address that starts with https://'], number: [/^\d+([.,]\d+)?$/, 'Enter a number, for example 1500'] };
+    const problem = (el) => {
+      const v = el.type === 'checkbox' ? (el.checked ? 'on' : '') : el.value.trim();
+      if (!v) return el.dataset.req || '';
+      if (el.dataset.min && v.length < Number(el.dataset.min)) return 'Use at least ' + el.dataset.min + ' characters';
+      const r = RULES[el.dataset.check];
+      return r && !r[0].test(v) ? r[1] : '';
+    };
+    const mark = (el, msg) => {
+      const id = el.id + '-e';
+      const old = root.querySelector('#' + CSS.escape(id));
+      if (old) old.remove();
+      const ids = (el.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== id);
+      if (msg) { el.setAttribute('aria-invalid', 'true'); el.insertAdjacentHTML('beforebegin', '<p class="err" id="' + id + '">' + esc(msg) + '</p>'); ids.push(id); } else el.removeAttribute('aria-invalid');
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+    };
+    const validate = (form) => {
+      const bad = $$('[data-req],[data-min],[data-check]', form).filter((el) => { const m = problem(el); mark(el, m); return m; });
+      const old = $('.summary', form);
+      if (old) old.remove();
+      if (!bad.length) return true;
+      if (form.dataset.summary != null) {
+        form.insertAdjacentHTML('afterbegin', '<div class="summary" tabindex="-1" role="alert"><h2>There is a problem</h2><ul>' + bad.map((el) => '<li><button type="button" class="link" data-jump="' + el.id + '">' + esc(problem(el)) + '</button></li>').join('') + '</ul></div>');
+        $('.summary', form).focus();
+      } else bad[0].focus();
+      return false;
+    };
+    // Problems only the server or the data can know: refuse(form, { email: 'That person is already here' }).
+    // A key that is not a field becomes a message at the top. onOk of a dialog can return the same object.
+    const refuse = (form, problems) => {
+      const old = $('.summary', form); if (old) old.remove();
+      Object.entries(problems).forEach(([name, msg], i) => {
+        const el = form.elements[name];
+        if (el && el.id) { mark(el, msg); if (!i) el.focus(); return; }
+        ($('.dlg-body', form) || form).insertAdjacentHTML('afterbegin', '<div class="summary" tabindex="-1" role="alert">' + esc(msg) + '</div>');
+        $('.summary', form).focus();
+      });
+    };
+    const values = (form) => Object.fromEntries(new FormData(form));
+
+    /* dialog and side sheet on the native element: focus trap, Escape and inert page come for free */
+    const dialog = (o) => {
+      const from = document.activeElement;
+      const key = keyOf(from);
+      const at = token;
+      const d = document.createElement('dialog');
+      d.className = [o.wide && 'wide', o.sheet && 'sheet', o.cls].filter(Boolean).join(' ');
+      const id = uid + '-d' + (fieldNo += 1);
+      d.setAttribute('aria-labelledby', id);
+      d.innerHTML = '<form class="dlg" novalidate><header><h2 id="' + id + '">' + esc(o.title) + '</h2>' + iconBtn('Close', 'x', null, { attrs: { 'data-close': '', 'data-tip': null } }) + '</header><div class="dlg-body">' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (o.body || '') + '</div>' +
+        (o.ok || o.foot ? '<footer>' + (o.foot || '') + (o.ok ? '<button type="button" class="btn" data-close>' + esc(o.cancel || 'Cancel') + '</button><button type="submit" class="btn ' + (o.danger ? 'danger' : 'primary') + '">' + esc(o.ok) + '</button>' : '') + '</footer>' : '') + '</form>';
+      app.append(d);
+      const form = $('form', d);
+      let dirty = false;
+      form.addEventListener('input', () => { dirty = true; });
+      form.addEventListener('submit', (e) => { e.preventDefault(); e.stopPropagation(); if (!validate(form)) return; const r = o.onOk && o.onOk(values(form), form); if (r && typeof r === 'object') refuse(form, r); else if (r !== false) d.close('ok'); });
+      d.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || (e.target === d && !dirty)) d.close(); });
+      d.addEventListener('close', () => { d.remove(); if (o.onClose) o.onClose(); if (token !== at) refocus(''); else if (visible(from) && !from.disabled) from.focus({ preventScroll: true }); else refocus(key); });
+      d.showModal();
+      const first = o.danger ? $('footer [data-close]', d) : $('[autofocus], .dlg-body input, .dlg-body select, .dlg-body textarea', d);
+      if (first) first.focus();
+      if (o.onOpen) o.onOpen(d);
+      return d;
+    };
+    // Destructive and irreversible only; use toast(text, { undo }) for anything that can be reversed.
+    const confirm = (title, text, ok, onOk, body = '') => dialog({ title, text, ok, onOk, body, danger: true });
+
+    /* menu button: one floating menu in its own layer, so scroll containers never clip it */
+    let menu = null;
+    const closeMenu = (focus) => { if (!menu) return; const { el, from } = menu; menu = null; el.remove(); from.setAttribute('aria-expanded', 'false'); if (focus) from.focus(); };
+    const place = (el, from, gap = 4) => {
+      const r = from.getBoundingClientRect(); const a = app.getBoundingClientRect(); const w = el.offsetWidth; const h = el.offsetHeight;
+      const below = r.bottom - a.top + gap;
+      el.style.top = (below + h > a.height - 8 ? Math.max(8, r.top - a.top - h - gap) : below) + 'px';
+      el.style.left = Math.max(8, Math.min(r.left - a.left + (el.classList.contains('tip') ? (r.width - w) / 2 : r.width > w ? 0 : r.width - w), a.width - w - 8)) + 'px';
+    };
+    const openMenu = (from, last) => {
+      if (menu && menu.from === from) { closeMenu(true); return; }
+      closeMenu();
+      hideTip();
+      const items = cfg.menus[from.dataset.menu](from.dataset.id);
+      const el = layer('<div class="menu" role="menu" aria-label="' + esc(from.getAttribute('aria-label') || from.textContent) + '">' + items.map((i) => (i === '-' ? '<hr role="separator">' : '<button type="button" role="menuitem" tabindex="-1"' + (i.danger ? ' class="is-danger"' : '') + '>' + (i.icon ? svg(i.icon) : '') + esc(i.label) + '</button>')).join('') + '</div>');
+      menu = { el, from };
+      from.setAttribute('aria-expanded', 'true');
+      place(el, from);
+      const bs = $$('[role="menuitem"]', el);
+      const real = items.filter((i) => i !== '-');
+      bs.forEach((b, i) => b.addEventListener('click', () => { closeMenu(true); real[i].run(); }));
+      el.addEventListener('keydown', (e) => {
+        const i = bs.indexOf(document.activeElement);
+        const to = { ArrowDown: (i + 1) % bs.length, ArrowUp: (i - 1 + bs.length) % bs.length, Home: 0, End: bs.length - 1 }[e.key];
+        if (to != null) { e.preventDefault(); bs[to].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+        else if (e.key === 'Tab') closeMenu(true);
+        else if (e.key.length === 1 && /\S/.test(e.key)) { const m = [...bs.slice(i + 1), ...bs].find((b) => b.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase())); if (m) m.focus(); }
+      });
+      bs[last ? bs.length - 1 : 0].focus();
+    };
+
+    /* tooltips for icon-only controls, on hover and on keyboard focus */
+    let tip = null;
+    const hideTip = () => { if (tip) { tip.remove(); tip = null; } };
+    const showTip = (el) => { hideTip(); if (!el || (menu && menu.from === el) || el.closest('dialog')) return; if (el.dataset.tipWhen && !root.matches(el.dataset.tipWhen)) return; tip = layer('<div class="tip" aria-hidden="true">' + esc(el.dataset.tip) + '</div>'); place(tip, el, 6); };
+    root.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') showTip(e.target.closest('[data-tip]')); });
+    root.addEventListener('pointerleave', hideTip);
+    root.addEventListener('focusin', (e) => { const t = e.target.closest('[data-tip]'); if (t && t.matches(':focus-visible')) showTip(t); else hideTip(); });
+    root.addEventListener('focusout', hideTip);
+
+    /* tabs: arrows, Home and End move and activate */
+    const tabs = (label, act, items, value) => '<div class="tabs" role="tablist" aria-label="' + esc(label) + '">' + items.map(([v, t]) => '<button type="button" role="tab" id="' + uid + '-t-' + act + v + '" aria-controls="' + uid + '-p-' + act + '" data-act="' + act + '" data-id="' + v + '" aria-selected="' + (v === value) + '"' + (v === value ? '' : ' tabindex="-1"') + '>' + esc(t) + '</button>').join('') + '</div>';
+    const panel = (act, value, html) => '<div role="tabpanel" id="' + uid + '-p-' + act + '" aria-labelledby="' + uid + '-t-' + act + value + '">' + html + '</div>';
+
+    /* data table: search, facets, sort, selection with bulk actions, paging, row menu */
+    const T = {};
+    const csv = (rows, cols) => [cols.map((c) => c.label), ...rows.map((r) => cols.map((c) => (c.text ? c.text(r) : r[c.k])))].map((l) => l.map((v) => { const s = String(v ?? ''); return '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"'; }).join(',')).join('\r\n');
+    const save = (name, text, type = 'text/csv') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    const tstate = (n) => (T[n] ||= { q: '', f: {}, key: cfg.tables[n].sort || cfg.tables[n].cols[0].k, dir: cfg.tables[n].dir || 1, page: 0, size: cfg.tables[n].size || 8, sel: new Set() });
+    const trows = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n); const q = s.q.trim().toLowerCase();
+      const col = spec.cols.find((c) => c.k === s.key); const val = (r) => (col.sort ? col.sort(r) : r[s.key]);
+      return spec.rows().filter((r) => (!q || spec.find(r).toLowerCase().includes(q)) && (spec.filters || []).every((f) => !s.f[f.k] || String(r[f.k]) === s.f[f.k]))
+        .sort((a, b) => { const x = val(a); const y = val(b); return (typeof x === 'string' ? x.localeCompare(y, LANG) : x - y) * s.dir; });
+    };
+    const tbody = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n); const all = trows(n);
+      const pages = Math.max(1, Math.ceil(all.length / s.size)); s.page = Math.min(s.page, pages - 1);
+      const from = s.page * s.size; const rows = all.slice(from, from + s.size);
+      const on = rows.filter((r) => s.sel.has(r.id)).length;
+      if (!all.length) return s.q || Object.values(s.f).some(Boolean)
+        ? empty({ title: 'No ' + spec.noun.other + ' match' + (s.q ? ' “' + s.q + '”' : ' these filters'), text: 'Try a different word, or clear the filters to see everything again.', act: 't-reset', label: 'Clear filters', id: n, primary: false })
+        : empty(spec.empty);
+      return (spec.bulk && s.sel.size ? '<div class="bulk"><b>' + plural(s.sel.size, { one: '{n} selected', other: '{n} selected' }) + '</b>' + spec.bulk.map(([label, act]) => btn(label, act, { cls: 'sm', id: n })).join('') + btn('Clear selection', 't-clear', { cls: 'sm quiet', id: n }) + '</div>' : '') +
+        '<div class="table" role="region" tabindex="0" aria-label="' + esc(spec.label) + ', table"><table><thead><tr>' +
+        (spec.bulk ? '<th class="c-check"><label><input type="checkbox" data-act="t-all" data-id="' + n + '"' + (on && on === rows.length ? ' checked' : '') + (on && on < rows.length ? ' data-mixed' : '') + '><span class="sr">Select all on this page</span></label></th>' : '') +
+        spec.cols.map((c) => '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '"' + (c.nosort ? '' : ' aria-sort="' + (s.key === c.k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none') + '"') + '>' + (c.nosort ? esc(c.label) : '<button type="button" class="sort" data-act="t-sort" data-id="' + n + ':' + c.k + '">' + esc(c.label) + '</button>') + '</th>').join('') +
+        (spec.menu ? '<th class="c-act"><span class="sr">Actions</span></th>' : '') + '</tr></thead><tbody>' +
+        rows.map((r) => '<tr class="' + (s.sel.has(r.id) ? 'is-sel' : '') + '">' +
+          (spec.bulk ? '<td class="c-check"><label><input type="checkbox" data-act="t-row" data-id="' + n + ':' + r.id + '"' + (s.sel.has(r.id) ? ' checked' : '') + '><span class="sr">Select ' + esc(spec.name(r)) + '</span></label></td>' : '') +
+          spec.cols.map((c, i) => { const el = i ? 'td' : 'th'; return '<' + el + (i ? '' : ' scope="row"') + ' class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '">' + (c.cell ? c.cell(r) : esc(r[c.k])) + '</' + el + '>'; }).join('') +
+          (spec.menu ? '<td class="c-act">' + menuBtn('Actions for ' + spec.name(r), spec.menu, r.id) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>' +
+        '<div class="pager"><span class="num">' + num(from + 1) + ' to ' + num(from + rows.length) + ' of ' + plural(all.length, { one: '{n} ' + spec.noun.one, other: '{n} ' + spec.noun.other }) + '</span>' +
+        (spec.rows().length > (spec.size || 8) ? '<div class="row"><label class="row"><span class="hide-sm">Rows per page</span><select class="in" data-act="t-size" data-id="' + n + '" aria-label="Rows per page">' + [spec.size || 8, 16, 32].map((x) => '<option' + (x === s.size ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' + iconBtn('Previous page', 'left', 't-prev', { id: n, cls: 'line', disabled: !s.page }) + '<span class="num">' + (s.page + 1) + ' of ' + pages + '</span>' + iconBtn('Next page', 'right', 't-next', { id: n, cls: 'line', disabled: s.page >= pages - 1 }) + '</div>' : '') + '</div>';
+    };
+    const table = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n);
+      return '<div data-table="' + n + '"><div class="tools"><input class="in q" type="search" data-act="t-q" data-id="' + n + '" value="' + esc(s.q) + '" placeholder="' + esc(spec.placeholder) + '" aria-label="Search ' + esc(spec.noun.other) + '" autocomplete="off">' +
+        (spec.filters || []).map((f) => '<select class="in" data-act="t-f" data-id="' + n + ':' + f.k + '" aria-label="' + esc(f.label) + '"><option value="">' + esc(f.all) + '</option>' + f.options.map((o) => '<option' + (s.f[f.k] === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>').join('') +
+        '<button type="button" class="btn quiet" data-act="t-reset" data-id="' + n + '"' + (s.q || Object.values(s.f).some(Boolean) ? '' : ' hidden') + '>Clear filters</button></div><div data-body>' + tbody(n) + '</div></div>';
+    };
+    const mixed = () => $$('[data-mixed]').forEach((el) => { el.indeterminate = true; });
+    const redraw = (n, announce) => {
+      const host = $('[data-table="' + n + '"]'); if (!host) return;
+      const s = tstate(n);
+      $('.tools [data-act="t-reset"]', host).hidden = !(s.q || Object.values(s.f).some(Boolean));
+      paint($('[data-body]', host), tbody(n)); mixed();
+      if (announce) say(plural(trows(n).length, { one: '{n} result', other: '{n} results' }));
+    };
+    let typing;
+    const tableActs = {
+      't-q': (el) => { const s = tstate(el.dataset.id); s.q = el.value; s.page = 0; redraw(el.dataset.id); clearTimeout(typing); typing = setTimeout(() => say(plural(trows(el.dataset.id).length, { one: '{n} result', other: '{n} results' })), 500); },
+      't-f': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.f[k] = el.value; s.page = 0; redraw(n, true); },
+      't-reset': (el) => { const n = el.dataset.id; Object.assign(tstate(n), { q: '', f: {}, page: 0 }); $$('.tools .in', $('[data-table="' + n + '"]')).forEach((x) => { x.value = ''; }); redraw(n, true); $('[data-table="' + n + '"] .q').focus(); },
+      't-sort': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.dir = s.key === k ? -s.dir : 1; s.key = k; redraw(n); },
+      't-size': (el) => { const s = tstate(el.dataset.id); s.size = Number(el.value); s.page = 0; redraw(el.dataset.id); },
+      't-prev': (el) => { tstate(el.dataset.id).page -= 1; redraw(el.dataset.id); },
+      't-next': (el) => { tstate(el.dataset.id).page += 1; redraw(el.dataset.id); },
+      't-row': (el) => { const [n, id] = el.dataset.id.split(':'); const s = tstate(n).sel; const k = cfg.tables[n].rows().find((r) => String(r.id) === id).id; if (el.checked) s.add(k); else s.delete(k); redraw(n); },
+      't-all': (el) => { const n = el.dataset.id; const s = tstate(n); trows(n).slice(s.page * s.size, (s.page + 1) * s.size).forEach((r) => (el.checked ? s.sel.add(r.id) : s.sel.delete(r.id))); redraw(n); },
+      't-clear': (el) => { tstate(el.dataset.id).sel.clear(); redraw(el.dataset.id); },
+    };
+
+    /* command palette: combobox with a listbox, focus stays in the input */
+    const palette = () => {
+      const from = document.activeElement;
+      const d = document.createElement('dialog');
+      d.className = 'palette';
+      d.setAttribute('aria-label', 'Search and commands');
+      d.innerHTML = '<div class="find">' + svg('search') + '<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + uid + '-pl" aria-label="Search pages, records and actions" placeholder="Search pages, records and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div role="listbox" id="' + uid + '-pl" aria-label="Results"></div>';
+      app.append(d);
+      const input = $('input', d); const box = $('[role="listbox"]', d);
+      let shown = []; let at = 0;
+      const pick = () => { $$('[role="option"]', box).forEach((o, i) => o.setAttribute('aria-selected', String(i === at))); const o = $$('[role="option"]', box)[at]; if (o) { input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant'); };
+      const draw = () => {
+        const q = input.value.trim().toLowerCase();
+        shown = cfg.commands(q).filter((c) => !q || (c.label + ' ' + (c.hint || '') + ' ' + c.group).toLowerCase().includes(q)).slice(0, 24); at = 0;
+        const groups = [...new Set(shown.map((c) => c.group))]; shown.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group));
+        box.innerHTML = groups.map((g) => '<div role="group" aria-label="' + esc(g) + '"><span aria-hidden="true">' + esc(g) + '</span>' + shown.map((c, i) => (c.group === g ? '<div role="option" id="' + uid + '-o' + i + '" data-i="' + i + '">' + svg(c.icon || 'right') + esc(c.label) + (c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + '</div>' : '')).join('') + '</div>').join('') || '<p class="none">No results for “' + esc(input.value) + '”. Try a page name or a person.</p>';
+        pick();
+      };
+      let chosen = null;
+      const run = (i) => { chosen = shown[i]; if (chosen) d.close(); };
+      input.addEventListener('input', () => { draw(); say(plural(shown.length, { one: '{n} result', other: '{n} results' })); });
+      input.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: (at + 1) % shown.length, ArrowUp: (at - 1 + shown.length) % shown.length }[e.key];
+        if (to != null && shown.length) { e.preventDefault(); at = to; pick(); } else if (e.key === 'Enter') { e.preventDefault(); run(at); }
+      });
+      box.addEventListener('click', (e) => { const o = e.target.closest('[data-i]'); if (o) run(Number(o.dataset.i)); });
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => { d.remove(); if (visible(from)) from.focus({ preventScroll: true }); if (chosen) chosen.run(); });
+      d.showModal(); draw(); input.focus();
+    };
+
+    /* router: in memory by default. data-router="hash" on the root gives real URLs and a working Back button. */
+    const useHash = root.dataset.router === 'hash';
+    let route = { page: '', id: '' };
+    const render = () => {
+      const p = cfg.pages[route.page] || cfg.pages.notFound;
+      root.dataset.page = route.page;
+      paint(view, p.render(route.id)); mixed();
+      if (p.mount) p.mount(route.id);
+    };
+    const show = (page, id = '', focus = true) => {
+      const known = cfg.pages[page] && page !== 'notFound';
+      // cfg.leave(proceed) returns false to hold the page back, for example while a form has unsaved changes.
+      if (cfg.leave && route.page && cfg.leave(() => go(page, id, focus)) === false) { if (useHash) history.replaceState(null, '', '#/' + route.page + (route.id ? '/' + route.id : '')); return; }
+      closeMenu(); hideTip();
+      route = { page: known ? page : 'notFound', id };
+      const p = cfg.pages[route.page];
+      const parent = p.parent || route.page;
+      $$('[data-nav]').forEach((a) => { if (a.closest('.view')) return; if (a.dataset.nav === parent) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (cfg.onRoute) cfg.onRoute(route, p);
+      if (useHash) document.title = p.title + (cfg.name ? ', ' + cfg.name : '');
+      const mine = (token += 1);
+      const done = () => { if (mine !== token) return; view.removeAttribute('aria-busy'); view.scrollTop = 0; const was = document.activeElement; render(); const now = document.activeElement; if (focus && (now === was || !view.contains(now))) { const h = $('h1', view); if (h) h.focus({ preventScroll: true }); } }; // a page that focuses its own field in mount() keeps it
+      // cfg.load(page, id) may return a promise: the page shows a skeleton, then content or an error with a retry.
+      const wait = cfg.load && cfg.load(route.page, route.id);
+      if (!wait || !wait.then) { done(); return; }
+      view.setAttribute('aria-busy', 'true'); view.innerHTML = skeleton(); say('Loading ' + p.title);
+      wait.then(done, () => {
+        if (mine !== token) return;
+        view.removeAttribute('aria-busy');
+        view.innerHTML = '<div class="page">' + pageHead(p.title) + '<div role="alert">' + empty({ icon: 'alert', title: 'Unable to load ' + p.title.toLowerCase(), text: 'Check your connection and try again. Nothing you saved is lost.', act: 'k-retry', label: 'Try again' }) + '</div></div>';
+        if (focus) $('h1', view).focus({ preventScroll: true });
+      });
+    };
+    const go = (page, id = '', focus = true) => {
+      const h = '#/' + page + (id !== '' ? '/' + encodeURIComponent(id) : '');
+      if (useHash && location.hash !== h) location.hash = h; else show(page, id, focus);
+    };
+    const fromHash = (focus) => { const [p, id = ''] = location.hash.replace(/^#\/?/, '').split('/'); show(p || cfg.start, decodeURIComponent(id), focus); };
+
+    /* one listener per event type; pages only declare data-act */
+    const acts = { ...tableActs, 'k-retry': () => show(route.page, route.id), 'k-search': palette, ...cfg.actions };
+    const isField = (el) => /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    root.addEventListener('click', (e) => {
+      const m = e.target.closest('[data-menu]');
+      if (menu && !menu.el.contains(e.target) && !m) closeMenu();
+      if (m) { openMenu(m); return; }
+      const jump = e.target.closest('[data-jump]');
+      if (jump) { const f = root.querySelector('#' + CSS.escape(jump.dataset.jump)); if (f) f.focus(); return; }
+      const nav = e.target.closest('a[data-nav]');
+      if (nav) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const open = nav.closest('dialog'); if (open) open.close(); go(nav.dataset.nav, nav.dataset.id || ''); return; }
+      const t = e.target.closest('[data-act]');
+      if (t && !isField(t) && t.tagName !== 'FORM' && acts[t.dataset.act]) acts[t.dataset.act](t, e);
+    });
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.getAttribute('aria-invalid')) mark(t, problem(t));
+      if (t.dataset.act && /^(search|range|text)$/.test(t.type) && acts[t.dataset.act]) acts[t.dataset.act](t, e);
+    });
+    root.addEventListener('change', (e) => { const t = e.target; if (t.dataset.act && !/^(search|range|text)$/.test(t.type) && acts[t.dataset.act]) acts[t.dataset.act](t, e); });
+    root.addEventListener('submit', (e) => { const f = e.target.closest('form'); e.preventDefault(); if (f.dataset.act && acts[f.dataset.act] && validate(f)) acts[f.dataset.act](f, e); });
+    root.addEventListener('keydown', (e) => {
+      const m = e.target.closest('[data-menu]');
+      if (m && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(m, e.key === 'ArrowUp'); return; }
+      if (e.key === 'Escape') hideTip();
+      if (e.target.getAttribute('role') === 'tab') {
+        const list = $$('[role="tab"]', e.target.closest('[role="tablist"]')); const i = list.indexOf(e.target);
+        const to = { ArrowRight: (i + 1) % list.length, ArrowLeft: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[e.key];
+        if (to != null) { e.preventDefault(); const key = keyOf(list[to]); list[to].click(); refocus(key); }
+      }
+    });
+    view.addEventListener('scroll', () => { closeMenu(); hideTip(); }, { passive: true, capture: true });
+    document.addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.defaultPrevented || $('dialog[open]')) return;
+      if (!root.contains(document.activeElement) && document.activeElement !== document.body) return;
+      e.preventDefault(); palette();
+    });
+    const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+    $$('[data-mod]').forEach((el) => { el.textContent = mod; });
+    $$('[data-i]').forEach((el) => { el.outerHTML = svg(el.dataset.i); });
+    const skip = $('.skip');
+    if (skip) skip.addEventListener('click', () => { const h = $('h1', view); if (h) h.focus(); });
+
+    const start = () => { if (useHash) { addEventListener('hashchange', () => fromHash(true)); fromHash(false); } else show(cfg.start, '', false); };
+    return { root, app, view, $, $$, say, emit, toast, dialog, confirm, tabs, panel, table, redraw, tstate, trows, csv, save, paint, render, go, start, validate, refuse, values, palette, route: () => route };
+  }
+/* app-kit:js end */
+
+  /* ---- data: replace series() with your own days, newest last: [{ date, desktop, mobile }] ---- */
+  const END = Date.UTC(2026, 11, 20);
+  const series = (days, skip = 0) => Array.from({ length: days }, (_, n) => {
+    const i = days - 1 - n + skip; const date = new Date(END - i * 864e5); const t = 120 - i; const we = [0, 6].includes(date.getUTCDay());
+    return { date, desktop: Math.round((380 + t * 1.6 + Math.sin(t / 3.1) * 70 + Math.sin(t * 1.7) * 30) * (we ? 0.72 : 1)), mobile: Math.round((240 + t * 1.2 + Math.cos(t / 2.6) * 50 + Math.sin(t * 2.3) * 24) * (we ? 1.05 : 0.9)) };
+  });
+  const SEGMENTS = { all: ['All visitors', 1, 0.031], new: ['New visitors', 0.62, 0.022], back: ['Returning visitors', 0.38, 0.046] };
+  const CHANNELS = [['Organic search', 0.38, 0.034], ['Direct', 0.22, 0.036], ['Newsletter', 0.17, 0.041], ['Paid social', 0.14, 0.017], ['Referral', 0.09, 0.024]];
+  const CAMPAIGNS = [['Autumn launch', 'Paid social', 18400, 0.061], ['Customer stories', 'Newsletter', 2100, 0.054], ['Brand search', 'Paid search', 9600, 0.047], ['Partner webinar', 'Referral', 4200, 0.022], ['Onboarding guide', 'Paid social', 7300, 0.031], ['January preview', 'Newsletter', 900, 0.018]].map(([name, channel, cost, share], id) => ({ id: id + 1, name, channel, cost, share }));
+  const PAGES = [['/', 'Home', 0.31, 52, 41], ['/pricing', 'Pricing', 0.18, 94, 28], ['/guides/onboarding', 'Onboarding guide', 0.13, 188, 22], ['/blog/quarterly-review', 'A calmer quarterly review', 0.11, 156, 47], ['/integrations', 'Integrations', 0.08, 71, 35], ['/contact', 'Contact', 0.05, 43, 19], ['/customers/harbor', 'Harbor, customer story', 0.05, 131, 26], ['/changelog', 'Changelog', 0.04, 66, 38], ['/security', 'Security', 0.03, 102, 31], ['/careers', 'Careers', 0.02, 87, 44]].map(([path, name, share, time, bounce], id) => ({ id: id + 1, path, name, share, time, bounce }));
+  const COUNTRIES = [['Denmark', 0.41], ['Sweden', 0.18], ['Norway', 0.14], ['Germany', 0.12], ['Netherlands', 0.08], ['Other', 0.07]];
+  const COHORTS = [['Aug', 610, [100, 44, 37, 33, 31]], ['Sep', 688, [100, 46, 39, 34]], ['Oct', 731, [100, 48, 42]], ['Nov', 802, [100, 51]], ['Dec', 655, [100]]];
+  const STEPS = [['Visited pricing', 1], ['Started sign-up', 0.42], ['Confirmed email', 0.29], ['Created workspace', 0.23]];
+  const METRICS = { visitors: 'Visitors', signups: 'Sign-ups', revenue: 'New revenue' };
+  const LIVE = ['viewed Pricing', 'started a sign-up', 'read Onboarding guide', 'viewed Integrations', 'confirmed an email', 'opened the changelog', 'viewed Home'];
+  const wait = (ms, fail) => new Promise((ok, no) => { setTimeout(fail ? no : ok, ms); });
 
   document.querySelectorAll('.c-analytics-dashboard').forEach((root) => {
     if (root.dataset.okInit) return;
     root.dataset.okInit = '1';
-    const out = (k) => root.querySelector('[data-out="' + k + '"]');
-    let range = 30;
-
-    function kpis(days) {
-      const cur = series(days);
-      const prev = series(days * 2).slice(0, days);
-      const v = (a) => sum(a, 'desktop') + sum(a, 'mobile');
-      const visits = v(cur);
-      const pv = v(prev);
-      const signups = Math.round(visits * 0.031);
-      const ps = Math.round(pv * 0.029);
-      const rev = signups * 112;
-      const pr = ps * 118;
-      const conv = (signups / visits) * 100;
-      const pc = (ps / pv) * 100;
-      const ch = (a, b) => ((a - b) / b) * 100;
-      return [
-        ['Visitors', fmt.format(visits), ch(visits, pv), 'Unique sessions'],
-        ['Signups', fmt.format(signups), ch(signups, ps), 'New accounts created'],
-        ['Conversion', conv.toFixed(2) + '%', ch(conv, pc), 'Signups per visitor'],
-        ['Revenue', 'DKK ' + fmt.format(rev), ch(rev, pr), 'New monthly recurring'],
-      ];
-    }
-
-    function drawChart(data) {
-      const W = 800;
-      const H = 260;
-      const pad = { l: 40, r: 8, t: 8, b: 26 };
-      const max = Math.max(...data.map((d) => d.desktop + d.mobile)) * 1.1;
-      const x = (i) => pad.l + (i / (data.length - 1)) * (W - pad.l - pad.r);
-      const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
-      const line = (f) => data.map((d, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(f(d)).toFixed(1)).join('');
-      const area = (top, base) => line(top) + data.map((d, i) => 'L' + x(data.length - 1 - i).toFixed(1) + ' ' + y(base(data[data.length - 1 - i])).toFixed(1)).join('') + 'Z';
-      const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round((max * f) / 100) * 100);
-      const every = Math.ceil(data.length / 6);
-      const host = out('chart');
-      host.innerHTML =
-        '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Daily visitors, desktop and mobile, ' + mon(data[0].date) + ' to ' + mon(data[data.length - 1].date) + '">' +
-        '<g class="grid">' + ticks.map((t) => '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>').join('') + '</g>' +
-        '<path class="area-a" d="' + area((d) => d.desktop + d.mobile, (d) => d.mobile) + '"/>' +
-        '<path class="area-b" d="' + area((d) => d.mobile, () => 0) + '"/>' +
-        '<path class="line-a" vector-effect="non-scaling-stroke" d="' + line((d) => d.desktop + d.mobile) + '"/>' +
-        '<path class="line-b" vector-effect="non-scaling-stroke" d="' + line((d) => d.mobile) + '"/>' +
-        '<line class="cross" vector-effect="non-scaling-stroke" y1="' + pad.t + '" y2="' + (H - pad.b) + '"/>' +
-        '</svg>' +
-        // Labels are HTML, positioned in %, so they do not stretch with the SVG.
-        '<div class="axis" aria-hidden="true">' +
-        ticks.map((t) => '<span class="yl" style="top:' + ((y(t) / H) * 100).toFixed(2) + '%">' + (t >= 1000 ? t / 1000 + 'k' : t) + '</span>').join('') +
-        data.map((d, i) => (i % every === 0 ? '<span class="xl" style="left:' + ((x(i) / W) * 100).toFixed(2) + '%">' + mon(d.date) + '</span>' : '')).join('') +
-        '</div><div class="tip" aria-hidden="true"></div>';
-      const svg = host.querySelector('svg');
-      const cross = host.querySelector('.cross');
-      const tip = host.querySelector('.tip');
-      const move = (clientX) => {
-        const r = svg.getBoundingClientRect();
-        const px = ((clientX - r.left) / r.width) * W;
-        const i = Math.max(0, Math.min(data.length - 1, Math.round(((px - pad.l) / (W - pad.l - pad.r)) * (data.length - 1))));
-        const d = data[i];
-        cross.setAttribute('x1', x(i));
-        cross.setAttribute('x2', x(i));
-        tip.innerHTML = '<b>' + d.date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '</b>' +
-          '<div><i style="--c: var(--ds-series-1)"></i>Desktop<span>' + fmt.format(d.desktop) + '</span></div>' +
-          '<div><i style="--c: var(--ds-series-2)"></i>Mobile<span>' + fmt.format(d.mobile) + '</span></div>';
-        const left = (x(i) / W) * r.width;
-        tip.style.left = Math.min(Math.max(left + 12, 0), r.width - tip.offsetWidth) + 'px';
-        if (left + 12 + tip.offsetWidth > r.width) tip.style.left = Math.max(0, left - 12 - tip.offsetWidth) + 'px';
-        host.classList.add('is-hover');
-      };
-      svg.addEventListener('pointermove', (e) => move(e.clientX));
-      svg.addEventListener('pointerleave', () => host.classList.remove('is-hover'));
-    }
-
-    function render() {
-      const data = series(range);
-      out('cards').innerHTML = kpis(range).map(([label, val, ch, foot]) =>
-        '<div class="card kpi"><div class="top"><span>' + label + '</span><span class="delta' + (ch < 0 ? ' down' : '') + '">' + (ch < 0 ? '↓ ' : '↑ ') + Math.abs(ch).toFixed(1) + '%</span></div>' +
-        '<div class="val">' + esc(val) + '</div><p class="foot">' + foot + ', vs previous ' + range + ' days</p></div>').join('');
-      out('chart-sub').textContent = 'Daily sessions, ' + mon(data[0].date) + ' to ' + mon(data[data.length - 1].date);
-      drawChart(data);
-      const total = Math.round((sum(data, 'desktop') + sum(data, 'mobile')) * 0.031);
-      const top = CHANNELS[0][1];
-      out('bars').innerHTML = CHANNELS.map(([n, s]) => '<li><span>' + n + '</span><span class="track"><span class="fill" style="--w:' + ((s / top) * 100).toFixed(1) + '%"></span></span><span class="n">' + fmt.format(Math.round(total * s)) + '</span></li>').join('');
-      out('conv-sub').textContent = fmt.format(total) + ' signups in the last ' + range + ' days';
-      out('people').innerHTML = PEOPLE.map(([n, plan, amt]) => '<li><span class="av" aria-hidden="true">' + n.split(' ').map((p) => p[0]).join('') + '</span><div><b>' + esc(n) + '</b><small>' + plan + '</small></div><span class="amt">DKK ' + fmt.format(amt) + '</span></li>').join('');
-      const views = sum(data, 'desktop') + sum(data, 'mobile');
-      out('pages').innerHTML = PAGES.map(([p, s, t, b]) => '<tr><td><code>' + p + '</code></td><td class="num">' + fmt.format(Math.round(views * s * 1.6)) + '</td><td class="num hide-sm">' + Math.floor(t / 60) + 'm ' + String(t % 60).padStart(2, '0') + 's</td><td class="num">' + b + '%</td></tr>').join('');
-    }
-
-    root.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => {
-      range = Number(b.dataset.range);
-      root.querySelectorAll('[data-range]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      render();
-    }));
-
-    const tabs = [...root.querySelectorAll('[role="tab"]')];
-    const select = (t) => {
-      tabs.forEach((x) => {
-        const on = x === t;
-        x.setAttribute('aria-selected', String(on));
-        x.tabIndex = on ? 0 : -1;
-        root.querySelector('#' + x.getAttribute('aria-controls')).hidden = !on;
-      });
-      t.focus();
+    const D = {
+      goals: [{ id: 1, name: 'December sign-ups', metric: 'signups', target: 900 }, { id: 2, name: 'December visitors', metric: 'visitors', target: 26000 }, { id: 3, name: 'December revenue', metric: 'revenue', target: 60000 }],
+      reports: [{ id: 1, name: 'Weekly traffic', every: 'Monday', to: 'team@northwind.example', format: 'PDF', on: true }, { id: 2, name: 'Campaign cost and sign-ups', every: 'First of the month', to: 'maja.holm@northwind.example', format: 'CSV', on: true }, { id: 3, name: 'Content performance', every: 'Friday', to: 'editors@northwind.example', format: 'PDF', on: false }],
+      sources: [{ id: 'site', name: 'Website tag', detail: 'northwind.example', state: 'ok', last: 2 }, { id: 'crm', name: 'Customer records', detail: 'Sign-ups and plans', state: 'ok', last: 34 }, { id: 'ads', name: 'Ad platform', detail: 'Access expired on 19 December', state: 'bad', last: 2900 }, { id: 'mail', name: 'Newsletter tool', detail: 'Two sends are missing campaign tags', state: 'warn', last: 190 }],
     };
-    tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(t));
-      t.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); select(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]); }
-      });
-    });
+    const S = { range: 30, seg: 'all', compare: true, asTable: false, by: 'device', demo: '', paused: false, live: [], ticks: Array.from({ length: 30 }, (_, i) => 18 + Math.round(Math.sin(i / 3) * 6 + (i % 4))), wiz: null };
+    let A; let timer;
 
-    render();
+    /* one place for every number, so pages always agree */
+    const days = (n = S.range, skip = 0, sg = S.seg) => series(n, skip).map((d) => ({ ...d, desktop: Math.round(d.desktop * SEGMENTS[sg][1]), mobile: Math.round(d.mobile * SEGMENTS[sg][1]) }));
+    const sum = (a) => a.reduce((s, d) => s + d.desktop + d.mobile, 0);
+    const totals = (skip = 0, n = S.range, sg = S.seg) => { const visitors = sum(days(n, skip, sg)); const signups = Math.round(visitors * SEGMENTS[sg][2] * (skip ? 0.94 : 1)); return { visitors, signups, conv: signups / visitors, revenue: signups * 112 }; };
+    const pct = (x, d = 1) => num(x, { style: 'percent', minimumFractionDigits: d, maximumFractionDigits: d });
+    const delta = (a, b) => { const c = (a - b) / b; return tag((c < 0 ? '↓ ' : '↑ ') + pct(Math.abs(c)), c < 0 ? 'bad' : 'good'); };
+    const span = () => { const d = days(); return day(d[0].date) + ' to ' + day(d[d.length - 1].date); };
+    const filters = (compare = false) => '<div class="filters">' + seg('Date range', 'range', [[7, '7 days'], [30, '30 days'], [90, '90 days']], S.range) + '<select class="in" data-act="segment" aria-label="Visitors">' + Object.entries(SEGMENTS).map(([k, [t]]) => '<option value="' + k + '"' + (k === S.seg ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>' + (compare ? '<label class="check"><input type="checkbox" role="switch" data-act="compare"' + (S.compare ? ' checked' : '') + '><span>Compare with the previous ' + S.range + ' days</span></label>' : '') + '</div>';
+
+    /* area chart: pointer, arrow keys (a native range input) and a table view */
+    const W = 1000; const H = 240;
+    const chart = () => {
+      const d = days(); const prev = days(S.range, S.range).map((x) => x.desktop + x.mobile);
+      const top = Math.max(...d.map((x) => x.desktop + x.mobile), ...(S.compare ? prev : [])); const step = top > 800 ? 300 : 150; const max = Math.ceil(top / step) * step;
+      const x = (i) => (i / (d.length - 1)) * W; const y = (v) => H - (v / max) * H;
+      const line = (f) => d.map((r, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(f(r, i)).toFixed(1)).join('');
+      const area = (hi, lo) => line(hi) + d.map((_, k) => { const i = d.length - 1 - k; return 'L' + x(i).toFixed(1) + ' ' + y(lo(d[i])).toFixed(1); }).join('') + 'Z';
+      const every = Math.ceil(d.length / 6); const all = (r) => r.desktop + r.mobile; const mob = (r) => r.mobile;
+      const path = (p, a) => '<path vector-effect="non-scaling-stroke" d="' + p + '" ' + a + '/>';
+      return '<div class="chart"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' + Array.from({ length: max / step + 1 }, (_, i) => '<line class="g" x1="0" x2="' + W + '" y1="' + y(i * step) + '" y2="' + y(i * step) + '"/>').join('') +
+        path(area(all, mob), 'fill="var(--ds-series-1)" fill-opacity=".22"') + path(area(mob, () => 0), 'fill="var(--ds-series-2)" fill-opacity=".28"') + path(line(all), 'fill="none" stroke="var(--ds-series-1)" stroke-width="2"') + path(line(mob), 'fill="none" stroke="var(--ds-series-2)" stroke-width="2"') + (S.compare ? path(line((_, i) => prev[i]), 'fill="none" stroke="var(--ds-neutral-line)" stroke-width="1.5" stroke-dasharray="5 4"') : '') + '</svg>' +
+        Array.from({ length: Math.round(max / step) + 1 }, (_, i) => '<span class="yl" aria-hidden="true" style="top:calc((100% - 22px) * ' + (1 - ((i) * step) / max).toFixed(4) + ')">' + num(i * step) + '</span>').join('') +
+        d.map((r, i) => (i % every === 0 ? '<span class="xl" aria-hidden="true" style="left:' + (x(i) / 10).toFixed(2) + '%">' + day(r.date) + '</span>' : '')).join('') +
+        '<div class="cross"></div><div class="read" aria-hidden="true"></div><input type="range" min="0" max="' + (d.length - 1) + '" value="' + (d.length - 1) + '" data-act="scrub" aria-label="Visitors per day. Use the arrow keys to read each day"></div>';
+    };
+    const read = (i, on = true) => {
+      const host = A.$('.chart'); if (!host) return; const d = days(); const r = d[i]; const p = days(S.range, S.range)[i]; const total = r.desktop + r.mobile;
+      const input = A.$('input', host); input.setAttribute('aria-valuetext', day(r.date, { weekday: 'long', day: 'numeric', month: 'long' }) + ': ' + num(total) + ' visitors, ' + num(r.desktop) + ' on desktop, ' + num(r.mobile) + ' on mobile');
+      host.classList.toggle('is-on', on); if (!on) return;
+      const at = (i / (d.length - 1)) * host.clientWidth; const box = A.$('.read', host);
+      A.$('.cross', host).style.left = at + 'px';
+      box.innerHTML = '<b class="t">' + day(r.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</b><div><i class="key" style="--c:var(--ds-series-1)"></i>Desktop<span>' + num(r.desktop) + '</span></div><div><i class="key" style="--c:var(--ds-series-2)"></i>Mobile<span>' + num(r.mobile) + '</span></div>' + (S.compare ? '<div><i class="key dash"></i>Before<span>' + num(p.desktop + p.mobile) + '</span></div>' : '');
+      box.style.left = (at + 12 + box.offsetWidth > host.clientWidth ? Math.max(0, at - 12 - box.offsetWidth) : at + 12) + 'px';
+    };
+    const dayTable = () => '<div class="scroll" role="region" tabindex="0" aria-label="Visitors per day, table"><table><thead><tr><th scope="col">Day</th><th scope="col" class="num">Desktop</th><th scope="col" class="num">Mobile</th><th scope="col" class="num">Total</th></tr></thead><tbody>' + days().reverse().map((r) => '<tr><th scope="row">' + day(r.date, { weekday: 'short', day: 'numeric', month: 'short' }) + '</th><td class="num">' + num(r.desktop) + '</td><td class="num">' + num(r.mobile) + '</td><td class="num strong">' + num(r.desktop + r.mobile) + '</td></tr>').join('') + '</tbody></table></div>';
+    const bars = (rows, total, fmt = num) => { const mx = Math.max(...rows.map((r) => r[1])); return '<ul class="bars">' + rows.map(([n, v]) => '<li><span>' + esc(n) + '</span>' + meter((v / mx) * 100, n + ': ' + fmt(v)) + '<span class="num">' + fmt(v) + '</span></li>').join('') + '</ul>'; };
+    const donut = (rows) => { let off = 0; const t = rows.reduce((s, r) => s + r[1], 0); return '<div class="donut"><svg viewBox="0 0 42 42" role="img" aria-label="' + rows.map(([n, v]) => n + ' ' + pct(v / t, 0)).join(', ') + '">' + rows.map(([, v], i) => { const p = (v / t) * 100; const s = '<circle cx="21" cy="21" r="15.9" fill="none" stroke="var(--ds-series-' + (i + 1) + ')" stroke-width="6" pathLength="100" stroke-dasharray="' + (p - 1).toFixed(2) + ' ' + (101 - p).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"/>'; off += p; return s; }).join('') + '</svg><ul class="list">' + rows.map(([n, v], i) => '<li><i class="key" style="--c:var(--ds-series-' + (i + 1) + ')"></i><span class="grow">' + n + '</span><span class="num strong">' + pct(v / t, 0) + '</span></li>').join('') + '</ul></div>'; };
+    const metric = (k) => totals(0, 20, 'all')[k]; // goals count everyone since 1 December: 20 days so far
+    const show = (k, v) => (k === 'revenue' ? money(v) : num(v));
+
+    const editGoal = (id) => { const g = D.goals.find((x) => x.id === Number(id)) || { name: '', metric: 'signups', target: '' }; A.dialog({ title: id ? 'Edit goal' : 'New goal', ok: id ? 'Save changes' : 'Create goal', body: field('Name', 'name', { value: g.name, required: 'Enter a name', placeholder: 'January sign-ups', autofocus: true }) + field('Measure', 'metric', { options: Object.entries(METRICS), value: g.metric }) + field('Target', 'target', { value: g.target, required: 'Enter a target', check: 'number', inputmode: 'numeric', hint: 'A whole number for the month.' }), onOk: (v) => { v.target = Math.round(Number(v.target.replace(',', '.'))); if (!v.target) return { target: 'Enter a target above 0' }; if (id) Object.assign(g, v); else D.goals.push({ ...v, id: Math.max(0, ...D.goals.map((x) => x.id)) + 1 }); A.render(); A.toast(id ? 'Goal saved' : 'Goal created'); return true; } }); };
+    const WIZ = [
+      ['Content', (w) => field('Report name', 'name', { value: w.name, required: 'Enter a report name', placeholder: 'Weekly traffic' }) + radios('What should it cover?', 'about', [['Traffic', 'Traffic', 'Visitors, sign-ups and conversion'], ['Campaigns', 'Campaigns', 'Cost and sign-ups per campaign'], ['Content', 'Content', 'Views, time and bounce per page']], w.about)],
+      ['Delivery', (w) => field('Send to', 'to', { type: 'email', value: w.to, required: 'Enter an email address', check: 'email', autocomplete: 'email', placeholder: 'name@example.com' }) + '<div class="two">' + field('Send every', 'every', { options: ['Monday', 'Friday', 'First of the month'], value: w.every }) + field('File type', 'format', { options: ['PDF', 'CSV'], value: w.format }) + '</div>'],
+      ['Check', (w) => '<dl class="dl">' + [['Name', w.name], ['Covers', w.about], ['Goes to', w.to], ['Sent every', w.every], ['File type', w.format]].map(([k, v]) => '<dt>' + k + '</dt><dd>' + esc(v) + '</dd>').join('') + '</dl>'],
+    ];
+    const SNIPPET = '<script src="https://stats.example/tag.js" data-site="northwind"></' + 'script>';
+
+    const pages = {
+      overview: { title: 'Overview', render: () => {
+        const t = totals(); const p = totals(S.range); const vs = 'Previous ' + S.range + ' days: ';
+        const k = (l, key, f) => kpi(l, f(t[key]), S.compare ? vs + f(p[key]) : span(), S.compare ? delta(t[key], p[key]) : '');
+        const bad = D.sources.find((s) => s.state === 'bad');
+        return '<div class="page">' + pageHead('Overview', 'Traffic and sign-ups for northwind.example, ' + span() + '.', btn('Export days', 'export-days', { icon: 'download' })) + filters(true) + (bad ? note('<b>' + bad.name + ' is not sending data.</b> ' + bad.detail + '. <a href="#/sources" data-nav="sources" class="strong">Fix it in Data sources</a>', 'bad', 'alert') : '') +
+          '<div class="grid" style="--min:210px">' + k('Visitors', 'visitors', num) + k('Sign-ups', 'signups', num) + k('Conversion', 'conv', (v) => pct(v, 2)) + k('New revenue', 'revenue', money) + '</div>' +
+          card(cardHead('Visitors per day', span(), '<div class="row wrap"><ul class="keys"><li><i class="key" style="--c:var(--ds-series-1)"></i>Desktop</li><li><i class="key" style="--c:var(--ds-series-2)"></i>Mobile</li>' + (S.compare ? '<li><i class="key dash"></i>Previous period</li>' : '') + '</ul>' + btn(S.asTable ? 'Show chart' : 'Show table', 'as-table', { cls: 'sm' }) + '</div>') + (S.asTable ? dayTable() : chart())) +
+          '<div class="cols">' + card(cardHead('Sign-ups by channel', 'Where new accounts came from', '<a href="#/acquisition" data-nav="acquisition" class="strong">Acquisition</a>') + bars(split(t.signups))) + card(cardHead('Goals for December', '', '<a href="#/goals" data-nav="goals" class="strong">All goals</a>') + '<ul class="list">' + D.goals.slice(0, 3).map((g) => { const v = metric(g.metric); return '<li><div class="grow stack tight"><div class="row"><b class="grow">' + esc(g.name) + '</b><span class="num">' + pct(v / g.target, 0) + '</span></div>' + meter((v / g.target) * 100, g.name + ': ' + pct(v / g.target, 0)) + '</div></li>'; }).join('') + '</ul>') + '</div></div>';
+      }, mount: () => { if (A.$('.chart')) read(S.range - 1, false); } },
+      acquisition: { title: 'Acquisition', render: () => { const t = totals(); return '<div class="page">' + pageHead('Acquisition', 'Which channels and campaigns bring people who sign up.', btn('Export campaigns', 'export-campaigns', { icon: 'download' })) + filters() + '<div class="cols">' + card(cardHead('Visitors by channel', span()) + bars(CHANNELS.map(([n, s]) => [n, Math.round(t.visitors * s)]))) + card(cardHead('Conversion by channel', 'Sign-ups per visitor') + bars(CHANNELS.map(([n, , c]) => [n, c]).sort((a, b) => b[1] - a[1]), 0, (v) => pct(v))) + '</div><section>' + cardHead('Campaigns', 'Cost per sign-up, lowest is best') + A.table('campaigns') + '</section></div>'; } },
+      audience: { title: 'Audience', render: () => { const d = days(); const t = totals(); return '<div class="page">' + pageHead('Audience', 'Who visits, on what, and how many come back.') + filters() + '<div class="cols">' + card(cardHead('Countries', span()) + bars(COUNTRIES.map(([n, s]) => [n, Math.round(t.visitors * s)]))) + card(cardHead('Devices', 'Share of visitors') + donut([['Desktop', d.reduce((s, r) => s + r.desktop, 0)], ['Mobile', d.reduce((s, r) => s + r.mobile, 0)]])) + '</div>' +
+        card(cardHead('Retention by sign-up month', 'Share of new accounts still active in each following month') + '<div class="table cohort" role="region" tabindex="0" aria-label="Retention by sign-up month"><table><thead><tr><th scope="col" style="text-align:start">Signed up</th><th scope="col">Accounts</th>' + [0, 1, 2, 3, 4].map((m) => '<th scope="col">Month ' + m + '</th>').join('') + '</tr></thead><tbody>' + COHORTS.map(([m, n, v]) => '<tr><th scope="row">' + m + ' 2026</th><td class="none">' + num(n) + '</td>' + [0, 1, 2, 3, 4].map((i) => (v[i] == null ? '<td class="none"><span class="sr">Not yet</span></td>' : '<td style="--v:' + Math.round(v[i] * 0.42) + '%">' + v[i] + '%</td>')).join('') + '</tr>').join('') + '</tbody></table></div><p class="muted small" style="margin-top:12px">Month 1 retention has gone up from 44% to 51% since August.</p>') + '</div>'; } },
+      funnel: { title: 'Funnel', render: () => {
+        const base = Math.round(totals().visitors * 0.18); const n = STEPS.map(([, s]) => Math.round(base * s)); const drop = n.map((v, i) => (i ? 1 - v / n[i - 1] : 0)); const worst = drop.indexOf(Math.max(...drop));
+        const cut = { device: [['Desktop', 0.58, 1.14], ['Mobile', 0.42, 0.81]], channel: CHANNELS.map(([c, s, r]) => [c, s, r / 0.031]) }[S.by];
+        return '<div class="page">' + pageHead('Funnel', 'From the pricing page to a working account, ' + span() + '.') + filters() + note('<b>Biggest drop: ' + STEPS[worst - 1][0].toLowerCase() + ' to ' + STEPS[worst][0].toLowerCase() + '.</b> ' + pct(drop[worst], 0) + ' leave here, ' + num(n[worst - 1] - n[worst]) + ' people.', 'warn', 'funnel') +
+          card('<ol class="funnel">' + STEPS.map(([t], i) => '<li class="' + (i === worst ? 'is-worst' : '') + '"><div><b class="t">' + (i + 1) + '. ' + t + '</b><span class="num strong" style="font-size:var(--ds-text-lg)">' + num(n[i]) + '</span></div><div class="tube" aria-hidden="true"><i style="--h:' + ((n[i] / n[0]) * 100).toFixed(1) + '%"></i></div><p class="small muted">' + (i ? pct(n[i] / n[0], 0) + ' of the start, ' + pct(drop[i], 0) + ' left at this step' : 'Everyone who saw pricing') + '</p></li>').join('') + '</ol>') +
+          card(cardHead('Finished sign-ups', 'Share of pricing visitors who created a workspace', seg('Split by', 'by', [['device', 'Device'], ['channel', 'Channel']], S.by)) + '<div class="table" role="region" tabindex="0" aria-label="Finished sign-ups, table"><table><thead><tr><th scope="col">' + (S.by === 'device' ? 'Device' : 'Channel') + '</th><th scope="col" class="num">Saw pricing</th><th scope="col" class="num">Finished</th><th scope="col" class="num">Rate</th></tr></thead><tbody>' + cut.map(([c, s, r]) => '<tr><th scope="row" class="strong">' + c + '</th><td class="num">' + num(Math.round(base * s)) + '</td><td class="num">' + num(Math.round(base * s * 0.23 * r)) + '</td><td class="num strong">' + pct(0.23 * r) + '</td></tr>').join('') + '</tbody></table></div>') + '</div>';
+      } },
+      content: { title: 'Content', render: () => '<div class="page">' + pageHead('Content', 'Views, reading time and bounce per page, ' + span() + '.', btn('Export pages', 'export-pages', { icon: 'download' })) + filters() + A.table('pages') + '</div>' },
+      page: { title: 'Page details', parent: 'content', render: (id) => {
+        const p = PAGES.find((x) => x.id === Number(id)); if (!p) return pages.notFound.render(); const v = views(p);
+        return '<div class="page"><p><a href="#/content" data-nav="content" class="btn sm">' + svg('left') + 'All pages</a></p>' + pageHead(p.name, 'northwind.example' + p.path) + filters() + '<div class="grid" style="--min:200px">' + kpi('Views', num(v), span()) + kpi('Average time', mmss(p.time), 'site average ' + mmss(98)) + kpi('Bounce', pct(p.bounce / 100, 0), 'site average 33%', p.bounce > 40 ? tag('High', 'warn') : '') + '</div><div class="cols">' + card(cardHead('How people arrive', 'Views by channel') + bars(CHANNELS.map(([n, s], i) => [n, Math.round(v * s * (1 + ((p.id + i) % 3 - 1) * 0.2))]))) + card(cardHead('Next page', 'Where readers go from here') + '<ul class="list">' + PAGES.filter((x) => x !== p).slice(0, 4).map((x) => '<li><div class="grow"><a class="cell-link" href="#/page/' + x.id + '" data-nav="page" data-id="' + x.id + '">' + x.name + '</a><small>' + x.path + '</small></div></li>').join('') + '</ul>') + '</div></div>';
+      } },
+      live: { title: 'Live', render: () => '<div class="page">' + pageHead('Live', 'People on the site right now. Updates every two seconds.', btn(S.paused ? 'Resume updates' : 'Pause updates', 'pause', { icon: S.paused ? 'play' : 'pause' })) + '<div class="cols">' + card(cardHead('Active visitors', S.paused ? 'Paused' : 'Last 30 readings') + '<div class="stack"><p class="big" data-now></p><div class="ticks" aria-hidden="true" data-ticks></div></div>') + card(cardHead('Top pages now') + '<ul class="list">' + PAGES.slice(0, 4).map((p) => '<li><span class="grow">' + p.name + '</span><span class="num strong">' + Math.round(S.ticks[S.ticks.length - 1] * p.share) + '</span></li>').join('') + '</ul>') + '</div>' + card(cardHead('Latest activity') + '<ul class="list" data-stream></ul>') + '</div>', mount: tick },
+      goals: { title: 'Goals', render: () => { const left = 11; return '<div class="page">' + pageHead('Goals', 'December so far: 20 of 31 days.', btn('New goal', 'goal-new', { cls: 'primary', icon: 'plus' })) + (D.goals.length ? '<ul class="grid" style="--min:280px">' + D.goals.map((g) => { const v = metric(g.metric); const pace = (v / 20) * 31; const ok = pace >= g.target; return '<li class="card stack"><div class="row" style="align-items:flex-start"><div class="grow"><h2>' + esc(g.name) + '</h2><span class="s">' + METRICS[g.metric] + '</span></div>' + menuBtn('Actions for ' + g.name, 'goal', g.id) + '</div><p class="num"><span class="val" style="font-size:var(--ds-text-xl);font-weight:600;color:var(--ds-ink)">' + show(g.metric, v) + '</span> <span class="muted">of ' + show(g.metric, g.target) + '</span></p>' + meter((v / g.target) * 100, pct(v / g.target, 0) + ' of the target') + '<div class="row">' + tag(v >= g.target ? 'Reached' : ok ? 'On track' : 'Behind', ok ? 'good' : 'warn') + '<span class="small muted">' + (v >= g.target ? 'With ' + left + ' days to go' : 'On pace for ' + show(g.metric, Math.round(pace))) + '</span></div></li>'; }).join('') + '</ul>' : empty({ icon: 'target', title: 'No goals yet', text: 'A goal turns a number into a yes or no: are we on track this month?', act: 'goal-new', label: 'Create a goal' })) + '</div>'; } },
+      reports: { title: 'Reports', render: () => '<div class="page">' + pageHead('Reports', 'Files sent by email on a schedule.', '<a class="btn primary" href="#/report" data-nav="report">' + svg('plus') + 'New report</a>') + A.table('reports') + '</div>' },
+      report: { title: 'New report', parent: 'reports', render: () => { const w = (S.wiz ||= { step: 0, name: '', about: 'Traffic', to: '', every: 'Monday', format: 'PDF' }); return '<div class="page narrow">' + pageHead('New report', 'Step ' + (w.step + 1) + ' of ' + WIZ.length + ': ' + WIZ[w.step][0].toLowerCase()) + '<ol class="stepper">' + WIZ.map(([t], i) => '<li' + (i === w.step ? ' aria-current="step"' : i < w.step ? ' class="is-done"' : '') + '><span>' + t + (i < w.step ? '<b class="sr">, done</b>' : '') + '</span></li>').join('') + '</ol><form class="form card" data-act="wiz" data-summary novalidate>' + WIZ[w.step][1](w) + '<div class="bar-actions">' + (w.step ? btn('Back', 'wiz-back') : '') + btn(w.step === WIZ.length - 1 ? 'Create report' : 'Continue', null, { type: 'submit', cls: 'primary' }) + btn('Cancel', 'wiz-cancel', { cls: 'quiet' }) + '</div></form></div>'; } },
+      sources: { title: 'Data sources', render: () => { const n = D.sources.filter((s) => s.state !== 'ok').length; return '<div class="page">' + pageHead('Data sources', n ? plural(n, { one: '{n} source needs a look. Numbers from it may be incomplete.', other: '{n} sources need a look. Numbers from them may be incomplete.' }) : 'All sources are sending data.') + card('<ul class="list">' + D.sources.map((s) => '<li>' + dot(s.state) + '<div class="grow"><b>' + s.name + '</b><small>' + s.detail + '</small></div><span class="muted small hide-sm">Last data ' + ago(s.last) + '</span>' + (s.state === 'bad' ? btn('Reconnect', 'reconnect', { id: s.id, cls: 'sm', attrs: { 'aria-label': 'Reconnect ' + s.name } }) : btn('Test', 'test-source', { id: s.id, cls: 'sm', attrs: { 'aria-label': 'Test ' + s.name } })) + '</li>').join('') + '</ul>') + card(cardHead('Add the tag to your site', 'Paste it once, before the closing head tag', btn('Copy', 'copy', { cls: 'sm', icon: 'copy' })) + '<code class="code">' + esc(SNIPPET) + '</code>') + '</div>'; } },
+      notFound: { title: 'Page not found', render: () => '<div class="page">' + pageHead('Page not found') + empty({ title: 'There is nothing at this address', text: 'The page may have moved. Your data is safe.', act: 'home', label: 'Go to the overview' }) + '</div>' },
+    };
+    const split = (total) => { const w = CHANNELS.map(([n, s, c]) => [n, s * c]); const all = w.reduce((s, r) => s + r[1], 0); return w.map(([n, v]) => [n, Math.round((total * v) / all)]).sort((a, b) => b[1] - a[1]); };
+    const views = (p) => Math.round(totals().visitors * p.share * 1.6);
+    const mmss = (s) => Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
+    const camp = (c) => { const v = Math.round(totals().visitors * c.share); return { visitors: v, signups: Math.max(1, Math.round(v * SEGMENTS[S.seg][2] * 1.3)) }; };
+    const scaled = (c) => Math.round((c.cost * S.range) / 30);
+
+    function tick() {
+      clearTimeout(timer);
+      const now = A.$('[data-now]'); if (!now || !root.isConnected) return;
+      if (!S.paused || !S.live.length) {
+        S.ticks.push(Math.max(6, Math.min(40, S.ticks[S.ticks.length - 1] + Math.round((Math.random() - 0.5) * 8)))); S.ticks.shift();
+        S.live.unshift([COUNTRIES[Math.floor(Math.random() * 5)][0], LIVE[Math.floor(Math.random() * LIVE.length)], new Intl.DateTimeFormat(LANG, { timeStyle: 'medium' }).format(new Date())]); S.live.length = Math.min(S.live.length, 6);
+      }
+      const mx = Math.max(...S.ticks); now.textContent = S.ticks[S.ticks.length - 1];
+      A.$('[data-ticks]').innerHTML = S.ticks.map((v) => '<i style="--h:' + ((v / mx) * 100).toFixed(0) + '%"></i>').join('');
+      A.$('[data-stream]').innerHTML = S.live.map(([c, t, at]) => '<li><span class="grow">Someone in <b style="display:inline">' + c + '</b> ' + t + '</span><span class="muted small num">' + at + '</span></li>').join('');
+      if (!S.paused) timer = setTimeout(tick, 2000);
+    }
+
+    A = createApp(root, {
+      name: 'Northwind Analytics', start: 'overview', pages,
+      load: () => { const d = S.demo; S.demo = ''; return d ? wait(d === 'error' ? 700 : 1600, d === 'error') : null; },
+      tables: {
+        campaigns: { label: 'Campaigns', noun: { one: 'campaign', other: 'campaigns' }, sort: 'cps', rows: () => CAMPAIGNS, name: (c) => c.name, find: (c) => c.name + ' ' + c.channel, placeholder: 'Campaign name', filters: [{ k: 'channel', label: 'Channel', all: 'All channels', options: [...new Set(CAMPAIGNS.map((c) => c.channel))] }],
+          cols: [{ k: 'name', label: 'Campaign', cell: (c) => '<span class="strong">' + c.name + '</span><span class="s">' + c.channel + '</span>' }, { k: 'visitors', label: 'Visitors', num: true, hide: true, sort: (c) => camp(c).visitors, cell: (c) => num(camp(c).visitors) }, { k: 'cost', label: 'Cost', num: true, hide: true, cell: (c) => money(scaled(c)) }, { k: 'signups', label: 'Sign-ups', num: true, sort: (c) => camp(c).signups, cell: (c) => num(camp(c).signups) }, { k: 'cps', label: 'Per sign-up', num: true, sort: (c) => scaled(c) / camp(c).signups, cell: (c) => money(scaled(c) / camp(c).signups) }],
+          empty: { icon: 'chart', title: 'No campaigns yet', text: 'Campaigns show up when a link with campaign tags gets its first visit.' } },
+        pages: { label: 'Pages', noun: { one: 'page', other: 'pages' }, sort: 'views', dir: -1, rows: () => PAGES, name: (p) => p.name, find: (p) => p.name + ' ' + p.path, placeholder: 'Title or address',
+          cols: [{ k: 'name', label: 'Page', cell: (p) => '<a class="cell-link" href="#/page/' + p.id + '" data-nav="page" data-id="' + p.id + '">' + p.name + '</a><span class="s mono">' + p.path + '</span>' }, { k: 'trend', label: 'Trend', hide: true, nosort: true, cell: (p) => spark(Array.from({ length: 12 }, (_, i) => 10 + Math.sin(i / 2 + p.id) * 3 + i * (p.id % 3 ? 0.5 : -0.3)), p.id % 3 ? 'Rising' : 'Falling') }, { k: 'views', label: 'Views', num: true, sort: views, cell: (p) => num(views(p)) }, { k: 'time', label: 'Average time', num: true, hide: true, cell: (p) => mmss(p.time) }, { k: 'bounce', label: 'Bounce', num: true, hide: true, cell: (p) => p.bounce + '%' }],
+          empty: { icon: 'doc', title: 'No pages yet', text: 'Pages show up after the tag records its first visit.' } },
+        reports: { label: 'Reports', noun: { one: 'report', other: 'reports' }, sort: 'name', rows: () => D.reports, name: (r) => r.name, find: (r) => r.name + ' ' + r.to, placeholder: 'Name or recipient', menu: 'report',
+          cols: [{ k: 'name', label: 'Report', cell: (r) => '<span class="strong">' + esc(r.name) + '</span><span class="s">' + esc(r.to) + '</span><span class="only-sm small muted">' + r.every + ', ' + r.format + '</span>' }, { k: 'every', label: 'Sent every', hide: true }, { k: 'format', label: 'File', hide: true }, { k: 'on', label: 'Status', sort: (r) => (r.on ? 0 : 1), cell: (r) => tag(r.on ? 'Active' : 'Paused', r.on ? 'good' : '') }],
+          empty: { icon: 'doc', title: 'No reports yet', text: 'A report saves you from opening this page every Monday.', act: 'wiz-new', label: 'Create a report' } },
+      },
+      menus: {
+        goal: (id) => [{ label: 'Edit goal', icon: 'edit', run: () => editGoal(id) }, '-', { label: 'Delete goal', icon: 'trash', danger: true, run: () => { const i = D.goals.findIndex((g) => g.id === Number(id)); const [g] = D.goals.splice(i, 1); A.render(); A.toast('Goal deleted', { undo: () => { D.goals.splice(i, 0, g); A.render(); } }); } }],
+        report: (id) => { const r = D.reports.find((x) => x.id === Number(id)); return [{ label: 'Send now', icon: 'send', run: () => { A.emit('report', { id: r.id }); A.toast(r.name + ' is on its way to ' + r.to); } }, { label: r.on ? 'Pause' : 'Resume', icon: r.on ? 'pause' : 'play', run: () => { r.on = !r.on; A.render(); A.toast(r.name + (r.on ? ' resumed' : ' paused')); } }, '-', { label: 'Delete report', icon: 'trash', danger: true, run: () => { const i = D.reports.indexOf(r); D.reports.splice(i, 1); A.render(); A.toast('Report deleted', { undo: () => { D.reports.splice(i, 0, r); A.render(); } }); } }]; },
+      },
+      commands: (q) => [...Object.entries(pages).filter(([k]) => !['page', 'notFound'].includes(k)).map(([k, p]) => ({ group: 'Pages', label: p.title, icon: 'chart', run: () => A.go(k) })), { group: 'Actions', label: 'New goal', icon: 'plus', run: () => editGoal() }, ...(q ? PAGES.map((p) => ({ group: 'Content', label: p.name, hint: p.path, icon: 'doc', run: () => A.go('page', p.id) })) : []), ...[['loading', 'Preview loading state'], ['error', 'Preview error state']].map(([k, label]) => ({ group: 'Preview states', label, icon: 'info', run: () => { S.demo = k; A.go(A.route().page, A.route().id); } }))],
+      actions: {
+        home: () => A.go('overview'), range: (el) => { S.range = Number(el.dataset.id); A.render(); A.say('Showing ' + span()); }, segment: (el) => { S.seg = el.value; A.render(); A.say(SEGMENTS[S.seg][0]); }, compare: (el) => { S.compare = el.checked; A.render(); }, 'as-table': () => { S.asTable = !S.asTable; A.render(); }, by: (el) => { S.by = el.dataset.id; A.render(); },
+        scrub: (el) => read(Number(el.value)),
+        'export-days': () => { A.save('visitors.csv', A.csv(days().map((d) => ({ date: d.date.toISOString().slice(0, 10), desktop: d.desktop, mobile: d.mobile })), [{ k: 'date', label: 'Date' }, { k: 'desktop', label: 'Desktop' }, { k: 'mobile', label: 'Mobile' }])); A.toast('Export started: ' + S.range + ' days'); },
+        'export-campaigns': () => { const r = A.trows('campaigns'); A.save('campaigns.csv', A.csv(r.map((c) => ({ ...c, ...camp(c), cost: scaled(c) })), [{ k: 'name', label: 'Campaign' }, { k: 'channel', label: 'Channel' }, { k: 'visitors', label: 'Visitors' }, { k: 'signups', label: 'Sign-ups' }, { k: 'cost', label: 'Cost' }])); A.toast(plural(r.length, { one: 'Export started: {n} campaign', other: 'Export started: {n} campaigns' })); },
+        'export-pages': () => { const r = A.trows('pages'); A.save('pages.csv', A.csv(r.map((p) => ({ ...p, views: views(p) })), [{ k: 'path', label: 'Address' }, { k: 'name', label: 'Title' }, { k: 'views', label: 'Views' }, { k: 'time', label: 'Seconds' }, { k: 'bounce', label: 'Bounce' }])); A.toast(plural(r.length, { one: 'Export started: {n} page', other: 'Export started: {n} pages' })); },
+        pause: () => { S.paused = !S.paused; A.render(); A.say(S.paused ? 'Updates paused' : 'Updates resumed'); }, 'goal-new': () => editGoal(), 'wiz-new': () => A.go('report'),
+        wiz: (f) => { const w = S.wiz; Object.assign(w, A.values(f)); if (w.step < WIZ.length - 1) { w.step += 1; A.render(); A.$('.view h1').focus(); return; } const { step, about, ...r } = w; D.reports.push({ ...r, id: Math.max(0, ...D.reports.map((x) => x.id)) + 1, on: true }); S.wiz = null; A.emit('report-created', r); A.go('reports'); A.toast(r.name + ' is scheduled'); },
+        'wiz-back': (el) => { Object.assign(S.wiz, A.values(el.form)); S.wiz.step -= 1; A.render(); A.$('.view h1').focus(); }, 'wiz-cancel': () => { S.wiz = null; A.go('reports'); },
+        reconnect: (el) => { const s = D.sources.find((x) => x.id === el.dataset.id); A.confirm('Reconnect ' + s.name + '?', 'You sign in on their page and come back here. Data from the gap is fetched afterwards.', 'Reconnect', () => { Object.assign(s, { state: 'ok', detail: 'Reconnected, fetching two days', last: 0 }); A.emit('reconnect', { id: s.id }); A.render(); A.toast(s.name + ' is connected'); }); },
+        'test-source': (el) => { const s = D.sources.find((x) => x.id === el.dataset.id); el.disabled = true; el.setAttribute('aria-busy', 'true'); el.textContent = 'Testing…'; setTimeout(() => { if (A.route().page === 'sources') A.render(); A.toast(s.state === 'ok' ? s.name + ' answers normally' : s.name + ': ' + s.detail, s.state === 'ok' ? {} : { icon: 'alert' }); }, 900); },
+        copy: () => { const done = () => A.toast('Tag copied'); const no = () => A.toast('Copying is blocked here. Select the text and copy it yourself.', { icon: 'info' }); if (navigator.clipboard) navigator.clipboard.writeText(SNIPPET).then(done, no); else no(); },
+        'nav-open': () => { const nav = A.$('.main-nav'); const next = nav.nextElementSibling; const home = nav.parentElement; A.dialog({ title: 'Menu', sheet: true, cls: 'start', onOpen: (d) => { A.$('.dlg-body', d).append(nav); A.$('a[aria-current], a', nav).focus(); }, onClose: () => home.insertBefore(nav, next) }); },
+      },
+    });
+    root.addEventListener('pointermove', (e) => { const c = e.target.closest('.chart'); if (!c) return; const r = c.getBoundingClientRect(); const i = Math.max(0, Math.min(S.range - 1, Math.round(((e.clientX - r.left) / r.width) * (S.range - 1)))); A.$('input', c).value = i; read(i); });
+    root.addEventListener('pointerout', (e) => { const c = e.target.closest('.chart'); if (c && !c.contains(e.relatedTarget) && document.activeElement !== A.$('input', c)) c.classList.remove('is-on'); });
+    root.addEventListener('focusin', (e) => { if (e.target.matches('.chart input') && e.target.matches(':focus-visible')) read(Number(e.target.value)); });
+    root.addEventListener('focusout', (e) => { if (e.target.matches('.chart input')) e.target.closest('.chart').classList.remove('is-on'); });
+    A.start();
   });
 })();
 </script>

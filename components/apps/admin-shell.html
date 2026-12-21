@@ -1,367 +1,1114 @@
 <!--
 @title Admin shell
-@description A complete admin screen: collapsible sidebar with workspace switcher and grouped nav, top bar with breadcrumb and search, and a users page with filter, status and role facets, sortable columns, row selection with a bulk bar, row actions and pagination. Edit USERS at the top of the script.
-@tags admin, dashboard, sidebar, data table, users, crud, app shell, shadcn
+@description A complete admin app in one block, with real pages behind every nav item: dashboard, task board, users with detail pages, app integrations, chats, billing, settings, help, sign in, password reset and a not-found page. One shared state object drives all of it, with working search, dialogs, forms, undo, loading, empty and error states. Edit the data at the top of the script.
+@tags admin, dashboard, sidebar, data table, users, crud, kanban, billing, settings, chat, sign in, app shell, boilerplate, shadcn
 @preview fill
-@height 820
+@height 860
 @featured true
 @added 2026-11-02
 @source shadcn/ui blocks (dashboard-01, sidebar-07) | https://ui.shadcn.com/blocks | inspired-by
 @source shadcn-admin by satnaing | https://github.com/satnaing/shadcn-admin | inspired-by
+@source WAI-ARIA Authoring Practices | https://www.w3.org/WAI/ARIA/apg/patterns/ | inspired-by
+@source GOV.UK Design System, error summary | https://design-system.service.gov.uk/components/error-summary/ | inspired-by
+@source Carbon Design System, empty states and loading | https://carbondesignsystem.com/patterns/empty-states-pattern/ | inspired-by
 -->
 <style>
+  /* app-kit:css */
+  /* app-kit: shared interface layer for the app screens. Edit design-system/app-kit.css, then run
+     scripts/build.mjs: it copies this into every component that carries the app-kit markers.
+     ".c-admin-shell" stands for the component's root class. */
   .c-admin-shell {
-    --sb: 248px;
     position: relative;
-    background: var(--ds-bg);
+    height: var(--app-h, 860px); /* set --app-h: 100dvh when the screen is the whole page */
     border: var(--ds-hairline) solid var(--ds-line);
     border-radius: var(--ds-radius-lg);
-    overflow: hidden;
+    background: var(--ds-bg);
+    color: var(--ds-text);
     font-family: var(--ds-font-sans);
     font-size: var(--ds-text-sm);
-    color: var(--ds-text);
+    line-height: 1.5;
+    overflow: hidden;
     container-type: inline-size;
   }
-  .c-admin-shell.is-collapsed { --sb: 64px; }
-  .c-admin-shell .app { display: grid; grid-template-columns: var(--sb) minmax(0, 1fr); min-height: 780px; transition: grid-template-columns var(--ds-dur-base) var(--ds-ease); }
+  .c-admin-shell .app { --ctl: 36px; --row: var(--ds-space-3); --field-line: var(--ds-neutral-line); position: relative; height: 100%; }
+  .c-admin-shell .app.is-compact { --ctl: 32px; --row: 6px; }
+  .c-admin-shell *, .c-admin-shell *::before, .c-admin-shell *::after { box-sizing: border-box; }
   .c-admin-shell [hidden] { display: none !important; }
-  .c-admin-shell button { font: inherit; color: inherit; }
+  .c-admin-shell button, .c-admin-shell input, .c-admin-shell select, .c-admin-shell textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+  .c-admin-shell h1, .c-admin-shell h2, .c-admin-shell h3, .c-admin-shell h4, .c-admin-shell p, .c-admin-shell ul, .c-admin-shell ol, .c-admin-shell dl, .c-admin-shell dd, .c-admin-shell figure, .c-admin-shell fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .c-admin-shell ul, .c-admin-shell ol { list-style: none; }
+  .c-admin-shell a { color: inherit; text-underline-offset: 3px; }
   .c-admin-shell svg.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .c-admin-shell .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .c-admin-shell :focus-visible { outline: 2px solid var(--ds-info-line); outline-offset: 2px; box-shadow: none; border-radius: var(--ds-radius-sm); }
+  .c-admin-shell [tabindex="-1"]:focus-visible { outline: none; }
+  .c-admin-shell .skip { position: absolute; inset-block-start: var(--ds-space-2); inset-inline-start: var(--ds-space-2); z-index: 60; padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-md); background: var(--ds-action); color: var(--ds-on-action); font-weight: 600; transform: translateY(-200%); }
+  .c-admin-shell .skip:focus { transform: none; }
 
-  /* sidebar */
-  .c-admin-shell .side { display: flex; flex-direction: column; gap: var(--ds-space-4); min-width: 0; padding: var(--ds-space-3); background: var(--ds-surface); border-right: var(--ds-hairline) solid var(--ds-line); }
-  .c-admin-shell .ws { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; padding: var(--ds-space-2); border: 0; border-radius: var(--ds-radius-md); background: transparent; text-align: left; cursor: pointer; }
-  .c-admin-shell .ws:hover { background: var(--ds-panel); }
-  .c-admin-shell .logo { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--ds-radius-md); background: var(--ds-action); color: var(--ds-on-action); font-weight: 800; }
-  .c-admin-shell .ws b { display: block; color: var(--ds-ink); }
-  .c-admin-shell .ws small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
-  .c-admin-shell .ws .txt { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; }
-  .c-admin-shell .nav { display: flex; flex-direction: column; gap: var(--ds-space-4); flex: 1; overflow-y: auto; }
-  .c-admin-shell .nav p { margin: 0 0 var(--ds-space-1); padding: 0 var(--ds-space-2); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); white-space: nowrap; }
-  .c-admin-shell .nav ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
-  .c-admin-shell .nav a { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-2); border-radius: var(--ds-radius-md); color: var(--ds-text); text-decoration: none; white-space: nowrap; }
-  .c-admin-shell .nav a:hover { background: var(--ds-panel); color: var(--ds-ink); }
-  .c-admin-shell .nav a[aria-current="page"] { background: var(--ds-panel); color: var(--ds-ink); font-weight: 600; }
-  .c-admin-shell .nav a:focus-visible, .c-admin-shell button:focus-visible, .c-admin-shell input:focus-visible, .c-admin-shell select:focus-visible { outline: none; box-shadow: var(--ds-focus); }
-  .c-admin-shell .nav .count { margin-left: auto; padding: 0 7px; border-radius: var(--ds-radius-pill); background: var(--ds-highlight-fill); border: var(--ds-hairline) solid var(--ds-highlight-line); font-size: 11px; font-weight: 600; color: var(--ds-ink); }
-  .c-admin-shell .me { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-2); border-top: var(--ds-hairline) solid var(--ds-line); padding-top: var(--ds-space-3); white-space: nowrap; overflow: hidden; }
-  .c-admin-shell .av { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--ds-info-fill); border: var(--ds-hairline) solid var(--ds-info-line); font-size: var(--ds-text-xs); font-weight: 700; color: var(--ds-ink); }
-  .c-admin-shell .me b { display: block; color: var(--ds-ink); }
-  .c-admin-shell .me small { display: block; color: var(--ds-muted); font-size: var(--ds-text-xs); }
-  .c-admin-shell.is-collapsed .txt, .c-admin-shell.is-collapsed .nav p, .c-admin-shell.is-collapsed .nav a span, .c-admin-shell.is-collapsed .count { display: none; }
-  .c-admin-shell.is-collapsed .nav a, .c-admin-shell.is-collapsed .ws { justify-content: center; }
-
-  /* main */
-  .c-admin-shell .main { display: flex; flex-direction: column; min-width: 0; }
-  .c-admin-shell .top { display: flex; align-items: center; gap: var(--ds-space-3); height: 56px; padding: 0 var(--ds-space-5); border-bottom: var(--ds-hairline) solid var(--ds-line); background: var(--ds-surface); }
-  .c-admin-shell .icon-btn { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: 0; border-radius: var(--ds-radius-md); background: transparent; cursor: pointer; color: var(--ds-muted); }
-  .c-admin-shell .icon-btn:hover { background: var(--ds-panel); color: var(--ds-ink); }
-  .c-admin-shell .crumbs { display: flex; align-items: center; gap: var(--ds-space-2); margin: 0; padding: 0 0 0 var(--ds-space-3); border-left: var(--ds-hairline) solid var(--ds-line); list-style: none; color: var(--ds-muted); white-space: nowrap; overflow: hidden; }
-  .c-admin-shell .crumbs li + li::before { content: "/"; margin-right: var(--ds-space-2); color: var(--ds-line); }
-  .c-admin-shell .crumbs [aria-current] { color: var(--ds-ink); font-weight: 600; }
-  .c-admin-shell .search { display: flex; align-items: center; gap: var(--ds-space-2); margin-left: auto; width: min(260px, 40%); height: 34px; padding: 0 var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-muted); cursor: pointer; }
-  .c-admin-shell .search span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; }
+  /* page frame */
+  .c-admin-shell .view { min-width: 0; min-height: 0; overflow-y: auto; scroll-padding-block: var(--ds-space-6); overscroll-behavior: contain; }
+  .c-admin-shell .page { max-width: 1240px; margin-inline: auto; padding: var(--ds-space-6) var(--ds-space-5) var(--ds-space-8); display: grid; gap: var(--ds-space-5); align-content: start; }
+  .c-admin-shell .page > * { min-width: 0; }
+  .c-admin-shell .page.narrow { max-width: 780px; }
+  .c-admin-shell .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); }
+  .c-admin-shell .head > div:first-child { min-width: 0; flex: 1 1 280px; }
+  .c-admin-shell h1 { font-family: var(--ds-font-display); font-size: var(--ds-text-xl); font-weight: var(--ds-weight-display); letter-spacing: var(--ds-tracking-display); line-height: 1.2; color: var(--ds-ink); text-wrap: balance; overflow-wrap: anywhere; }
+  .c-admin-shell h2 { font-size: var(--ds-text-md); font-weight: 600; line-height: 1.3; color: var(--ds-ink); }
+  .c-admin-shell h3 { font-size: var(--ds-text-sm); font-weight: 600; line-height: 1.4; color: var(--ds-ink); }
+  .c-admin-shell .lead { margin-top: var(--ds-space-1); color: var(--ds-muted); max-width: 68ch; text-wrap: pretty; }
+  .c-admin-shell .actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+  .c-admin-shell .muted { color: var(--ds-muted); }
+  .c-admin-shell .small { font-size: var(--ds-text-xs); }
+  .c-admin-shell .num { font-variant-numeric: tabular-nums; }
+  .c-admin-shell .strong { color: var(--ds-ink); font-weight: 600; }
+  .c-admin-shell .card-head a.strong { padding-block: 2px; min-height: 24px; display: inline-block; }
+  .c-admin-shell code, .c-admin-shell .mono { font-family: var(--ds-font-mono); font-size: 0.92em; color: var(--ds-ink); overflow-wrap: anywhere; }
   .c-admin-shell kbd { padding: 1px 6px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-sm); background: var(--ds-panel); font-family: var(--ds-font-mono); font-size: 11px; color: var(--ds-muted); }
 
-  .c-admin-shell .page { flex: 1; padding: var(--ds-space-6) var(--ds-space-5); }
-  .c-admin-shell .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); margin-bottom: var(--ds-space-5); }
-  .c-admin-shell h2 { margin: 0; font-size: var(--ds-text-xl); font-weight: 700; letter-spacing: -0.01em; color: var(--ds-ink); }
-  .c-admin-shell .head p { margin: var(--ds-space-1) 0 0; color: var(--ds-muted); }
-  .c-admin-shell .actions { display: flex; gap: var(--ds-space-2); }
-  .c-admin-shell .btn { display: inline-flex; align-items: center; gap: var(--ds-space-2); height: 34px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); font-weight: 600; cursor: pointer; white-space: nowrap; }
-  .c-admin-shell .btn:hover { background: var(--ds-panel); }
+  /* layout helpers */
+  .c-admin-shell .grid { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 240px)), 1fr)); }
+    .c-admin-shell .grid.fill { grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 240px)), 1fr)); } /* keeps card size when there are only a few */
+  .c-admin-shell .cols { display: grid; gap: var(--ds-space-4); grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+  .c-admin-shell .stack { display: grid; align-content: start; gap: var(--ds-space-4); min-width: 0; }
+  .c-admin-shell .stack.tight { gap: var(--ds-space-2); }
+  .c-admin-shell .row { display: flex; align-items: center; gap: var(--ds-space-3); min-width: 0; }
+  .c-admin-shell .row.wrap { flex-wrap: wrap; }
+  .c-admin-shell .row > .grow { flex: 1; min-width: 0; }
+  .c-admin-shell .end { margin-inline-start: auto; }
+
+  /* cards */
+  .c-admin-shell .card { padding: var(--ds-space-5); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); min-width: 0; }
+  .c-admin-shell .card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-2) var(--ds-space-4); margin-bottom: var(--ds-space-4); }
+  .c-admin-shell .card-head p { color: var(--ds-muted); }
+  .c-admin-shell .kpi .lab { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2); color: var(--ds-muted); }
+  .c-admin-shell .kpi .lab h2 { font-size: inherit; font-weight: 400; color: inherit; }
+  .c-admin-shell .kpi .val { margin-block: var(--ds-space-2) var(--ds-space-1); font-size: var(--ds-text-xl); font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; color: var(--ds-ink); font-variant-numeric: tabular-nums; }
+  .c-admin-shell .kpi .foot { font-size: var(--ds-text-xs); color: var(--ds-muted); }
+
+  /* list: rows inside a card or on their own */
+  .c-admin-shell .list > li { display: flex; align-items: center; gap: var(--ds-space-3); padding-block: var(--row); border-top: var(--ds-hairline) solid var(--ds-line); min-width: 0; }
+  .c-admin-shell .list > li:first-child { border-top: 0; padding-top: 0; }
+  .c-admin-shell .list > li:last-child { padding-bottom: 0; }
+  .c-admin-shell .list .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .c-admin-shell .list b, .c-admin-shell .t { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .list small, .c-admin-shell .s { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .dl { display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); gap: var(--ds-space-3) var(--ds-space-4); }
+  .c-admin-shell .dl dt { color: var(--ds-muted); }
+  .c-admin-shell .dl dd { color: var(--ds-ink); overflow-wrap: anywhere; }
+
+  /* buttons */
+  .c-admin-shell .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: var(--ctl); padding: 6px var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); font-weight: 600; line-height: 1.3; text-decoration: none; cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease), scale var(--ds-dur-fast) var(--ds-ease); }
+  .c-admin-shell .btn:has(> svg:first-child) { padding-inline-start: 14px; }
   .c-admin-shell .btn.primary { background: var(--ds-action); border-color: var(--ds-action); color: var(--ds-on-action); }
-  .c-admin-shell .btn.primary:hover { background: color-mix(in srgb, var(--ds-action) 88%, var(--ds-bg)); }
-  .c-admin-shell .btn[disabled] { opacity: .45; cursor: default; }
+  .c-admin-shell .btn.danger { background: var(--ds-danger-fill); border-color: var(--ds-danger-line); }
+  .c-admin-shell .btn.quiet { border-color: transparent; background: transparent; color: var(--ds-text); }
+  .c-admin-shell .btn.sm { min-height: max(28px, calc(var(--ctl) - 6px)); padding: 3px var(--ds-space-3); font-size: var(--ds-text-xs); }
+  .c-admin-shell .btn:not(:disabled):active, .c-admin-shell .icon-btn:not(:disabled):active { scale: 0.96; }
+  .c-admin-shell .btn:disabled, .c-admin-shell .icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .c-admin-shell .btn[aria-busy="true"] { cursor: progress; }
+  .c-admin-shell .icon-btn { display: grid; place-items: center; width: var(--ctl); height: var(--ctl); flex: none; padding: 0; border: var(--ds-hairline) solid transparent; border-radius: var(--ds-radius-md); background: transparent; color: var(--ds-muted); cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease), scale var(--ds-dur-fast) var(--ds-ease); }
+  .c-admin-shell .icon-btn.line { border-color: var(--ds-neutral-line); background: var(--ds-raised); }
+  .c-admin-shell .link { padding: 2px 0; min-height: 24px; border: 0; background: none; color: var(--ds-ink); font-weight: 600; text-align: start; text-decoration: underline; text-decoration-color: var(--ds-neutral-line); text-underline-offset: 3px; cursor: pointer; }
+  @media (hover: hover) {
+    .c-admin-shell .btn:not(:disabled):hover, .c-admin-shell .icon-btn:not(:disabled):hover { background: var(--ds-panel); color: var(--ds-ink); }
+    .c-admin-shell .btn.primary:not(:disabled):hover { background: color-mix(in srgb, var(--ds-action) 88%, var(--ds-bg)); color: var(--ds-on-action); }
+    .c-admin-shell .btn.danger:not(:disabled):hover { background: color-mix(in srgb, var(--ds-danger-fill) 85%, var(--ds-danger-line)); }
+    .c-admin-shell .link:hover { text-decoration-color: currentColor; }
+  }
 
-  .c-admin-shell .tools { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); }
-  .c-admin-shell .tools input, .c-admin-shell .tools select { height: 34px; padding: 0 var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); font: inherit; color: var(--ds-ink); }
-  .c-admin-shell .tools input { width: min(260px, 100%); }
-  .c-admin-shell .tools .reset { border-style: dashed; }
-  .c-admin-shell .bulk { display: flex; align-items: center; gap: var(--ds-space-3); margin-bottom: var(--ds-space-3); padding: var(--ds-space-2) var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); }
-  .c-admin-shell .bulk[hidden] { display: none; }
-  .c-admin-shell .bulk b { margin-right: auto; }
-  .c-admin-shell .bulk .btn { height: 28px; padding: 0 var(--ds-space-3); }
+  /* status */
+  .c-admin-shell .tag { align-self: center; flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-pill); background: var(--ds-neutral-fill); font-size: var(--ds-text-xs); font-weight: 600; line-height: 1.5; color: var(--ds-ink); white-space: nowrap; }
+  .c-admin-shell .tag.good { background: var(--ds-note-fill); border-color: var(--ds-note-line); }
+  .c-admin-shell .tag.info { background: var(--ds-info-fill); border-color: var(--ds-info-line); }
+  .c-admin-shell .tag.warn { background: var(--ds-highlight-fill); border-color: var(--ds-highlight-line); }
+  .c-admin-shell .tag.bad { background: var(--ds-danger-fill); border-color: var(--ds-danger-line); }
+  .c-admin-shell .dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--ds-note-line); }
+  .c-admin-shell .dot.warn { background: var(--ds-highlight-line); border-radius: 2px; }
+  .c-admin-shell .dot.bad { background: var(--ds-danger-line); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .c-admin-shell .dot.off { background: transparent; border: 2px solid var(--ds-neutral-line); }
+  .c-admin-shell .av { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border: var(--ds-hairline) solid var(--ds-info-line); border-radius: 50%; background: var(--ds-info-fill); font-size: 11px; font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .av.lg { width: 56px; height: 56px; font-size: var(--ds-text-md); }
+  .c-admin-shell .note { display: flex; align-items: flex-start; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); }
+  .c-admin-shell .note > svg { margin-top: 2px; }
+  .c-admin-shell .note.warn { border-color: var(--ds-highlight-line); background: var(--ds-highlight-fill); }
+  .c-admin-shell .note.bad { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
+  .c-admin-shell .meter { display: block; height: 8px; border-radius: var(--ds-radius-pill); background: color-mix(in srgb, var(--ds-neutral-line) 25%, var(--ds-surface)); overflow: hidden; }
+  .c-admin-shell .meter > i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: var(--c, var(--ds-series-2)); transition: width var(--ds-dur-slow) var(--ds-ease); }
+  .c-admin-shell .bars > li { display: grid; grid-template-columns: minmax(84px, 130px) minmax(0, 1fr) minmax(52px, auto); align-items: center; gap: var(--ds-space-3); padding-block: 5px; }
+  .c-admin-shell .bars .num { text-align: end; color: var(--ds-ink); font-weight: 600; }
 
-  .c-admin-shell .table { border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-raised); overflow-x: auto; }
-  .c-admin-shell table { width: 100%; border-collapse: collapse; min-width: 640px; }
-  .c-admin-shell th, .c-admin-shell td { padding: var(--ds-space-3) var(--ds-space-4); text-align: left; border-bottom: var(--ds-hairline) solid var(--ds-line); white-space: nowrap; }
-  .c-admin-shell tbody tr:last-child td { border-bottom: 0; }
-  .c-admin-shell tbody tr:hover { background: color-mix(in srgb, var(--ds-panel) 60%, transparent); }
-  .c-admin-shell tbody tr.is-sel { background: color-mix(in srgb, var(--ds-info-fill) 70%, transparent); }
-  .c-admin-shell th { background: var(--ds-panel); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
-  .c-admin-shell th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
-  .c-admin-shell th button::after { content: "\2195"; opacity: .4; }
-  .c-admin-shell th[aria-sort="ascending"] button::after { content: "\2191"; opacity: 1; }
-  .c-admin-shell th[aria-sort="descending"] button::after { content: "\2193"; opacity: 1; }
-  .c-admin-shell .col-check { width: 40px; padding-right: 0; }
-  .c-admin-shell input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--ds-action); }
-  .c-admin-shell .who { display: flex; align-items: center; gap: var(--ds-space-3); }
-  .c-admin-shell .who b { display: block; color: var(--ds-ink); font-weight: 600; }
-  .c-admin-shell .who small { color: var(--ds-muted); font-size: var(--ds-text-xs); }
-  .c-admin-shell .tag { display: inline-flex; align-items: center; padding: 1px 9px; border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-pill); background: var(--ds-neutral-fill); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-ink); }
-  .c-admin-shell .tag.active { background: var(--ds-note-fill); border-color: var(--ds-note-line); }
-  .c-admin-shell .tag.invited { background: var(--ds-info-fill); border-color: var(--ds-info-line); }
-  .c-admin-shell .tag.suspended { background: var(--ds-danger-fill); border-color: var(--ds-danger-line); }
-  .c-admin-shell .muted { color: var(--ds-muted); }
-  .c-admin-shell .row-menu { position: relative; text-align: right; }
-  .c-admin-shell .menu { position: absolute; right: var(--ds-space-4); top: calc(100% - 6px); z-index: 5; min-width: 160px; margin: 0; padding: var(--ds-space-1); list-style: none; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); text-align: left; }
-  .c-admin-shell .menu button { display: block; width: 100%; padding: var(--ds-space-2) var(--ds-space-3); border: 0; border-radius: var(--ds-radius-sm); background: none; text-align: left; cursor: pointer; }
-  .c-admin-shell .menu button:hover, .c-admin-shell .menu button:focus-visible { background: var(--ds-panel); }
-  .c-admin-shell .menu .danger { color: var(--ds-ink); border-top: var(--ds-hairline) solid var(--ds-line); border-radius: 0 0 var(--ds-radius-sm) var(--ds-radius-sm); }
-  .c-admin-shell .menu .danger::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: var(--ds-space-2); border-radius: 50%; background: var(--ds-danger-line); }
-  .c-admin-shell .empty { padding: var(--ds-space-7); text-align: center; color: var(--ds-muted); }
+  /* forms */
+  .c-admin-shell .form { display: grid; gap: var(--ds-space-5); }
+  .c-admin-shell .field { display: grid; gap: 6px; min-width: 0; }
+  .c-admin-shell .field > label, .c-admin-shell .legend { padding: 0; font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .field .hint { font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .field .err { display: flex; gap: 6px; font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .field .err::before { content: "!"; display: grid; place-items: center; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid var(--ds-danger-line); font-size: 11px; line-height: 1; }
+  .c-admin-shell .in { width: 100%; min-height: var(--ctl); padding: 6px var(--ds-space-3); border: var(--ds-hairline) solid var(--field-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); }
+  .c-admin-shell .in::placeholder { color: var(--ds-muted); opacity: 1; }
+  .c-admin-shell .in[aria-invalid="true"] { border-color: var(--ds-danger-line); box-shadow: inset 0 0 0 1px var(--ds-danger-line); }
+  .c-admin-shell textarea.in { min-height: 96px; resize: vertical; line-height: 1.5; }
+  .c-admin-shell select.in { width: auto; max-width: 100%; }
+  .c-admin-shell .field select.in { width: 100%; }
+  .c-admin-shell .two { display: grid; gap: var(--ds-space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); align-items: start; }
+  .c-admin-shell .check { display: flex; align-items: flex-start; gap: var(--ds-space-3); padding-block: 6px; cursor: pointer; }
+  .c-admin-shell .check small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .check b { font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell input[type="checkbox"]:not([role="switch"]), .c-admin-shell input[type="radio"] { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--ds-action); }
+  .c-admin-shell input[role="switch"] { appearance: none; position: relative; width: 38px; height: 22px; flex: none; margin: 0; border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-pill); background: var(--ds-panel); cursor: pointer; transition: background-color var(--ds-dur-fast) var(--ds-ease); }
+  .c-admin-shell input[role="switch"]::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--ds-neutral-line); transition: translate var(--ds-dur-fast) var(--ds-ease); }
+  .c-admin-shell input[role="switch"]:checked { background: var(--ds-action); border-color: var(--ds-action); }
+  .c-admin-shell input[role="switch"]:checked::after { translate: 16px 0; background: var(--ds-on-action); }
+  .c-admin-shell input[role="switch"]:disabled { opacity: 0.45; cursor: not-allowed; }
+  .c-admin-shell .set { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-5); padding-block: var(--ds-space-3); border-top: var(--ds-hairline) solid var(--ds-line); cursor: pointer; }
+  .c-admin-shell .set:first-of-type { border-top: 0; }
+  .c-admin-shell .set b { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .set small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .choices { display: grid; gap: var(--ds-space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 180px)), 1fr)); }
+  .c-admin-shell .choice { display: flex; gap: var(--ds-space-3); padding: var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); cursor: pointer; }
+  .c-admin-shell .choice:has(:checked) { border-color: var(--ds-action); box-shadow: inset 0 0 0 1px var(--ds-action); }
+  .c-admin-shell .choice b { display: block; font-weight: 600; color: var(--ds-ink); }
+  .c-admin-shell .choice small { display: block; font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .summary { padding: var(--ds-space-4); border: 2px solid var(--ds-danger-line); border-radius: var(--ds-radius-md); background: var(--ds-danger-fill); color: var(--ds-ink); }
+  .c-admin-shell .summary ul { margin-top: var(--ds-space-2); display: grid; gap: var(--ds-space-1); }
+  .c-admin-shell .bar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-3); }
 
+  /* segmented control and tabs */
+  .c-admin-shell .seg { width: fit-content; max-width: 100%; display: inline-flex; max-width: 100%; padding: 3px; gap: 2px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-panel); overflow-x: auto; }
+  .c-admin-shell .seg button { min-height: calc(var(--ctl) - 6px); padding: 3px var(--ds-space-3); border: var(--ds-hairline) solid transparent; border-radius: var(--ds-radius-sm); background: transparent; color: var(--ds-muted); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .c-admin-shell .seg button[aria-pressed="true"] { background: var(--ds-raised); border-color: var(--ds-neutral-line); color: var(--ds-ink); }
+  .c-admin-shell .tabs { display: flex; gap: var(--ds-space-1); border-bottom: var(--ds-hairline) solid var(--ds-line); overflow-x: auto; scrollbar-width: thin; }
+  .c-admin-shell .tabs [role="tab"] { min-height: var(--ctl); padding: 6px var(--ds-space-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ds-muted); font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .c-admin-shell .tabs [role="tab"][aria-selected="true"] { color: var(--ds-ink); border-bottom-color: var(--ds-action); }
+  .c-admin-shell .tabs [role="tab"]:focus-visible, .c-admin-shell .seg button:focus-visible { outline-offset: -2px; }
+
+  /* data table */
+  .c-admin-shell .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); }
+  .c-admin-shell .tools .q { flex: 1 1 220px; max-width: 300px; }
+  .c-admin-shell .bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-3); padding: var(--ds-space-2) var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); }
+  .c-admin-shell .bulk b { margin-inline-end: auto; }
+  .c-admin-shell .table { border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); overflow-x: auto; }
+  .c-admin-shell .card > .table { border: 0; border-radius: 0; margin-inline: calc(-1 * var(--ds-space-2)); }
+  .c-admin-shell table { width: 100%; border-collapse: collapse; }
+  .c-admin-shell th, .c-admin-shell td { padding: var(--row) var(--ds-space-3); text-align: start; vertical-align: middle; border-bottom: var(--ds-hairline) solid var(--ds-line); color: var(--ds-text); font-weight: 400; }
+  .c-admin-shell th:first-child, .c-admin-shell td:first-child { padding-inline-start: var(--ds-space-4); }
+  .c-admin-shell tbody tr:last-child > * { border-bottom: 0; }
+  .c-admin-shell thead th { padding-block: var(--ds-space-2); background: var(--ds-panel); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); white-space: nowrap; }
+  .c-admin-shell th.num, .c-admin-shell td.num { text-align: end; }
+  .c-admin-shell tbody tr.is-sel { background: var(--ds-info-fill); }
+  .c-admin-shell th .sort { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0; border: 0; background: none; font-weight: 600; cursor: pointer; }
+  .c-admin-shell th .sort::after { content: "\2195"; opacity: 0.55; }
+  .c-admin-shell th[aria-sort="ascending"] .sort, .c-admin-shell th[aria-sort="descending"] .sort { color: var(--ds-ink); }
+  .c-admin-shell th[aria-sort="ascending"] .sort::after { content: "\2191"; opacity: 1; }
+  .c-admin-shell th[aria-sort="descending"] .sort::after { content: "\2193"; opacity: 1; }
+  .c-admin-shell .c-check { width: 44px; }
+  .c-admin-shell .c-check label { display: grid; place-items: center; width: 28px; height: 28px; cursor: pointer; }
+  .c-admin-shell .c-check input { margin: 0 !important; }
+  .c-admin-shell .c-act { width: 52px; text-align: end; }
+  .c-admin-shell .only-sm { display: none; }
+  .c-admin-shell .cell-link { display: inline-block; padding-block: 2px; font-weight: 600; color: var(--ds-ink); text-decoration-color: transparent; }
+  @media (hover: hover) {
+    .c-admin-shell tbody tr:hover { background: color-mix(in srgb, var(--ds-panel) 60%, transparent); }
+    .c-admin-shell tbody tr.is-sel:hover { background: var(--ds-info-fill); }
+    .c-admin-shell .cell-link:hover { text-decoration-color: currentColor; }
+  }
+  .c-admin-shell .cell-link:focus-visible { text-decoration-color: currentColor; }
   .c-admin-shell .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-top: var(--ds-space-3); color: var(--ds-muted); }
-  .c-admin-shell .pager .ctl { display: flex; align-items: center; gap: var(--ds-space-2); }
-  .c-admin-shell .pager select { height: 30px; padding: 0 var(--ds-space-2); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); font: inherit; color: var(--ds-ink); }
-  .c-admin-shell .pager .icon-btn { border: var(--ds-hairline) solid var(--ds-line); background: var(--ds-raised); }
-  .c-admin-shell .pager .icon-btn[disabled] { opacity: .4; cursor: default; }
-  .c-admin-shell .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .c-admin-shell .scrim { display: none; }
+  .c-admin-shell .pager .row { gap: var(--ds-space-2); }
 
-  @container (max-width: 760px) {
-    .c-admin-shell .app { grid-template-columns: minmax(0, 1fr); }
-    .c-admin-shell .side { position: absolute; inset: 0 auto 0 0; z-index: 10; width: 248px; transform: translateX(-100%); transition: transform var(--ds-dur-base) var(--ds-ease); box-shadow: var(--ds-shadow-lg); }
-    .c-admin-shell.is-open .side { transform: none; }
-    .c-admin-shell.is-open .scrim { display: block; position: absolute; inset: 0; z-index: 9; border: 0; background: color-mix(in srgb, var(--ds-ink) 30%, transparent); }
-    .c-admin-shell.is-collapsed .txt, .c-admin-shell.is-collapsed .nav p, .c-admin-shell.is-collapsed .nav a span, .c-admin-shell.is-collapsed .count { display: revert; }
-    .c-admin-shell .top { padding: 0 var(--ds-space-3); }
-    .c-admin-shell .search span, .c-admin-shell .search kbd { display: none; }
-    .c-admin-shell .search { width: 34px; padding: 0; justify-content: center; }
-    .c-admin-shell .page { padding: var(--ds-space-5) var(--ds-space-3); }
-    .c-admin-shell .hide-sm { display: none; }
+  /* empty, error, loading */
+  .c-admin-shell .empty { display: grid; justify-items: center; gap: var(--ds-space-2); padding: var(--ds-space-8) var(--ds-space-5); border: var(--ds-hairline) dashed var(--ds-neutral-line); border-radius: var(--ds-radius-lg); text-align: center; }
+  .c-admin-shell .empty > svg { width: 28px; height: 28px; color: var(--ds-muted); }
+  .c-admin-shell .empty p { max-width: 46ch; color: var(--ds-muted); text-wrap: pretty; }
+  .c-admin-shell .empty .btn { margin-top: var(--ds-space-3); }
+  .c-admin-shell .sk { display: block; min-height: 12px; border-radius: var(--ds-radius-sm); background: color-mix(in srgb, var(--ds-neutral-line) 22%, var(--ds-surface)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .c-admin-shell .sk { animation: c-admin-shell-pulse 1.4s ease-in-out infinite alternate; }
+  }
+  @keyframes c-admin-shell-pulse { from { opacity: 1; } to { opacity: 0.45; } }
+
+  /* layers: menu, tooltip, toast, dialog, sheet */
+  .c-admin-shell .menu { position: absolute; z-index: 40; min-width: 184px; max-width: 280px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-1); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); }
+  .c-admin-shell .menu [role="menuitem"] { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; min-height: var(--ctl); padding: 6px var(--ds-space-3); border: 0; border-radius: var(--ds-radius-sm); background: none; color: var(--ds-ink); text-align: start; cursor: pointer; }
+  .c-admin-shell .menu [role="menuitem"]:focus { background: var(--ds-panel); outline: 2px solid var(--ds-info-line); outline-offset: -2px; }
+  .c-admin-shell .menu hr { margin: var(--ds-space-1) 0; border: 0; border-top: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell .menu .is-danger svg { color: var(--ds-danger-line); }
+  .c-admin-shell .tip { position: absolute; z-index: 50; max-width: 240px; padding: 4px 8px; border-radius: var(--ds-radius-sm); background: var(--ds-action); color: var(--ds-on-action); font-size: var(--ds-text-xs); font-weight: 500; pointer-events: none; }
+  .c-admin-shell .toasts { position: absolute; z-index: 45; inset-block-end: var(--ds-space-4); inset-inline-end: var(--ds-space-4); display: grid; gap: var(--ds-space-2); justify-items: end; width: min(380px, calc(100% - 2 * var(--ds-space-4))); pointer-events: none; }
+  .c-admin-shell .toast { display: flex; align-items: center; gap: var(--ds-space-3); max-width: 100%; padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-ink); box-shadow: var(--ds-shadow-lg); pointer-events: auto; animation: c-admin-shell-in var(--ds-dur-base) var(--ds-ease); }
+  .c-admin-shell .toast span { flex: 1; min-width: 0; padding-block: var(--ds-space-1); }
+  @keyframes c-admin-shell-in { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes c-admin-shell-side { from { opacity: 0; transform: translateX(48px); } }
+  .c-admin-shell dialog { width: min(480px, calc(100% - 32px)); max-width: none; max-height: min(720px, calc(100% - 32px)); margin: auto; padding: 0; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); color: var(--ds-text); box-shadow: var(--ds-shadow-lg); overflow: hidden; }
+  .c-admin-shell dialog[open] { display: grid; animation: c-admin-shell-in var(--ds-dur-base) var(--ds-ease); }
+  .c-admin-shell dialog::backdrop { background: color-mix(in srgb, var(--ds-ink) 36%, transparent); }
+  .c-admin-shell dialog.wide { width: min(640px, calc(100% - 32px)); }
+  .c-admin-shell dialog.sheet { width: min(460px, 100%); height: 100%; max-height: 100%; margin: 0; margin-inline-start: auto; border-width: 0; border-inline-start-width: var(--ds-hairline); border-radius: 0; }
+  .c-admin-shell dialog.sheet[open] { animation-name: c-admin-shell-side; }
+  .c-admin-shell dialog.sheet.start { margin-inline: 0 auto; width: min(300px, 88%); animation-name: c-admin-shell-in; }
+  .c-admin-shell .dlg { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; max-height: inherit; }
+  .c-admin-shell dialog.sheet .dlg { height: 100%; }
+  .c-admin-shell .dlg > header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ds-space-3); padding: var(--ds-space-5) var(--ds-space-5) var(--ds-space-3); }
+  .c-admin-shell .dlg > header h2 { padding-top: 6px; font-size: var(--ds-text-lg); }
+  .c-admin-shell .dlg-body { display: grid; align-content: start; gap: var(--ds-space-4); padding: var(--ds-space-1) var(--ds-space-5) var(--ds-space-5); overflow-y: auto; overscroll-behavior: contain; }
+  .c-admin-shell .dlg > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ds-space-2); padding: var(--ds-space-3) var(--ds-space-5); border-top: var(--ds-hairline) solid var(--ds-line); }
+
+  /* command palette */
+  .c-admin-shell dialog.palette { width: min(560px, calc(100% - 32px)); margin-block-start: min(96px, 10vh); }
+  .c-admin-shell .palette .find { display: flex; align-items: center; gap: var(--ds-space-3); padding-inline: var(--ds-space-4); border-bottom: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell .palette .find input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; font-size: var(--ds-text-md); color: var(--ds-ink); outline: none; }
+  .c-admin-shell .palette .find:focus-within { box-shadow: inset 0 -2px 0 var(--ds-info-line); }
+  .c-admin-shell .palette [role="listbox"] { max-height: 380px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-2); }
+  .c-admin-shell .palette [role="group"] > span { display: block; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
+  .c-admin-shell .palette [role="option"] { display: flex; align-items: center; gap: var(--ds-space-3); min-height: 40px; padding: 6px var(--ds-space-3); border-radius: var(--ds-radius-sm); color: var(--ds-ink); cursor: pointer; }
+  .c-admin-shell .palette [role="option"] small { margin-inline-start: auto; color: var(--ds-muted); font-size: var(--ds-text-xs); }
+  .c-admin-shell .palette [role="option"][aria-selected="true"] { background: var(--ds-panel); box-shadow: inset 2px 0 0 var(--ds-action); }
+  .c-admin-shell .palette .none { padding: var(--ds-space-5); color: var(--ds-muted); text-align: center; }
+
+  /* disclosure */
+  .c-admin-shell details { border-top: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell details:first-of-type { border-top: 0; }
+  .c-admin-shell summary { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); min-height: 44px; padding-block: var(--ds-space-2); font-weight: 600; color: var(--ds-ink); cursor: pointer; list-style: none; }
+  .c-admin-shell summary::-webkit-details-marker { display: none; }
+  .c-admin-shell summary::after { content: ""; width: 8px; height: 8px; flex: none; margin-inline-end: 4px; border-right: 1.7px solid currentColor; border-bottom: 1.7px solid currentColor; transform: rotate(45deg); }
+  .c-admin-shell details[open] > summary::after { transform: rotate(225deg); }
+  .c-admin-shell details > div { padding-bottom: var(--ds-space-4); max-width: 68ch; }
+
+  @container (max-width: 900px) {
+    .c-admin-shell .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 700px) {
+    .c-admin-shell .app, .c-admin-shell .app.is-compact { --ctl: 44px; }
+    .c-admin-shell .page { padding: var(--ds-space-5) var(--ds-space-4) var(--ds-space-7); }
+    .c-admin-shell .card { padding: var(--ds-space-4); }
+    .c-admin-shell .in { font-size: 16px; } /* below 16px iOS zooms the page on focus */
+    .c-admin-shell .hide-sm { display: none !important; }
+    .c-admin-shell .only-sm { display: block; }
+    .c-admin-shell .tools .q { max-width: none; flex-basis: 100%; }
+    .c-admin-shell .dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .c-admin-shell .dl dd { margin-bottom: var(--ds-space-3); }
+    .c-admin-shell .dlg > footer .btn { flex: 1; }
+  }
+
+  /* high contrast mode drops every fill: keep the ones that carry data or state, and outline the current item */
+  @media (forced-colors: active) {
+    .c-admin-shell i, .c-admin-shell .dot, .c-admin-shell .meter, .c-admin-shell .key, .c-admin-shell input[type="checkbox"], .c-admin-shell input[type="radio"] { forced-color-adjust: none; }
+    .c-admin-shell .meter { border: 1px solid CanvasText; }
+    .c-admin-shell [aria-current], .c-admin-shell [aria-pressed="true"], .c-admin-shell [aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .c-admin-shell :focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+  }
+/* app-kit:css end */
+
+  /* shell: sidebar, icon rail when collapsed, drawer when narrow */
+  .c-admin-shell { --sb: 248px; }
+  .c-admin-shell.is-collapsed { --sb: 64px; }
+  .c-admin-shell .shell { display: grid; grid-template-columns: var(--sb) minmax(0, 1fr); height: 100%; transition: grid-template-columns var(--ds-dur-base) var(--ds-ease); }
+  .c-admin-shell .side { display: flex; flex-direction: column; gap: var(--ds-space-4); min-width: 0; min-height: 0; padding: var(--ds-space-3); border-inline-end: var(--ds-hairline) solid var(--ds-line); background: var(--ds-surface); }
+  .c-admin-shell .ws { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; padding: 6px var(--ds-space-1); border: 0; border-radius: var(--ds-radius-md); background: transparent; text-align: start; cursor: pointer; }
+  .c-admin-shell .logo { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: var(--ds-radius-md); background: var(--ds-action); color: var(--ds-on-action); font-weight: 700; }
+  .c-admin-shell .ws .txt { flex: 1; min-width: 0; }
+  .c-admin-shell .nav { flex: 1; min-height: 0; display: grid; align-content: start; gap: var(--ds-space-5); overflow-y: auto; margin-inline: -4px; padding-inline: 4px; }
+  .c-admin-shell .nav p { padding: 0 var(--ds-space-3) var(--ds-space-1); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); white-space: nowrap; }
+  .c-admin-shell .nav ul { display: grid; gap: 2px; }
+  .c-admin-shell .nav a { display: flex; align-items: center; gap: var(--ds-space-3); min-height: var(--ctl); padding: 6px var(--ds-space-3); border-radius: var(--ds-radius-md); text-decoration: none; white-space: nowrap; }
+  .c-admin-shell .nav a[aria-current="page"] { background: var(--ds-panel); color: var(--ds-ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--ds-action); }
+  .c-admin-shell .nav [data-unread] { margin-inline-start: auto; }
+  .c-admin-shell .nav .tag { padding-inline: 6px; }
+  .c-admin-shell.is-collapsed .side .txt, .c-admin-shell.is-collapsed .nav p, .c-admin-shell.is-collapsed .nav .lbl, .c-admin-shell.is-collapsed .nav .tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .c-admin-shell.is-collapsed .ws > svg { display: none; }
+  .c-admin-shell .main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
+  .c-admin-shell .top { display: flex; align-items: center; gap: var(--ds-space-3); min-height: 56px; padding: 6px var(--ds-space-5) 6px var(--ds-space-3); border-bottom: var(--ds-hairline) solid var(--ds-line); background: var(--ds-surface); }
+  .c-admin-shell .crumbs { display: flex; align-items: center; min-width: 0; color: var(--ds-muted); }
+  .c-admin-shell .crumbs li { white-space: nowrap; }
+  .c-admin-shell .crumbs li:last-child { overflow: hidden; text-overflow: ellipsis; color: var(--ds-ink); font-weight: 600; }
+  .c-admin-shell .crumbs li + li::before { content: "/"; margin-inline: var(--ds-space-2); color: var(--ds-neutral-line); font-weight: 400; }
+  .c-admin-shell .crumbs a { text-decoration: none; }
+  .c-admin-shell .search { display: flex; align-items: center; gap: var(--ds-space-2); width: min(240px, 34%); min-height: var(--ctl); margin-inline-start: auto; padding: 0 var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-neutral-line); border-radius: var(--ds-radius-md); background: var(--ds-raised); color: var(--ds-muted); cursor: pointer; }
+  .c-admin-shell .search span { flex: 1; text-align: start; }
+  .c-admin-shell .me { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  .c-admin-shell .me .av { width: var(--ctl); height: var(--ctl); }
+  @media (hover: hover) {
+    .c-admin-shell .nav a:hover, .c-admin-shell .ws:hover { background: var(--ds-panel); color: var(--ds-ink); }
+    .c-admin-shell .crumbs a:hover { text-decoration: underline; }
+  }
+
+  /* dashboard */
+  .c-admin-shell .cols-v { display: flex; align-items: flex-end; gap: clamp(4px, 1.2cqi, 12px); height: 250px; }
+  .c-admin-shell .cols-v li { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; height: 100%; gap: var(--ds-space-1); font-size: var(--ds-text-xs); color: var(--ds-muted); }
+  .c-admin-shell .cols-v i { align-self: end; width: 100%; max-width: 44px; height: var(--h); border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0; background: var(--ds-series-2); }
+  .c-admin-shell .cols-v li:last-child i { background: var(--ds-series-1); }
+  .c-admin-shell .steps li b { font-weight: 600; }
+  .c-admin-shell .steps li.is-done b { color: var(--ds-muted); text-decoration: line-through; }
+
+  /* task board */
+  .c-admin-shell .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: var(--ds-space-3); align-items: start; overflow-x: auto; padding-bottom: var(--ds-space-2); scroll-snap-type: x proximity; }
+  .c-admin-shell .lane { display: grid; gap: var(--ds-space-2); padding: var(--ds-space-3); border-radius: var(--ds-radius-lg); background: var(--ds-panel); min-height: 160px; align-content: start; scroll-snap-align: start; }
+  .c-admin-shell .lane.is-over { outline: 2px dashed var(--ds-info-line); outline-offset: -2px; }
+  .c-admin-shell .lane > header { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--ds-space-1) var(--ds-space-1); }
+  .c-admin-shell .task { display: grid; gap: var(--ds-space-2); padding: var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); }
+  .c-admin-shell .task[draggable] { cursor: grab; }
+  .c-admin-shell .task .row { align-items: flex-start; gap: var(--ds-space-2); }
+  .c-admin-shell .task .av { width: 26px; height: 26px; font-size: 10px; }
+  .c-admin-shell .task .icon-btn { margin: -8px -8px -8px 0; }
+
+  /* settings, chats, auth */
+  .c-admin-shell .sub { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: var(--ds-space-6); align-items: start; }
+  .c-admin-shell .subnav { display: grid; gap: 2px; }
+  .c-admin-shell .subnav a { display: flex; align-items: center; min-height: var(--ctl); padding: 6px var(--ds-space-3); border-radius: var(--ds-radius-md); text-decoration: none; }
+  .c-admin-shell .subnav a[aria-current] { background: var(--ds-panel); color: var(--ds-ink); font-weight: 600; box-shadow: inset 2px 0 0 var(--ds-action); }
+  .c-admin-shell .inbox { display: grid; grid-template-columns: 280px minmax(0, 1fr); height: calc(var(--app-h, 860px) - 210px); min-height: 420px; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); overflow: hidden; }
+  .c-admin-shell .inbox > nav { min-height: 0; overflow-y: auto; border-inline-end: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell .inbox nav a { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-3); border-bottom: var(--ds-hairline) solid var(--ds-line); text-decoration: none; }
+  .c-admin-shell .inbox nav a:focus-visible { outline-offset: -2px; }
+  .c-admin-shell .inbox nav a[aria-current] { background: var(--ds-panel); box-shadow: inset 2px 0 0 var(--ds-action); }
+  .c-admin-shell .inbox nav .s { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .c-admin-shell .thread { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
+  .c-admin-shell .thread > header, .c-admin-shell .thread > form { display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-3) var(--ds-space-4); border-bottom: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell .thread > form { align-items: flex-end; border: 0; border-top: var(--ds-hairline) solid var(--ds-line); }
+  .c-admin-shell .thread .log { display: flex; flex-direction: column; gap: var(--ds-space-3); padding: var(--ds-space-4); overflow-y: auto; }
+  .c-admin-shell .msg { max-width: min(440px, 84%); }
+  .c-admin-shell .msg p { width: fit-content; padding: var(--ds-space-2) var(--ds-space-3); border-radius: var(--ds-radius-lg); background: var(--ds-panel); color: var(--ds-ink); overflow-wrap: anywhere; }
+  .c-admin-shell .msg.mine { align-self: flex-end; text-align: end; }
+  .c-admin-shell .msg.mine p { margin-inline-start: auto; background: var(--ds-info-fill); text-align: start; }
+  .c-admin-shell .auth { display: grid; place-content: center; grid-template-columns: min(380px, 100%); gap: var(--ds-space-5); min-height: 100%; padding: var(--ds-space-6) var(--ds-space-4); }
+  .c-admin-shell[data-page="signin"] .side, .c-admin-shell[data-page="signin"] .top, .c-admin-shell[data-page="reset"] .side, .c-admin-shell[data-page="reset"] .top { display: none; }
+  .c-admin-shell[data-page="signin"] .shell, .c-admin-shell[data-page="reset"] .shell { grid-template-columns: minmax(0, 1fr); }
+  .c-admin-shell[data-page="signin"] .main, .c-admin-shell[data-page="reset"] .main { grid-template-rows: minmax(0, 1fr); }
+  .c-admin-shell .plan-price { font-size: var(--ds-text-xl); font-weight: 600; color: var(--ds-ink); line-height: 1.2; }
+
+  @container (max-width: 700px) {
+    .c-admin-shell .shell { grid-template-columns: minmax(0, 1fr); }
+    .c-admin-shell .side { display: none; }
+    .c-admin-shell dialog .side { display: flex; height: 100%; border: 0; padding: 0; }
+    .c-admin-shell .top { padding-inline: var(--ds-space-2); }
+    .c-admin-shell .search { width: var(--ctl); padding: 0; justify-content: center; border-color: transparent; background: none; }
+    .c-admin-shell .search span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .c-admin-shell .search kbd { display: none; }
+    .c-admin-shell .crumbs li:not(:last-child) { display: none; }
+    .c-admin-shell .crumbs li:last-child::before { display: none; }
+    .c-admin-shell .board { grid-auto-columns: 84%; }
+    .c-admin-shell .sub { grid-template-columns: minmax(0, 1fr); gap: var(--ds-space-4); }
+    .c-admin-shell .subnav { grid-template-columns: 1fr 1fr; }
+    .c-admin-shell .inbox { grid-template-columns: minmax(0, 1fr); }
+    .c-admin-shell .inbox.has-open > nav, .c-admin-shell .inbox:not(.has-open) > .thread { display: none; }
+    .c-admin-shell .cols-v li:nth-child(odd) small { visibility: hidden; }
   }
 </style>
 
 <div class="c-admin-shell">
   <div class="app">
-  <aside class="side" aria-label="Sidebar">
-    <button class="ws" type="button" aria-label="Switch workspace">
-      <span class="logo" aria-hidden="true">N</span>
-      <span class="txt"><b>Northwind Studio</b><small>Team plan</small></span>
-      <span class="txt" aria-hidden="true" style="flex:none"><i data-i="updown"></i></span>
-    </button>
-    <nav class="nav" aria-label="Main">
-      <div>
-        <p>General</p>
-        <ul>
-          <li><a href="#dashboard" title="Dashboard"><i data-i="home"></i><span>Dashboard</span></a></li>
-          <li><a href="#tasks" title="Tasks"><i data-i="check"></i><span>Tasks</span></a></li>
-          <li><a href="#apps" title="Apps"><i data-i="grid"></i><span>Apps</span></a></li>
-          <li><a href="#chats" title="Chats"><i data-i="chat"></i><span>Chats</span><b class="count">3</b></a></li>
-          <li><a href="#users" title="Users" aria-current="page"><i data-i="users"></i><span>Users</span></a></li>
-        </ul>
+    <button class="skip" type="button">Skip to content</button>
+    <div class="shell">
+      <aside class="side" aria-label="Sidebar">
+        <button class="ws" type="button" data-menu="workspace" aria-haspopup="menu" aria-expanded="false">
+          <span class="logo" aria-hidden="true">N</span>
+          <span class="txt"><b class="t">Northwind Studio</b><small class="s">Team plan</small></span>
+          <i data-i="updown"></i>
+        </button>
+        <nav class="nav" aria-label="Main">
+          <div>
+            <p>Work</p>
+            <ul>
+              <li><a href="#/dashboard" data-nav="dashboard" data-tip="Dashboard" data-tip-when=".is-collapsed"><i data-i="home"></i><span class="lbl">Dashboard</span></a></li>
+              <li><a href="#/tasks" data-nav="tasks" data-tip="Tasks" data-tip-when=".is-collapsed"><i data-i="tasks"></i><span class="lbl">Tasks</span></a></li>
+              <li><a href="#/chats" data-nav="chats" data-tip="Chats" data-tip-when=".is-collapsed"><i data-i="chat"></i><span class="lbl">Chats</span><span data-unread></span></a></li>
+            </ul>
+          </div>
+          <div>
+            <p>Workspace</p>
+            <ul>
+              <li><a href="#/users" data-nav="users" data-tip="Users" data-tip-when=".is-collapsed"><i data-i="users"></i><span class="lbl">Users</span></a></li>
+              <li><a href="#/apps" data-nav="apps" data-tip="Apps" data-tip-when=".is-collapsed"><i data-i="grid"></i><span class="lbl">Apps</span></a></li>
+              <li><a href="#/billing" data-nav="billing" data-tip="Billing" data-tip-when=".is-collapsed"><i data-i="card"></i><span class="lbl">Billing</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <p>Account</p>
+            <ul>
+              <li><a href="#/settings" data-nav="settings" data-tip="Settings" data-tip-when=".is-collapsed"><i data-i="gear"></i><span class="lbl">Settings</span></a></li>
+              <li><a href="#/help" data-nav="help" data-tip="Help" data-tip-when=".is-collapsed"><i data-i="help"></i><span class="lbl">Help</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+      <div class="main">
+        <header class="top">
+          <button class="icon-btn" type="button" data-act="toggle-side" aria-label="Toggle sidebar"><i data-i="panel"></i></button>
+          <nav aria-label="Breadcrumb" style="min-width:0"><ol class="crumbs"></ol></nav>
+          <button class="search" type="button" data-act="k-search"><i data-i="search"></i><span>Search</span><kbd data-mod>Ctrl K</kbd></button>
+          <button class="me" type="button" data-menu="account" aria-haspopup="menu" aria-expanded="false" aria-label="MH, your account"><span class="av" aria-hidden="true">MH</span></button>
+        </header>
+        <main class="view"></main>
       </div>
-      <div>
-        <p>Other</p>
-        <ul>
-          <li><a href="#settings" title="Settings"><i data-i="gear"></i><span>Settings</span></a></li>
-          <li><a href="#help" title="Help centre"><i data-i="help"></i><span>Help centre</span></a></li>
-        </ul>
-      </div>
-    </nav>
-    <div class="me"><span class="av" aria-hidden="true">MH</span><span class="txt"><b>Maja Holm</b><small>maja@northwind.example</small></span></div>
-  </aside>
-  <button class="scrim" type="button" aria-label="Close menu" tabindex="-1"></button>
-
-  <div class="main">
-    <header class="top">
-      <button class="icon-btn" type="button" data-act="toggle" aria-label="Toggle sidebar" aria-expanded="true"><i data-i="panel"></i></button>
-      <ol class="crumbs"><li class="hide-sm">Northwind</li><li class="hide-sm">Settings</li><li aria-current="page">Users</li></ol>
-      <button class="search" type="button" aria-label="Search"><i data-i="search"></i><span>Search</span><kbd>Ctrl K</kbd></button>
-      <span class="av" aria-hidden="true">MH</span>
-    </header>
-
-    <main class="page">
-      <div class="head">
-        <div>
-          <h2>Users</h2>
-          <p>Manage who can sign in and what they can change.</p>
-        </div>
-        <div class="actions">
-          <button class="btn" type="button"><i data-i="download"></i>Export</button>
-          <button class="btn primary" type="button"><i data-i="plus"></i>Invite user</button>
-        </div>
-      </div>
-
-      <div class="tools">
-        <input type="search" data-f="q" placeholder="Filter by name or email" aria-label="Filter users">
-        <select data-f="status" aria-label="Status"><option value="">All statuses</option><option>Active</option><option>Invited</option><option>Suspended</option></select>
-        <select data-f="role" aria-label="Role"><option value="">All roles</option><option>Owner</option><option>Admin</option><option>Editor</option><option>Viewer</option></select>
-        <button class="btn reset" type="button" data-act="reset" hidden>Reset</button>
-      </div>
-
-      <div class="bulk" hidden><b></b><button class="btn" type="button" data-act="bulk-role">Change role</button><button class="btn" type="button" data-act="bulk-suspend">Suspend</button></div>
-
-      <div class="table">
-        <table>
-          <thead>
-            <tr>
-              <th class="col-check"><input type="checkbox" data-act="all" aria-label="Select all on this page"></th>
-              <th aria-sort="none" data-k="name"><button type="button">Name</button></th>
-              <th aria-sort="none" data-k="status"><button type="button">Status</button></th>
-              <th aria-sort="none" data-k="role"><button type="button">Role</button></th>
-              <th aria-sort="none" data-k="seen"><button type="button">Last active</button></th>
-              <th><span class="status">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <div class="pager">
-        <span data-out="sel"></span>
-        <div class="ctl">
-          <label class="hide-sm" for="c-admin-shell-rows">Rows</label>
-          <select id="c-admin-shell-rows" data-f="size"><option>8</option><option>16</option><option>32</option></select>
-          <span data-out="page"></span>
-          <button class="icon-btn" type="button" data-act="prev" aria-label="Previous page"><i data-i="left"></i></button>
-          <button class="icon-btn" type="button" data-act="next" aria-label="Next page"><i data-i="right"></i></button>
-        </div>
-      </div>
-      <p class="status" role="status" aria-live="polite"></p>
-    </main>
-  </div>
+    </div>
   </div>
 </div>
 
 <script>
 (() => {
-  // Replace with your own records. seen is minutes since last activity.
-  const FIRST = ['Maja', 'Jonas', 'Ida', 'Lucas', 'Freja', 'Noah', 'Clara', 'Oscar', 'Alma', 'Emil', 'Sofie', 'Victor', 'Ella', 'William', 'Karla', 'Malthe', 'Nora', 'Elias', 'Liva', 'Anton', 'Agnes', 'Felix', 'Esther', 'August'];
-  const LAST = ['Holm', 'Berg', 'Lund', 'Dahl', 'Krogh', 'Moller', 'Vang', 'Friis', 'Bak', 'Juhl', 'Skov', 'Thorsen'];
-  const ROLES = ['Owner', 'Admin', 'Editor', 'Editor', 'Viewer', 'Viewer', 'Editor', 'Admin'];
-  const STATUSES = ['Active', 'Active', 'Active', 'Invited', 'Active', 'Suspended', 'Active', 'Invited'];
-  const USERS = FIRST.map((f, i) => {
-    const l = LAST[(i * 5) % LAST.length];
-    return { id: i + 1, name: f + ' ' + l, email: (f + '.' + l).toLowerCase() + '@northwind.example', role: i ? ROLES[i % ROLES.length] : 'Owner', status: i ? STATUSES[(i * 3) % STATUSES.length] : 'Active', seen: (i * 37 + 3) % 4320 + i * 11 };
-  });
-
-  const I = {
+  /* app-kit:js */
+  // app-kit: shared behaviour for the app screens (routing, menus, dialogs, tables, forms, toasts).
+  // Source: design-system/app-kit.js. scripts/build.mjs copies it here; edit it there.
+  // Key maps follow the WAI-ARIA Authoring Practices.
+  const ICONS = {
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-    check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    tasks: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
     grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
     chat: '<path d="M4 5h16v11H9l-5 4z"/>',
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
-    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+    gear: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',
     panel: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
     download: '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
     dots: '<circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/>',
     left: '<path d="M14.5 6l-6 6 6 6"/>',
     right: '<path d="M9.5 6l6 6-6 6"/>',
+    down: '<path d="M6 9.5l6 6 6-6"/>',
     updown: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>',
+    edit: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/>',
+    trash: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+    pause: '<path d="M9 5v14M15 5v14"/>',
+    play: '<path d="M7 5l12 7-12 7z"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    doc: '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+    chart: '<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>',
+    funnel: '<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>',
+    link: '<path d="M10 14l4-4M9 8l2-2a4 4 0 0 1 6 6l-2 2M15 16l-2 2a4 4 0 0 1-6-6l2-2"/>',
+    plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+    book: '<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/>',
+    bot: '<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9.5 13h.01M14.5 13h.01M3 13v2M21 13v2"/>',
+    pulse: '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    send: '<path d="M4 12l16-8-6 16-3-6z"/>',
+    refresh: '<path d="M19 12a7 7 0 1 1-2-5M19 4v4h-4"/>',
+    alert: '<path d="M12 4l9 16H3zM12 10v4M12 17h.01"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>',
+    out: '<path d="M14 4h6v16h-6M4 12h11M11 8l4 4-4 4"/>',
   };
-  const svg = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>';
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const ago = (m) => (m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago');
-  const initials = (n) => n.split(' ').map((p) => p[0]).join('');
+  const LANG = 'en-GB';
+  const svg = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (n, o) => new Intl.NumberFormat(LANG, o).format(n);
+  const money = (n) => num(n, { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 });
+  const day = (d, o = { day: 'numeric', month: 'short' }) => new Intl.DateTimeFormat(LANG, o).format(new Date(d));
+  // Whole sentences per plural form, so they translate: plural(3, { one: '{n} user', other: '{n} users' }).
+  const plural = (n, forms) => (forms[new Intl.PluralRules(LANG).select(n)] || forms.other).replace('{n}', num(n));
+  const ago = (min) => { const [v, u] = min < 60 ? [min, 'minute'] : min < 1440 ? [min / 60, 'hour'] : [min / 1440, 'day']; return new Intl.RelativeTimeFormat(LANG, { numeric: 'auto', style: 'short' }).format(-Math.round(v), u); };
+  const initials = (n) => n.split(' ').map((p) => p[0]).slice(0, 2).join('');
+  const attrs = (o) => Object.entries(o || {}).map(([k, v]) => (v === true ? ' ' + k : v === false || v == null ? '' : ' ' + k + '="' + esc(v) + '"')).join('');
+
+  /* ---- markup helpers: each returns a string ---- */
+  const btn = (label, act, o = {}) => '<button type="' + (o.type || 'button') + '" class="btn ' + (o.cls || '') + '"' + attrs({ 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + (o.icon ? svg(o.icon) : '') + esc(label) + '</button>';
+  const iconBtn = (label, icon, act, o = {}) => '<button type="button" class="icon-btn ' + (o.cls || '') + '"' + attrs({ 'aria-label': label, 'data-tip': label, 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + svg(icon) + '</button>';
+  const menuBtn = (label, menu, id, o = {}) => '<button type="button" class="' + (o.text ? 'btn' : 'icon-btn') + ' ' + (o.cls || '') + '"' + attrs({ 'aria-label': o.text ? null : label, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-menu': menu, 'data-id': id }) + '>' + (o.text ? esc(o.text) + svg('down') : svg(o.icon || 'dots')) + '</button>';
+  const tag = (label, tone = '') => '<span class="tag ' + tone + '">' + esc(label) + '</span>';
+  const avatar = (name, cls = '') => '<span class="av ' + cls + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
+  const DOTS = { ok: 'OK', warn: 'Attention', bad: 'Failing', off: 'Off' };
+  const dot = (s, label = DOTS[s]) => '<span class="dot ' + s + '" aria-hidden="true"></span><span class="sr">' + label + '</span>';
+  const meter = (pct, label, c) => '<span class="meter" role="img" aria-label="' + esc(label) + '"><i style="--w:' + Math.min(100, pct).toFixed(1) + '%' + (c ? ';--c:' + c : '') + '"></i></span>';
+  const note = (html, tone = '', icon = 'info') => '<div class="note ' + tone + '">' + svg(icon) + '<div>' + html + '</div></div>';
+  const empty = ({ icon = 'search', title, text, act, label, id, primary = true }) => '<div class="empty">' + svg(icon) + '<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (act ? btn(label, act, { cls: primary ? 'primary' : '', id }) : '') + '</div>';
+  const pageHead = (title, lead, actions = '') => '<div class="head"><div><h1 tabindex="-1">' + esc(title) + '</h1>' + (lead ? '<p class="lead">' + esc(lead) + '</p>' : '') + '</div>' + (actions ? '<div class="actions">' + actions + '</div>' : '') + '</div>';
+  const cardHead = (title, sub = '', right = '') => '<div class="card-head"><div><h2>' + esc(title) + '</h2>' + (sub ? '<p class="small">' + esc(sub) + '</p>' : '') + '</div>' + right + '</div>';
+  const card = (html, cls = '') => '<section class="card ' + cls + '">' + html + '</section>';
+  const kpi = (label, val, foot, right = '') => card('<div class="lab"><h2>' + esc(label) + '</h2>' + right + '</div><p class="val">' + esc(val) + '</p><p class="foot">' + esc(foot) + '</p>', 'kpi');
+  const seg = (label, act, items, value) => '<div class="seg" role="group" aria-label="' + esc(label) + '">' + items.map(([v, t]) => '<button type="button" data-act="' + act + '" data-id="' + esc(v) + '" aria-pressed="' + (String(v) === String(value)) + '">' + esc(t) + '</button>').join('') + '</div>';
+  const skeleton = () => '<div class="page" aria-hidden="true"><div class="stack tight"><span class="sk" style="width:220px;height:30px"></span><span class="sk" style="width:min(340px,80%)"></span></div><div class="grid">' + '<div class="card stack"><span class="sk" style="width:40%"></span><span class="sk" style="width:70%;height:26px"></span></div>'.repeat(4) + '</div><div class="card stack">' + '<span class="sk" style="height:22px"></span>'.repeat(7) + '</div></div>';
+  const spark = (vals, label) => { const mx = Math.max(...vals); const mn = Math.min(...vals); return '<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="' + esc(label) + '"><polyline fill="none" stroke="var(--ds-series-2)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="' + vals.map((v, i) => (2 + (i / (vals.length - 1)) * 76).toFixed(1) + ',' + (21 - ((v - mn) / (mx - mn || 1)) * 18).toFixed(1)).join(' ') + '"/></svg>'; };
+
+  // Form field. rules: required (message), min (length), check: 'email' | 'url' | 'number'.
+  let fieldNo = 0;
+  const field = (label, name, o = {}) => {
+    const id = 'f' + (fieldNo += 1) + '-' + name;
+    const common = attrs({ id, name, 'data-req': o.required, 'data-min': o.min, 'data-check': o.check, 'data-label': label, 'aria-required': o.required ? 'true' : null, 'aria-describedby': o.hint ? id + '-h' : null, autocomplete: o.autocomplete, inputmode: o.inputmode, placeholder: o.placeholder, 'data-act': o.act, autofocus: o.autofocus, ...o.attrs });
+    const control = o.options
+      ? '<select class="in"' + common + '>' + o.options.map((x) => { const [v, t] = Array.isArray(x) ? x : [x, x]; return '<option value="' + esc(v) + '"' + (String(v) === String(o.value) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>'
+      : o.rows ? '<textarea class="in" rows="' + o.rows + '"' + common + '>' + esc(o.value) + '</textarea>'
+      : '<input class="in" type="' + (o.type || 'text') + '" value="' + esc(o.value) + '"' + common + '>';
+    return '<div class="field"><label for="' + id + '">' + esc(label) + (o.optional ? ' <span class="muted small">(optional)</span>' : '') + '</label>' + (o.hint ? '<p class="hint" id="' + id + '-h">' + esc(o.hint) + '</p>' : '') + control + '</div>';
+  };
+  const toggle = (title, sub, name, on, o = {}) => '<label class="set"><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><input type="checkbox" role="switch"' + attrs({ name, checked: on, 'data-act': o.act, 'data-id': o.id, disabled: o.disabled }) + '></label>';
+  const radios = (legend, name, items, value, o = {}) => '<fieldset><legend class="legend' + (o.hideLegend ? ' sr' : '') + '" style="margin-bottom:8px">' + esc(legend) + '</legend><div class="choices">' + items.map(([v, t, s]) => '<label class="choice"><input type="radio"' + attrs({ name, value: v, checked: v === value, 'data-act': o.act }) + '><span><b>' + esc(t) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span></label>').join('') + '</div></fieldset>';
+
+  /* ---- app: call once per root ---- */
+  function createApp(root, cfg) {
+    const app = root.querySelector('.app');
+    const view = root.querySelector('.view');
+    const $ = (s, el = root) => el.querySelector(s);
+    const $$ = (s, el = root) => [...el.querySelectorAll(s)];
+    const uid = 'k' + Math.random().toString(36).slice(2, 8);
+    const layer = (html) => { app.insertAdjacentHTML('beforeend', html); return app.lastElementChild; };
+    let token = 0; // counts page changes, so late loads and closing dialogs know the page moved on
+    const live = layer('<p class="sr" role="status" aria-live="polite"></p>');
+    const toasts = layer('<div class="toasts" role="region" aria-label="Notifications"></div>');
+    const say = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); };
+    // Every user action also leaves the component as an event, so real code can listen for it.
+    const emit = (type, detail = {}) => root.dispatchEvent(new CustomEvent('app:' + type, { bubbles: true, detail }));
+    const visible = (el) => el && el.getClientRects().length > 0;
+
+    /* paint: replace markup and keep keyboard focus and the text caret where they were */
+    const keyOf = (el) => (el && root.contains(el) ? [el.dataset.act, el.dataset.menu, el.dataset.id, el.dataset.nav, el.name, el.dataset.tab].filter(Boolean).join('|') : '');
+    const refocus = (key, fallback) => {
+      const t = key && $$('[data-act],[data-menu],[data-nav],[data-tab],[name]').find((el) => visible(el) && !el.disabled && keyOf(el) === key);
+      const to = t || fallback || $('h1', view);
+      if (to) to.focus({ preventScroll: true });
+      return to;
+    };
+    const paint = (host, html) => {
+      const a = document.activeElement;
+      const inside = host.contains(a);
+      const key = inside ? keyOf(a) : '';
+      let caret = null;
+      if (inside) try { caret = a.selectionStart; } catch { caret = null; }
+      host.innerHTML = html;
+      if (!inside) return;
+      const t = refocus(key);
+      if (caret != null && t && t.setSelectionRange) try { t.setSelectionRange(caret, caret); } catch { /* not a text field */ }
+    };
+
+    /* toasts: plain ones leave after 6 s (paused on hover and focus), ones with an action stay */
+    const toast = (text, o = {}) => {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = svg(o.icon || 'check') + '<span>' + esc(text) + '</span>' + (o.undo ? '<button type="button" class="btn sm">Undo</button>' : '') + '<button type="button" class="icon-btn" aria-label="Dismiss notification">' + svg('x') + '</button>';
+      let timer;
+      const close = () => { clearTimeout(timer); const had = el.contains(document.activeElement); el.remove(); if (had) refocus(''); };
+      const wait = () => { if (!o.undo) timer = setTimeout(close, 6000); };
+      el.lastElementChild.addEventListener('click', close);
+      if (o.undo) $('.btn', el).addEventListener('click', () => { o.undo(); close(); say('Undone'); });
+      ['pointerenter', 'focusin'].forEach((e) => el.addEventListener(e, () => clearTimeout(timer)));
+      ['pointerleave', 'focusout'].forEach((e) => el.addEventListener(e, wait));
+      toasts.append(el);
+      while (toasts.children.length > 3) toasts.firstElementChild.remove();
+      say(text + (o.undo ? '. Undo is available' : ''));
+      wait();
+    };
+
+    /* validation: on submit, then live on the fields that failed */
+    const RULES = { email: [/^\S+@\S+\.\S+$/, 'Enter an email address like name@example.com'], url: [/^https?:\/\/\S+\.\S+/, 'Enter a web address that starts with https://'], number: [/^\d+([.,]\d+)?$/, 'Enter a number, for example 1500'] };
+    const problem = (el) => {
+      const v = el.type === 'checkbox' ? (el.checked ? 'on' : '') : el.value.trim();
+      if (!v) return el.dataset.req || '';
+      if (el.dataset.min && v.length < Number(el.dataset.min)) return 'Use at least ' + el.dataset.min + ' characters';
+      const r = RULES[el.dataset.check];
+      return r && !r[0].test(v) ? r[1] : '';
+    };
+    const mark = (el, msg) => {
+      const id = el.id + '-e';
+      const old = root.querySelector('#' + CSS.escape(id));
+      if (old) old.remove();
+      const ids = (el.getAttribute('aria-describedby') || '').split(' ').filter((x) => x && x !== id);
+      if (msg) { el.setAttribute('aria-invalid', 'true'); el.insertAdjacentHTML('beforebegin', '<p class="err" id="' + id + '">' + esc(msg) + '</p>'); ids.push(id); } else el.removeAttribute('aria-invalid');
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' ')); else el.removeAttribute('aria-describedby');
+    };
+    const validate = (form) => {
+      const bad = $$('[data-req],[data-min],[data-check]', form).filter((el) => { const m = problem(el); mark(el, m); return m; });
+      const old = $('.summary', form);
+      if (old) old.remove();
+      if (!bad.length) return true;
+      if (form.dataset.summary != null) {
+        form.insertAdjacentHTML('afterbegin', '<div class="summary" tabindex="-1" role="alert"><h2>There is a problem</h2><ul>' + bad.map((el) => '<li><button type="button" class="link" data-jump="' + el.id + '">' + esc(problem(el)) + '</button></li>').join('') + '</ul></div>');
+        $('.summary', form).focus();
+      } else bad[0].focus();
+      return false;
+    };
+    // Problems only the server or the data can know: refuse(form, { email: 'That person is already here' }).
+    // A key that is not a field becomes a message at the top. onOk of a dialog can return the same object.
+    const refuse = (form, problems) => {
+      const old = $('.summary', form); if (old) old.remove();
+      Object.entries(problems).forEach(([name, msg], i) => {
+        const el = form.elements[name];
+        if (el && el.id) { mark(el, msg); if (!i) el.focus(); return; }
+        ($('.dlg-body', form) || form).insertAdjacentHTML('afterbegin', '<div class="summary" tabindex="-1" role="alert">' + esc(msg) + '</div>');
+        $('.summary', form).focus();
+      });
+    };
+    const values = (form) => Object.fromEntries(new FormData(form));
+
+    /* dialog and side sheet on the native element: focus trap, Escape and inert page come for free */
+    const dialog = (o) => {
+      const from = document.activeElement;
+      const key = keyOf(from);
+      const at = token;
+      const d = document.createElement('dialog');
+      d.className = [o.wide && 'wide', o.sheet && 'sheet', o.cls].filter(Boolean).join(' ');
+      const id = uid + '-d' + (fieldNo += 1);
+      d.setAttribute('aria-labelledby', id);
+      d.innerHTML = '<form class="dlg" novalidate><header><h2 id="' + id + '">' + esc(o.title) + '</h2>' + iconBtn('Close', 'x', null, { attrs: { 'data-close': '', 'data-tip': null } }) + '</header><div class="dlg-body">' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (o.body || '') + '</div>' +
+        (o.ok || o.foot ? '<footer>' + (o.foot || '') + (o.ok ? '<button type="button" class="btn" data-close>' + esc(o.cancel || 'Cancel') + '</button><button type="submit" class="btn ' + (o.danger ? 'danger' : 'primary') + '">' + esc(o.ok) + '</button>' : '') + '</footer>' : '') + '</form>';
+      app.append(d);
+      const form = $('form', d);
+      let dirty = false;
+      form.addEventListener('input', () => { dirty = true; });
+      form.addEventListener('submit', (e) => { e.preventDefault(); e.stopPropagation(); if (!validate(form)) return; const r = o.onOk && o.onOk(values(form), form); if (r && typeof r === 'object') refuse(form, r); else if (r !== false) d.close('ok'); });
+      d.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || (e.target === d && !dirty)) d.close(); });
+      d.addEventListener('close', () => { d.remove(); if (o.onClose) o.onClose(); if (token !== at) refocus(''); else if (visible(from) && !from.disabled) from.focus({ preventScroll: true }); else refocus(key); });
+      d.showModal();
+      const first = o.danger ? $('footer [data-close]', d) : $('[autofocus], .dlg-body input, .dlg-body select, .dlg-body textarea', d);
+      if (first) first.focus();
+      if (o.onOpen) o.onOpen(d);
+      return d;
+    };
+    // Destructive and irreversible only; use toast(text, { undo }) for anything that can be reversed.
+    const confirm = (title, text, ok, onOk, body = '') => dialog({ title, text, ok, onOk, body, danger: true });
+
+    /* menu button: one floating menu in its own layer, so scroll containers never clip it */
+    let menu = null;
+    const closeMenu = (focus) => { if (!menu) return; const { el, from } = menu; menu = null; el.remove(); from.setAttribute('aria-expanded', 'false'); if (focus) from.focus(); };
+    const place = (el, from, gap = 4) => {
+      const r = from.getBoundingClientRect(); const a = app.getBoundingClientRect(); const w = el.offsetWidth; const h = el.offsetHeight;
+      const below = r.bottom - a.top + gap;
+      el.style.top = (below + h > a.height - 8 ? Math.max(8, r.top - a.top - h - gap) : below) + 'px';
+      el.style.left = Math.max(8, Math.min(r.left - a.left + (el.classList.contains('tip') ? (r.width - w) / 2 : r.width > w ? 0 : r.width - w), a.width - w - 8)) + 'px';
+    };
+    const openMenu = (from, last) => {
+      if (menu && menu.from === from) { closeMenu(true); return; }
+      closeMenu();
+      hideTip();
+      const items = cfg.menus[from.dataset.menu](from.dataset.id);
+      const el = layer('<div class="menu" role="menu" aria-label="' + esc(from.getAttribute('aria-label') || from.textContent) + '">' + items.map((i) => (i === '-' ? '<hr role="separator">' : '<button type="button" role="menuitem" tabindex="-1"' + (i.danger ? ' class="is-danger"' : '') + '>' + (i.icon ? svg(i.icon) : '') + esc(i.label) + '</button>')).join('') + '</div>');
+      menu = { el, from };
+      from.setAttribute('aria-expanded', 'true');
+      place(el, from);
+      const bs = $$('[role="menuitem"]', el);
+      const real = items.filter((i) => i !== '-');
+      bs.forEach((b, i) => b.addEventListener('click', () => { closeMenu(true); real[i].run(); }));
+      el.addEventListener('keydown', (e) => {
+        const i = bs.indexOf(document.activeElement);
+        const to = { ArrowDown: (i + 1) % bs.length, ArrowUp: (i - 1 + bs.length) % bs.length, Home: 0, End: bs.length - 1 }[e.key];
+        if (to != null) { e.preventDefault(); bs[to].focus(); }
+        else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+        else if (e.key === 'Tab') closeMenu(true);
+        else if (e.key.length === 1 && /\S/.test(e.key)) { const m = [...bs.slice(i + 1), ...bs].find((b) => b.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase())); if (m) m.focus(); }
+      });
+      bs[last ? bs.length - 1 : 0].focus();
+    };
+
+    /* tooltips for icon-only controls, on hover and on keyboard focus */
+    let tip = null;
+    const hideTip = () => { if (tip) { tip.remove(); tip = null; } };
+    const showTip = (el) => { hideTip(); if (!el || (menu && menu.from === el) || el.closest('dialog')) return; if (el.dataset.tipWhen && !root.matches(el.dataset.tipWhen)) return; tip = layer('<div class="tip" aria-hidden="true">' + esc(el.dataset.tip) + '</div>'); place(tip, el, 6); };
+    root.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') showTip(e.target.closest('[data-tip]')); });
+    root.addEventListener('pointerleave', hideTip);
+    root.addEventListener('focusin', (e) => { const t = e.target.closest('[data-tip]'); if (t && t.matches(':focus-visible')) showTip(t); else hideTip(); });
+    root.addEventListener('focusout', hideTip);
+
+    /* tabs: arrows, Home and End move and activate */
+    const tabs = (label, act, items, value) => '<div class="tabs" role="tablist" aria-label="' + esc(label) + '">' + items.map(([v, t]) => '<button type="button" role="tab" id="' + uid + '-t-' + act + v + '" aria-controls="' + uid + '-p-' + act + '" data-act="' + act + '" data-id="' + v + '" aria-selected="' + (v === value) + '"' + (v === value ? '' : ' tabindex="-1"') + '>' + esc(t) + '</button>').join('') + '</div>';
+    const panel = (act, value, html) => '<div role="tabpanel" id="' + uid + '-p-' + act + '" aria-labelledby="' + uid + '-t-' + act + value + '">' + html + '</div>';
+
+    /* data table: search, facets, sort, selection with bulk actions, paging, row menu */
+    const T = {};
+    const csv = (rows, cols) => [cols.map((c) => c.label), ...rows.map((r) => cols.map((c) => (c.text ? c.text(r) : r[c.k])))].map((l) => l.map((v) => { const s = String(v ?? ''); return '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"'; }).join(',')).join('\r\n');
+    const save = (name, text, type = 'text/csv') => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+    const tstate = (n) => (T[n] ||= { q: '', f: {}, key: cfg.tables[n].sort || cfg.tables[n].cols[0].k, dir: cfg.tables[n].dir || 1, page: 0, size: cfg.tables[n].size || 8, sel: new Set() });
+    const trows = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n); const q = s.q.trim().toLowerCase();
+      const col = spec.cols.find((c) => c.k === s.key); const val = (r) => (col.sort ? col.sort(r) : r[s.key]);
+      return spec.rows().filter((r) => (!q || spec.find(r).toLowerCase().includes(q)) && (spec.filters || []).every((f) => !s.f[f.k] || String(r[f.k]) === s.f[f.k]))
+        .sort((a, b) => { const x = val(a); const y = val(b); return (typeof x === 'string' ? x.localeCompare(y, LANG) : x - y) * s.dir; });
+    };
+    const tbody = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n); const all = trows(n);
+      const pages = Math.max(1, Math.ceil(all.length / s.size)); s.page = Math.min(s.page, pages - 1);
+      const from = s.page * s.size; const rows = all.slice(from, from + s.size);
+      const on = rows.filter((r) => s.sel.has(r.id)).length;
+      if (!all.length) return s.q || Object.values(s.f).some(Boolean)
+        ? empty({ title: 'No ' + spec.noun.other + ' match' + (s.q ? ' “' + s.q + '”' : ' these filters'), text: 'Try a different word, or clear the filters to see everything again.', act: 't-reset', label: 'Clear filters', id: n, primary: false })
+        : empty(spec.empty);
+      return (spec.bulk && s.sel.size ? '<div class="bulk"><b>' + plural(s.sel.size, { one: '{n} selected', other: '{n} selected' }) + '</b>' + spec.bulk.map(([label, act]) => btn(label, act, { cls: 'sm', id: n })).join('') + btn('Clear selection', 't-clear', { cls: 'sm quiet', id: n }) + '</div>' : '') +
+        '<div class="table" role="region" tabindex="0" aria-label="' + esc(spec.label) + ', table"><table><thead><tr>' +
+        (spec.bulk ? '<th class="c-check"><label><input type="checkbox" data-act="t-all" data-id="' + n + '"' + (on && on === rows.length ? ' checked' : '') + (on && on < rows.length ? ' data-mixed' : '') + '><span class="sr">Select all on this page</span></label></th>' : '') +
+        spec.cols.map((c) => '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '"' + (c.nosort ? '' : ' aria-sort="' + (s.key === c.k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none') + '"') + '>' + (c.nosort ? esc(c.label) : '<button type="button" class="sort" data-act="t-sort" data-id="' + n + ':' + c.k + '">' + esc(c.label) + '</button>') + '</th>').join('') +
+        (spec.menu ? '<th class="c-act"><span class="sr">Actions</span></th>' : '') + '</tr></thead><tbody>' +
+        rows.map((r) => '<tr class="' + (s.sel.has(r.id) ? 'is-sel' : '') + '">' +
+          (spec.bulk ? '<td class="c-check"><label><input type="checkbox" data-act="t-row" data-id="' + n + ':' + r.id + '"' + (s.sel.has(r.id) ? ' checked' : '') + '><span class="sr">Select ' + esc(spec.name(r)) + '</span></label></td>' : '') +
+          spec.cols.map((c, i) => { const el = i ? 'td' : 'th'; return '<' + el + (i ? '' : ' scope="row"') + ' class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '">' + (c.cell ? c.cell(r) : esc(r[c.k])) + '</' + el + '>'; }).join('') +
+          (spec.menu ? '<td class="c-act">' + menuBtn('Actions for ' + spec.name(r), spec.menu, r.id) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>' +
+        '<div class="pager"><span class="num">' + num(from + 1) + ' to ' + num(from + rows.length) + ' of ' + plural(all.length, { one: '{n} ' + spec.noun.one, other: '{n} ' + spec.noun.other }) + '</span>' +
+        (spec.rows().length > (spec.size || 8) ? '<div class="row"><label class="row"><span class="hide-sm">Rows per page</span><select class="in" data-act="t-size" data-id="' + n + '" aria-label="Rows per page">' + [spec.size || 8, 16, 32].map((x) => '<option' + (x === s.size ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>' + iconBtn('Previous page', 'left', 't-prev', { id: n, cls: 'line', disabled: !s.page }) + '<span class="num">' + (s.page + 1) + ' of ' + pages + '</span>' + iconBtn('Next page', 'right', 't-next', { id: n, cls: 'line', disabled: s.page >= pages - 1 }) + '</div>' : '') + '</div>';
+    };
+    const table = (n) => {
+      const spec = cfg.tables[n]; const s = tstate(n);
+      return '<div data-table="' + n + '"><div class="tools"><input class="in q" type="search" data-act="t-q" data-id="' + n + '" value="' + esc(s.q) + '" placeholder="' + esc(spec.placeholder) + '" aria-label="Search ' + esc(spec.noun.other) + '" autocomplete="off">' +
+        (spec.filters || []).map((f) => '<select class="in" data-act="t-f" data-id="' + n + ':' + f.k + '" aria-label="' + esc(f.label) + '"><option value="">' + esc(f.all) + '</option>' + f.options.map((o) => '<option' + (s.f[f.k] === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>').join('') +
+        '<button type="button" class="btn quiet" data-act="t-reset" data-id="' + n + '"' + (s.q || Object.values(s.f).some(Boolean) ? '' : ' hidden') + '>Clear filters</button></div><div data-body>' + tbody(n) + '</div></div>';
+    };
+    const mixed = () => $$('[data-mixed]').forEach((el) => { el.indeterminate = true; });
+    const redraw = (n, announce) => {
+      const host = $('[data-table="' + n + '"]'); if (!host) return;
+      const s = tstate(n);
+      $('.tools [data-act="t-reset"]', host).hidden = !(s.q || Object.values(s.f).some(Boolean));
+      paint($('[data-body]', host), tbody(n)); mixed();
+      if (announce) say(plural(trows(n).length, { one: '{n} result', other: '{n} results' }));
+    };
+    let typing;
+    const tableActs = {
+      't-q': (el) => { const s = tstate(el.dataset.id); s.q = el.value; s.page = 0; redraw(el.dataset.id); clearTimeout(typing); typing = setTimeout(() => say(plural(trows(el.dataset.id).length, { one: '{n} result', other: '{n} results' })), 500); },
+      't-f': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.f[k] = el.value; s.page = 0; redraw(n, true); },
+      't-reset': (el) => { const n = el.dataset.id; Object.assign(tstate(n), { q: '', f: {}, page: 0 }); $$('.tools .in', $('[data-table="' + n + '"]')).forEach((x) => { x.value = ''; }); redraw(n, true); $('[data-table="' + n + '"] .q').focus(); },
+      't-sort': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.dir = s.key === k ? -s.dir : 1; s.key = k; redraw(n); },
+      't-size': (el) => { const s = tstate(el.dataset.id); s.size = Number(el.value); s.page = 0; redraw(el.dataset.id); },
+      't-prev': (el) => { tstate(el.dataset.id).page -= 1; redraw(el.dataset.id); },
+      't-next': (el) => { tstate(el.dataset.id).page += 1; redraw(el.dataset.id); },
+      't-row': (el) => { const [n, id] = el.dataset.id.split(':'); const s = tstate(n).sel; const k = cfg.tables[n].rows().find((r) => String(r.id) === id).id; if (el.checked) s.add(k); else s.delete(k); redraw(n); },
+      't-all': (el) => { const n = el.dataset.id; const s = tstate(n); trows(n).slice(s.page * s.size, (s.page + 1) * s.size).forEach((r) => (el.checked ? s.sel.add(r.id) : s.sel.delete(r.id))); redraw(n); },
+      't-clear': (el) => { tstate(el.dataset.id).sel.clear(); redraw(el.dataset.id); },
+    };
+
+    /* command palette: combobox with a listbox, focus stays in the input */
+    const palette = () => {
+      const from = document.activeElement;
+      const d = document.createElement('dialog');
+      d.className = 'palette';
+      d.setAttribute('aria-label', 'Search and commands');
+      d.innerHTML = '<div class="find">' + svg('search') + '<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + uid + '-pl" aria-label="Search pages, records and actions" placeholder="Search pages, records and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div role="listbox" id="' + uid + '-pl" aria-label="Results"></div>';
+      app.append(d);
+      const input = $('input', d); const box = $('[role="listbox"]', d);
+      let shown = []; let at = 0;
+      const pick = () => { $$('[role="option"]', box).forEach((o, i) => o.setAttribute('aria-selected', String(i === at))); const o = $$('[role="option"]', box)[at]; if (o) { input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant'); };
+      const draw = () => {
+        const q = input.value.trim().toLowerCase();
+        shown = cfg.commands(q).filter((c) => !q || (c.label + ' ' + (c.hint || '') + ' ' + c.group).toLowerCase().includes(q)).slice(0, 24); at = 0;
+        const groups = [...new Set(shown.map((c) => c.group))]; shown.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group));
+        box.innerHTML = groups.map((g) => '<div role="group" aria-label="' + esc(g) + '"><span aria-hidden="true">' + esc(g) + '</span>' + shown.map((c, i) => (c.group === g ? '<div role="option" id="' + uid + '-o' + i + '" data-i="' + i + '">' + svg(c.icon || 'right') + esc(c.label) + (c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + '</div>' : '')).join('') + '</div>').join('') || '<p class="none">No results for “' + esc(input.value) + '”. Try a page name or a person.</p>';
+        pick();
+      };
+      let chosen = null;
+      const run = (i) => { chosen = shown[i]; if (chosen) d.close(); };
+      input.addEventListener('input', () => { draw(); say(plural(shown.length, { one: '{n} result', other: '{n} results' })); });
+      input.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: (at + 1) % shown.length, ArrowUp: (at - 1 + shown.length) % shown.length }[e.key];
+        if (to != null && shown.length) { e.preventDefault(); at = to; pick(); } else if (e.key === 'Enter') { e.preventDefault(); run(at); }
+      });
+      box.addEventListener('click', (e) => { const o = e.target.closest('[data-i]'); if (o) run(Number(o.dataset.i)); });
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => { d.remove(); if (visible(from)) from.focus({ preventScroll: true }); if (chosen) chosen.run(); });
+      d.showModal(); draw(); input.focus();
+    };
+
+    /* router: in memory by default. data-router="hash" on the root gives real URLs and a working Back button. */
+    const useHash = root.dataset.router === 'hash';
+    let route = { page: '', id: '' };
+    const render = () => {
+      const p = cfg.pages[route.page] || cfg.pages.notFound;
+      root.dataset.page = route.page;
+      paint(view, p.render(route.id)); mixed();
+      if (p.mount) p.mount(route.id);
+    };
+    const show = (page, id = '', focus = true) => {
+      const known = cfg.pages[page] && page !== 'notFound';
+      // cfg.leave(proceed) returns false to hold the page back, for example while a form has unsaved changes.
+      if (cfg.leave && route.page && cfg.leave(() => go(page, id, focus)) === false) { if (useHash) history.replaceState(null, '', '#/' + route.page + (route.id ? '/' + route.id : '')); return; }
+      closeMenu(); hideTip();
+      route = { page: known ? page : 'notFound', id };
+      const p = cfg.pages[route.page];
+      const parent = p.parent || route.page;
+      $$('[data-nav]').forEach((a) => { if (a.closest('.view')) return; if (a.dataset.nav === parent) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      if (cfg.onRoute) cfg.onRoute(route, p);
+      if (useHash) document.title = p.title + (cfg.name ? ', ' + cfg.name : '');
+      const mine = (token += 1);
+      const done = () => { if (mine !== token) return; view.removeAttribute('aria-busy'); view.scrollTop = 0; const was = document.activeElement; render(); const now = document.activeElement; if (focus && (now === was || !view.contains(now))) { const h = $('h1', view); if (h) h.focus({ preventScroll: true }); } }; // a page that focuses its own field in mount() keeps it
+      // cfg.load(page, id) may return a promise: the page shows a skeleton, then content or an error with a retry.
+      const wait = cfg.load && cfg.load(route.page, route.id);
+      if (!wait || !wait.then) { done(); return; }
+      view.setAttribute('aria-busy', 'true'); view.innerHTML = skeleton(); say('Loading ' + p.title);
+      wait.then(done, () => {
+        if (mine !== token) return;
+        view.removeAttribute('aria-busy');
+        view.innerHTML = '<div class="page">' + pageHead(p.title) + '<div role="alert">' + empty({ icon: 'alert', title: 'Unable to load ' + p.title.toLowerCase(), text: 'Check your connection and try again. Nothing you saved is lost.', act: 'k-retry', label: 'Try again' }) + '</div></div>';
+        if (focus) $('h1', view).focus({ preventScroll: true });
+      });
+    };
+    const go = (page, id = '', focus = true) => {
+      const h = '#/' + page + (id !== '' ? '/' + encodeURIComponent(id) : '');
+      if (useHash && location.hash !== h) location.hash = h; else show(page, id, focus);
+    };
+    const fromHash = (focus) => { const [p, id = ''] = location.hash.replace(/^#\/?/, '').split('/'); show(p || cfg.start, decodeURIComponent(id), focus); };
+
+    /* one listener per event type; pages only declare data-act */
+    const acts = { ...tableActs, 'k-retry': () => show(route.page, route.id), 'k-search': palette, ...cfg.actions };
+    const isField = (el) => /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName);
+    root.addEventListener('click', (e) => {
+      const m = e.target.closest('[data-menu]');
+      if (menu && !menu.el.contains(e.target) && !m) closeMenu();
+      if (m) { openMenu(m); return; }
+      const jump = e.target.closest('[data-jump]');
+      if (jump) { const f = root.querySelector('#' + CSS.escape(jump.dataset.jump)); if (f) f.focus(); return; }
+      const nav = e.target.closest('a[data-nav]');
+      if (nav) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const open = nav.closest('dialog'); if (open) open.close(); go(nav.dataset.nav, nav.dataset.id || ''); return; }
+      const t = e.target.closest('[data-act]');
+      if (t && !isField(t) && t.tagName !== 'FORM' && acts[t.dataset.act]) acts[t.dataset.act](t, e);
+    });
+    root.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.getAttribute('aria-invalid')) mark(t, problem(t));
+      if (t.dataset.act && /^(search|range|text)$/.test(t.type) && acts[t.dataset.act]) acts[t.dataset.act](t, e);
+    });
+    root.addEventListener('change', (e) => { const t = e.target; if (t.dataset.act && !/^(search|range|text)$/.test(t.type) && acts[t.dataset.act]) acts[t.dataset.act](t, e); });
+    root.addEventListener('submit', (e) => { const f = e.target.closest('form'); e.preventDefault(); if (f.dataset.act && acts[f.dataset.act] && validate(f)) acts[f.dataset.act](f, e); });
+    root.addEventListener('keydown', (e) => {
+      const m = e.target.closest('[data-menu]');
+      if (m && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openMenu(m, e.key === 'ArrowUp'); return; }
+      if (e.key === 'Escape') hideTip();
+      if (e.target.getAttribute('role') === 'tab') {
+        const list = $$('[role="tab"]', e.target.closest('[role="tablist"]')); const i = list.indexOf(e.target);
+        const to = { ArrowRight: (i + 1) % list.length, ArrowLeft: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[e.key];
+        if (to != null) { e.preventDefault(); const key = keyOf(list[to]); list[to].click(); refocus(key); }
+      }
+    });
+    view.addEventListener('scroll', () => { closeMenu(); hideTip(); }, { passive: true, capture: true });
+    document.addEventListener('keydown', (e) => {
+      if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.defaultPrevented || $('dialog[open]')) return;
+      if (!root.contains(document.activeElement) && document.activeElement !== document.body) return;
+      e.preventDefault(); palette();
+    });
+    const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+    $$('[data-mod]').forEach((el) => { el.textContent = mod; });
+    $$('[data-i]').forEach((el) => { el.outerHTML = svg(el.dataset.i); });
+    const skip = $('.skip');
+    if (skip) skip.addEventListener('click', () => { const h = $('h1', view); if (h) h.focus(); });
+
+    const start = () => { if (useHash) { addEventListener('hashchange', () => fromHash(true)); fromHash(false); } else show(cfg.start, '', false); };
+    return { root, app, view, $, $$, say, emit, toast, dialog, confirm, tabs, panel, table, redraw, tstate, trows, csv, save, paint, render, go, start, validate, refuse, values, palette, route: () => route };
+  }
+/* app-kit:js end */
+
+  /* ---- data: replace with your own records ---- */
+  const FIRST = ['Maja', 'Jonas', 'Ida', 'Lucas', 'Freja', 'Noah', 'Clara', 'Oscar', 'Alma', 'Emil', 'Sofie', 'Victor', 'Ella', 'William', 'Karla', 'Malthe', 'Nora', 'Elias', 'Liva', 'Anton', 'Agnes', 'Felix', 'Esther', 'August'];
+  const LAST = ['Holm', 'Berg', 'Lund', 'Dahl', 'Krogh', 'Moller', 'Vang', 'Friis', 'Bak', 'Juhl', 'Skov', 'Thorsen'];
+  const ROLES = ['Admin', 'Editor', 'Viewer'];
+  const ROLE_TEXT = { Owner: 'Full access, including billing and deleting the workspace', Admin: 'Manage users, apps and settings', Editor: 'Create and change content', Viewer: 'Read only' };
+  const DATA = () => ({
+    users: FIRST.map((f, i) => { const l = LAST[(i * 5) % LAST.length]; return { id: i + 1, name: f + ' ' + l, email: (f + '.' + l).toLowerCase() + '@northwind.example', role: i ? ROLES[(i * 7) % 3] : 'Owner', status: i ? ['Active', 'Active', 'Invited', 'Active', 'Suspended', 'Active'][(i * 3 + 1) % 6] : 'Active', seen: i ? (i * 331 + 3) % 9000 : 2, joined: '2026-' + String(1 + (i * 5) % 11).padStart(2, '0') + '-' + String(1 + (i * 7) % 27).padStart(2, '0') }; }),
+    tasks: [
+      { id: 1, title: 'Send the Q4 measurement plan', lane: 'Todo', who: 2, due: '2026-12-18', prio: 'High' },
+      { id: 2, title: 'Collect logos from new partners', lane: 'Todo', who: 5, due: '2027-01-08', prio: 'Low' },
+      { id: 3, title: 'Move the help articles to the new site', lane: 'In progress', who: 3, due: '2026-12-22', prio: 'Medium' },
+      { id: 4, title: 'Fix the invoice export for January', lane: 'In progress', who: 1, due: '2026-12-23', prio: 'High' },
+      { id: 5, title: 'Review the sign-up email series', lane: 'In review', who: 9, due: '2026-12-29', prio: 'Medium' },
+      { id: 6, title: 'Write the onboarding checklist', lane: 'Done', who: 7, due: '2026-12-11', prio: 'Medium' },
+      { id: 7, title: 'Renew the domain', lane: 'Done', who: 1, due: '2026-12-09', prio: 'Low' },
+      { id: 8, title: 'Plan the January customer call', lane: 'Todo', who: 4, due: '2027-01-12', prio: 'Medium' },
+    ],
+    apps: [
+      { id: 'mail', name: 'Mailroom', cat: 'Messaging', text: 'Send campaign and transactional email from your own domain.', on: true },
+      { id: 'cal', name: 'Daybook', cat: 'Planning', text: 'Show deadlines and meetings in a shared calendar.', on: true },
+      { id: 'files', name: 'Shelf', cat: 'Files', text: 'Attach files from your team drive to any task.', on: false },
+      { id: 'pay', name: 'Tally', cat: 'Finance', text: 'Match payments to invoices every night.', on: true },
+      { id: 'forms', name: 'Askwell', cat: 'Messaging', text: 'Turn form answers into chats and tasks.', on: false },
+      { id: 'time', name: 'Clockwise', cat: 'Planning', text: 'Track hours per task and export them for payroll.', on: false },
+      { id: 'sign', name: 'Inkline', cat: 'Files', text: 'Collect signatures on contracts and offers.', on: false },
+      { id: 'books', name: 'Ledgerly', cat: 'Finance', text: 'Post approved invoices to your bookkeeping.', on: false },
+    ],
+    chats: [
+      { id: '1', who: 'Ida Skov', unread: 2, log: [['Ida Skov', 'Morning. The partner page is ready for a look.', '09:12'], ['me', 'Great, I will read it after the weekly.', '09:20'], ['Ida Skov', 'Two logos are still missing, Harbor and Atlas.', '10:02'], ['Ida Skov', 'Can you ask them?', '10:03']] },
+      { id: '2', who: 'Lucas Dahl', unread: 1, log: [['me', 'Did the January export run?', 'Yesterday'], ['Lucas Dahl', 'It stopped at row 418. I am on it.', '08:41']] },
+      { id: '3', who: 'Freja Bak', unread: 0, log: [['Freja Bak', 'Thanks for the access, everything works.', 'Mon']] },
+      { id: '4', who: 'Oscar Thorsen', unread: 0, log: [['me', 'Welcome aboard. Your first task is on the board.', 'Fri'], ['Oscar Thorsen', 'Got it, starting today.', 'Fri']] },
+    ],
+    invoices: Array.from({ length: 12 }, (_, i) => ({ id: '2026-' + String(110 + i), date: '2026-' + String(i + 1).padStart(2, '0') + '-01', amount: i > 6 ? 2388 : 1990, status: i === 11 ? 'Open' : 'Paid' })),
+    signups: [['Jan', 41], ['Feb', 48], ['Mar', 56], ['Apr', 52], ['May', 63], ['Jun', 71], ['Jul', 58], ['Aug', 66], ['Sep', 79], ['Oct', 84], ['Nov', 92], ['Dec', 101]],
+    setup: [['Create the workspace', true], ['Invite your team', true], ['Connect an app', true], ['Turn on two-step sign-in', false], ['Add a backup payment card', false]],
+    plan: 'Team',
+    me: { name: 'Maja Holm', email: 'maja.holm@northwind.example', title: 'Operations lead', bio: '' },
+    prefs: { mentions: true, tasks: true, digest: false, product: false, channel: 'email', density: 'comfortable', side: 'open', twoStep: false },
+  });
+  const LANES = ['Todo', 'In progress', 'In review', 'Done'];
+  const PLANS = [['Starter', 'Up to 5 users, 10 GB', 390], ['Team', 'Up to 30 users, 100 GB', 2388], ['Business', 'Unlimited users, 1 TB, audit log', 4900]];
+  const FAQ = [
+    ['Users', 'How do I add someone to the workspace?', 'Open Users and choose Invite user. They get an email with a link that works for seven days.'],
+    ['Users', 'What happens when I suspend a user?', 'They are signed out at once and cannot sign in again. Their tasks and messages stay where they are, and you can reactivate them at any time.'],
+    ['Billing', 'When am I charged?', 'On the first day of each month, for the plan you had on that day. Every invoice is listed under Billing.'],
+    ['Billing', 'Can I change plan in the middle of a month?', 'Yes. Upgrades start right away and the difference is on your next invoice. Downgrades start the next month.'],
+    ['Security', 'How does two-step sign-in work?', 'After your password we ask for a six-digit code from an authenticator app. Turn it on under Settings, Security.'],
+    ['Data', 'Can I export my data?', 'Yes. Users and invoices have an Export button that saves a CSV file with the rows that match your filters.'],
+  ];
+  const TODAY = '2026-12-21';
+  const TONE = { Active: 'good', Invited: 'info', Suspended: 'bad', Paid: 'good', Open: 'warn', High: 'bad', Medium: '', Low: '' };
+  // Simulated latency for the "Preview loading" command. Return your own fetch promise from load() instead.
+  const wait = (ms, fail) => new Promise((ok, no) => { setTimeout(fail ? no : ok, ms); });
 
   document.querySelectorAll('.c-admin-shell').forEach((root) => {
     if (root.dataset.okInit) return;
     root.dataset.okInit = '1';
-    root.querySelectorAll('[data-i]').forEach((el) => { el.outerHTML = svg(el.dataset.i); });
+    const D = DATA();
+    const S = { taskView: 'board', appQ: '', appCat: '', helpQ: '', userTab: 'overview', dirty: false, demo: '' };
+    const user = (id) => D.users.find((u) => u.id === Number(id));
+    const task = (id) => D.tasks.find((t) => t.id === Number(id));
+    const link = (page, id, label, cls = 'cell-link') => '<a class="' + cls + '" href="#/' + page + (id ? '/' + id : '') + '" data-nav="' + page + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + esc(label) + '</a>';
+    const isLate = (t) => t.lane !== 'Done' && t.due < TODAY;
+    let A;
 
-    const users = USERS.map((u) => ({ ...u }));
-    const S = { q: '', status: '', role: '', key: 'name', dir: 1, page: 0, size: 8, sel: new Set(), menu: null };
-    const $ = (s) => root.querySelector(s);
-    const tbody = $('tbody');
-    const live = $('.status[role="status"]');
-    const say = (t) => { live.textContent = t; };
+    /* ---- actions on records ---- */
+    const setStatus = (ids, status) => {
+      const before = ids.map((id) => [id, user(id).status]);
+      ids = ids.filter((id) => user(id).role !== 'Owner');
+      if (!ids.length) { A.toast('The owner cannot be suspended. Transfer ownership first.', { icon: 'info' }); return; }
+      ids.forEach((id) => { user(id).status = status; });
+      A.render();
+      const verb = status === 'Suspended' ? 'suspended' : 'reactivated';
+      A.toast(ids.length === 1 ? user(ids[0]).name + ' ' + verb : plural(ids.length, { one: '{n} user ' + verb, other: '{n} users ' + verb }), { undo: () => { before.forEach(([id, st]) => { user(id).status = st; }); A.render(); } });
+      A.emit('users', { ids, status });
+    };
+    const removeUser = (id) => { const u = user(id); A.confirm('Remove ' + u.name + '?', 'They lose access at once. Their tasks stay on the board without an owner. This cannot be undone.', 'Remove user', () => { D.users = D.users.filter((x) => x !== u); A.tstate('users').sel.delete(u.id); if (A.route().page === 'user') A.go('users'); else A.render(); A.toast(u.name + ' removed'); }); };
+    const editUser = (id) => { const u = user(id); A.dialog({ title: 'Edit ' + u.name, sheet: true, ok: 'Save changes', body: field('Name', 'name', { value: u.name, required: 'Enter a name', autocomplete: 'off' }) + field('Email', 'email', { type: 'email', value: u.email, required: 'Enter an email address', check: 'email', autocomplete: 'off' }) + (u.role === 'Owner' ? note('The owner role cannot be changed here.') : radios('Role', 'role', ROLES.map((r) => [r, r, ROLE_TEXT[r]]), u.role)), onOk: (v) => { Object.assign(u, v); A.render(); A.toast('Changes to ' + u.name + ' saved'); } }); };
+    const invite = () => A.dialog({ title: 'Invite user', ok: 'Send invite', body: field('Email', 'email', { type: 'email', required: 'Enter an email address', check: 'email', hint: 'They get a link that works for seven days.', autocomplete: 'off' }) + field('Role', 'role', { options: ROLES, value: 'Editor' }), onOk: (v) => {
+      if (D.users.some((u) => u.email === v.email.trim())) return { email: 'That person is already in the workspace' };
+      const name = v.email.split('@')[0].split(/[._]/).map((p) => p[0].toUpperCase() + p.slice(1)).join(' ');
+      D.users.push({ id: Math.max(...D.users.map((u) => u.id)) + 1, name, email: v.email.trim(), role: v.role, status: 'Invited', seen: 0, joined: TODAY });
+      A.render(); A.toast('Invite sent to ' + v.email); A.emit('invite', v);
+    } });
+    const editTask = (id) => {
+      const t = id ? task(id) : { title: '', lane: 'Todo', who: 1, due: '2027-01-04', prio: 'Medium' };
+      A.dialog({ title: id ? 'Edit task' : 'New task', sheet: true, ok: id ? 'Save changes' : 'Create task', body: field('Title', 'title', { value: t.title, required: 'Enter a title', placeholder: 'Send the measurement plan', autofocus: true }) + field('Owner', 'who', { options: D.users.filter((u) => u.status === 'Active').map((u) => [u.id, u.name]), value: t.who }) + '<div class="two">' + field('Status', 'lane', { options: LANES, value: t.lane }) + field('Priority', 'prio', { options: ['High', 'Medium', 'Low'], value: t.prio }) + '</div>' + field('Due date', 'due', { type: 'date', value: t.due, required: 'Choose a due date' }), onOk: (v) => { v.who = Number(v.who); if (id) Object.assign(t, v); else D.tasks.push({ ...v, id: Math.max(0, ...D.tasks.map((x) => x.id)) + 1 }); A.render(); A.toast(id ? 'Task saved' : 'Task created in ' + v.lane); } });
+    };
+    const moveTask = (id, lane) => { const t = task(id); const old = t.lane; if (old === lane) return; t.lane = lane; A.render(); A.toast('Moved to ' + lane, { undo: () => { t.lane = old; A.render(); } }); };
+    const deleteTask = (id) => { const t = task(id); const at = D.tasks.indexOf(t); D.tasks.splice(at, 1); A.render(); A.toast('Task deleted', { undo: () => { D.tasks.splice(at, 0, t); A.render(); } }); };
 
-    function rows() {
-      const q = S.q.toLowerCase();
-      return users
-        .filter((u) => (!q || (u.name + ' ' + u.email).toLowerCase().includes(q)) && (!S.status || u.status === S.status) && (!S.role || u.role === S.role))
-        .sort((a, b) => (a[S.key] > b[S.key] ? 1 : a[S.key] < b[S.key] ? -1 : 0) * S.dir);
-    }
+    /* ---- pages: each one returns its markup ---- */
+    const settingsPages = {
+      profile: ['Profile', () => '<form class="form" data-act="save-profile" data-summary novalidate>' + '<div class="row"><span class="av lg" aria-hidden="true">' + initials(D.me.name) + '</span><p class="muted">Your initials are shown until you add a photo.</p></div>' + field('Name', 'name', { value: D.me.name, required: 'Enter your name', autocomplete: 'name' }) + field('Email', 'email', { type: 'email', value: D.me.email, required: 'Enter your email address', check: 'email', autocomplete: 'email', hint: 'You sign in with this address.' }) + field('Job title', 'title', { value: D.me.title, optional: true, autocomplete: 'organization-title' }) + field('About you', 'bio', { value: D.me.bio, rows: 3, optional: true }) + '<div class="bar-actions">' + btn('Save changes', null, { type: 'submit', cls: 'primary' }) + '<span class="muted" data-dirty hidden>You have unsaved changes</span></div></form>'],
+      notifications: ['Notifications', () => '<div class="stack"><div>' + toggle('Mentions', 'When someone writes your name in a chat or task', '', D.prefs.mentions, { act: 'pref', id: 'mentions' }) + toggle('Task updates', 'When a task you own moves or gets a new date', '', D.prefs.tasks, { act: 'pref', id: 'tasks' }) + toggle('Weekly digest', 'A summary every Monday at 08:00', '', D.prefs.digest, { act: 'pref', id: 'digest' }) + toggle('Product news', 'New features, about once a month', '', D.prefs.product, { act: 'pref', id: 'product' }) + '</div>' + radios('Send notifications by', 'channel', [['email', 'Email'], ['push', 'Browser'], ['both', 'Email and browser']], D.prefs.channel, { act: 'pref-radio' }) + '<p class="muted small">Security alerts are always sent by email. Changes on this page are saved as you make them.</p></div>'],
+      appearance: ['Appearance', () => '<div class="stack">' + radios('Density', 'density', [['comfortable', 'Comfortable', 'More space between rows'], ['compact', 'Compact', 'More rows on the screen']], D.prefs.density, { act: 'pref-radio' }) + radios('Sidebar on large screens', 'side', [['open', 'Open', 'Icons with labels'], ['rail', 'Collapsed', 'Icons only']], D.prefs.side, { act: 'pref-radio' }) + '<p class="muted small">Colours follow the theme file your project loads, light or dark.</p></div>'],
+      security: ['Security', () => '<div class="stack"><div>' + toggle('Two-step sign-in', 'Ask for a code from an authenticator app after your password', '', D.prefs.twoStep, { act: 'pref', id: 'twoStep' }) + '</div><form class="form" data-act="save-password" data-summary novalidate><h2>Change password</h2>' + field('Current password', 'old', { type: 'password', required: 'Enter your current password', autocomplete: 'current-password' }) + field('New password', 'pw', { type: 'password', required: 'Choose a new password', min: 12, hint: 'Use at least 12 characters.', autocomplete: 'new-password' }) + '<div>' + btn('Change password', null, { type: 'submit' }) + '</div></form><div class="stack tight"><h2>Delete workspace</h2><p class="muted">Deletes every task, chat, file and user in Northwind Studio.</p><div>' + btn('Delete workspace', 'delete-ws', { cls: 'danger', icon: 'trash' }) + '</div></div></div>'],
+    };
+    const chatPage = (id) => {
+      const c = D.chats.find((x) => x.id === id);
+      if (c && c.unread) { c.unread = 0; unread(); }
+      return '<div class="page">' + pageHead('Chats', 'Direct messages with people in your workspace.') + '<div class="inbox' + (c ? ' has-open' : '') + '"><nav aria-label="Conversations"><ul>' + D.chats.map((x) => { const l = x.log[x.log.length - 1]; return '<li><a href="#/chats/' + x.id + '" data-nav="chats" data-id="' + x.id + '"' + (x === c ? ' aria-current="true"' : '') + '>' + avatar(x.who) + '<span class="grow" style="flex:1;min-width:0"><b class="t">' + esc(x.who) + '</b><span class="s">' + (l[0] === 'me' ? 'You: ' : '') + esc(l[1]) + '</span></span>' + (x.unread ? tag(x.unread + ' new', 'warn') : '') + '</a></li>'; }).join('') + '</ul></nav><div class="thread">' + (c
+        ? '<header><a class="icon-btn only-sm" style="align-content:center" href="#/chats" data-nav="chats" aria-label="Back to conversations">' + svg('left') + '</a>' + avatar(c.who) + '<h2>' + esc(c.who) + '</h2></header><div class="log" role="log" tabindex="0" aria-label="Messages with ' + esc(c.who) + '">' + c.log.map(([w, t, at]) => '<div class="msg' + (w === 'me' ? ' mine' : '') + '"><span class="sr">' + (w === 'me' ? 'You' : esc(w)) + ':</span><p>' + esc(t) + '</p><small class="muted small">' + at + '</small></div>').join('') + '</div><form data-act="send" data-id="' + c.id + '" novalidate><label class="sr" for="msg-' + root.dataset.n + '">Message to ' + esc(c.who) + '</label><textarea class="in" style="min-height:var(--ctl)" rows="1" name="text" id="msg-' + root.dataset.n + '" placeholder="Write a message"></textarea>' + btn('Send', null, { type: 'submit', cls: 'primary', icon: 'send' }) + '</form>'
+        : '<div style="grid-row:1/-1;align-self:center;padding:24px">' + empty({ icon: 'chat', title: 'No conversation open', text: 'Choose a person in the list to read and reply.' }) + '</div>') + '</div></div></div>';
+    };
+    const pages = {
+      dashboard: { title: 'Dashboard', render: () => {
+        const active = D.users.filter((u) => u.status === 'Active').length; const late = D.tasks.filter(isLate); const open = D.tasks.filter((t) => t.lane !== 'Done').length; const done = D.setup.filter((s) => s[1]).length; const mx = Math.max(...D.signups.map((s) => s[1])); const inv = D.invoices.filter((i) => i.status === 'Open');
+        return '<div class="page">' + pageHead('Welcome back, Maja', 'What changed in Northwind Studio, and what is waiting for you.', btn('New task', 'new-task', { cls: 'primary', icon: 'plus' })) +
+          (late.length ? note('<b>' + plural(late.length, { one: '{n} task is overdue', other: '{n} tasks are overdue' }) + '.</b> ' + esc(late[0].title) + ' was due ' + day(late[0].due) + '. ' + link('tasks', '', 'Open tasks', 'strong'), 'warn', 'clock') : '') +
+          '<div class="grid" style="--min:200px">' + kpi('Active users', num(active), 'of ' + D.users.length + ' in the workspace') + kpi('Open tasks', num(open), plural(late.length, { one: '{n} overdue', other: '{n} overdue' })) + kpi('New customers', num(101), 'in December, 92 in November', tag('↑ 9.8%', 'good')) + kpi('To pay', money(inv.reduce((s, i) => s + i.amount, 0)), plural(inv.length, { one: '{n} open invoice', other: '{n} open invoices' })) + '</div>' +
+          '<div class="cols">' + card(cardHead('New customers', 'Per month, 2026') + '<ul class="cols-v">' + D.signups.map(([m, v]) => '<li><span class="num">' + v + '</span><i style="--h:' + ((v / mx) * 100).toFixed(1) + '%"></i><small>' + m + '</small></li>').join('') + '</ul>') +
+          card(cardHead('Set up your workspace', done + ' of ' + D.setup.length + ' done') + meter((done / D.setup.length) * 100, done + ' of ' + D.setup.length + ' steps done', 'var(--ds-series-3)') + '<ul class="list steps" style="margin-top:16px">' + D.setup.map(([t, ok]) => '<li class="' + (ok ? 'is-done' : '') + '">' + dot(ok ? 'ok' : 'off', ok ? 'Done' : 'To do') + '<b class="grow">' + t + '</b></li>').join('') + '</ul>') + '</div>' +
+          '<div class="cols">' + card(cardHead('Next up', 'Open tasks by due date', link('tasks', '', 'All tasks', 'strong')) + '<ul class="list">' + D.tasks.filter((t) => t.lane !== 'Done').sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4).map((t) => '<li>' + avatar((user(t.who) || { name: '? ?' }).name) + '<div class="grow"><b>' + esc(t.title) + '</b><small>' + (isLate(t) ? 'Overdue, ' : 'Due ') + day(t.due) + '</small></div>' + tag(t.lane, t.lane === 'In review' ? 'info' : '') + '</li>').join('') + '</ul>') +
+          card(cardHead('Recently active', '', link('users', '', 'All users', 'strong')) + '<ul class="list">' + [...D.users].filter((u) => u.status === 'Active').sort((a, b) => a.seen - b.seen).slice(0, 4).map((u) => '<li>' + avatar(u.name) + '<div class="grow">' + link('user', u.id, u.name) + '<small>' + ago(u.seen) + '</small></div></li>').join('') + '</ul>') + '</div></div>';
+      } },
+      tasks: { title: 'Tasks', render: () => '<div class="page">' + pageHead('Tasks', 'Move work from Todo to Done. Drag a card, or use its menu.', seg('View', 'task-view', [['board', 'Board'], ['list', 'List']], S.taskView) + btn('New task', 'new-task', { cls: 'primary', icon: 'plus' })) + (S.taskView === 'list' ? A.table('tasks') : '<div class="board" role="region" tabindex="0" aria-label="Task board">' + LANES.map((l) => { const ts = D.tasks.filter((t) => t.lane === l); return '<section class="lane" data-lane="' + l + '" aria-label="' + l + '"><header><h2>' + l + '</h2><span class="muted num">' + ts.length + '</span></header>' + (ts.map((t) => { const u = user(t.who); return '<article class="task" draggable="true" data-task="' + t.id + '"><div class="row"><h3 style="flex:1;min-width:0">' + esc(t.title) + '</h3>' + menuBtn('Actions for ' + t.title, 'task', t.id) + '</div><div class="row wrap" style="align-items:center">' + tag(t.prio, TONE[t.prio]) + '<span class="small ' + (isLate(t) ? 'strong' : 'muted') + '">' + (isLate(t) ? 'Overdue, ' : '') + day(t.due) + '</span><span class="end">' + (u ? avatar(u.name) + '<span class="sr">' + esc(u.name) + '</span>' : '<span class="small muted">No owner</span>') + '</span></div></article>'; }).join('') || '<p class="muted small" style="padding:8px 4px">Nothing here. Drop a card or move one with its menu.</p>') + '</section>'; }).join('') + '</div>') + '</div>' },
+      users: { title: 'Users', render: () => '<div class="page">' + pageHead('Users', 'Manage who can sign in and what they can change.', btn('Export', 'export-users', { icon: 'download' }) + btn('Invite user', 'invite', { cls: 'primary', icon: 'plus' })) + A.table('users') + '</div>' },
+      user: { title: 'User', parent: 'users', render: (id) => {
+        const u = user(id); if (!u) return pages.notFound.render();
+        const mine = D.tasks.filter((t) => t.who === u.id);
+        const body = { overview: () => card(cardHead('Details', '', btn('Edit', 'edit-user', { id: u.id, cls: 'sm', icon: 'edit' })) + '<dl class="dl"><dt>Email</dt><dd>' + esc(u.email) + '</dd><dt>Role</dt><dd>' + u.role + '<span class="s">' + ROLE_TEXT[u.role] + '</span></dd><dt>Joined</dt><dd>' + day(u.joined, { dateStyle: 'long' }) + '</dd><dt>Last active</dt><dd>' + (u.status === 'Invited' ? 'Has not signed in yet' : ago(u.seen)) + '</dd></dl>'),
+          tasks: () => (mine.length ? card('<ul class="list">' + mine.map((t) => '<li><div class="grow"><b>' + esc(t.title) + '</b><small>Due ' + day(t.due) + '</small></div>' + tag(t.lane) + '</li>').join('') + '</ul>') : empty({ icon: 'tasks', title: 'No tasks yet', text: 'Tasks that ' + u.name.split(' ')[0] + ' owns show up here.', act: 'new-task', label: 'Create a task' })),
+          access: () => card(cardHead('Access', u.status === 'Suspended' ? 'This person cannot sign in.' : 'Suspending signs the person out at once.') + (u.role === 'Owner' ? note('The owner cannot be suspended or removed. Transfer ownership first.') : '<div class="bar-actions">' + btn(u.status === 'Suspended' ? 'Reactivate user' : 'Suspend user', 'suspend-user', { id: u.id }) + btn('Remove user', 'remove-user', { id: u.id, cls: 'danger', icon: 'trash' }) + '</div>')) };
+        return '<div class="page"><div class="head"><div class="row">' + avatar(u.name, 'lg') + '<div class="grow"><h1 tabindex="-1">' + esc(u.name) + '</h1><p class="row" style="margin-top:4px">' + tag(u.status, TONE[u.status]) + '<span class="muted">' + u.role + '</span></p></div></div></div>' + A.tabs('User sections', 'user-tab', [['overview', 'Overview'], ['tasks', 'Tasks (' + mine.length + ')'], ['access', 'Access']], S.userTab) + A.panel('user-tab', S.userTab, body[S.userTab]()) + '</div>';
+      } },
+      apps: { title: 'Apps', render: () => '<div class="page">' + pageHead('Apps', 'Connect the tools your team already uses.') + '<div class="tools"><input class="in q" type="search" data-act="app-q" value="' + esc(S.appQ) + '" placeholder="Mailroom" aria-label="Search apps">' + seg('Category', 'app-cat', [['', 'All'], ...[...new Set(D.apps.map((a) => a.cat))].map((c) => [c, c])], S.appCat) + '</div><div data-apps>' + appList() + '</div></div>' },
+      chats: { title: 'Chats', render: chatPage, mount: (id) => { const l = A.$('.log'); if (l) l.scrollTop = l.scrollHeight; if (id && !l) A.go('chats'); } },
+      billing: { title: 'Billing', render: () => {
+        const plan = PLANS.find((p) => p[0] === D.plan); const seats = { Starter: 5, Team: 30, Business: 0 }[D.plan]; const n = D.users.length;
+        return '<div class="page">' + pageHead('Billing', 'Your plan, what you use and every invoice.') + '<div class="cols">' + card(cardHead(plan[0] + ' plan', plan[1], btn('Change plan', 'change-plan', { cls: 'sm' })) + '<p class="plan-price num">' + money(plan[2]) + '<span class="muted small" style="font-weight:400"> per month</span></p><p class="muted" style="margin-top:4px">Next invoice on ' + day('2027-01-01', { dateStyle: 'long' }) + '.</p>') + card(cardHead('Payment card') + '<div class="row">' + svg('card') + '<div class="grow"><b class="t">Card ending in 4242</b><span class="s">Expires 08/28</span></div>' + btn('Replace', 'replace-card', { cls: 'sm' }) + '</div>') + '</div>' +
+          card(cardHead('Usage this month') + '<div class="grid" style="--min:200px">' + [['Users', n, seats, ''], ['Storage', 74, 100, ' GB'], ['Automations', 412, 1000, '']].map(([l, v, m, u]) => '<div class="stack tight"><div class="row"><span class="grow">' + l + '</span><span class="num strong">' + num(v) + (m ? ' of ' + num(m) : '') + u + '</span></div>' + (m ? meter((v / m) * 100, l + ': ' + v + ' of ' + m + u, v / m > 0.75 ? 'var(--ds-series-1)' : '') : '<span class="muted small">No limit on this plan</span>') + (m && v / m > 0.75 ? '<span class="small muted">' + (v > m ? 'Over the limit of this plan' : 'Close to the limit') + '</span>' : '') + '</div>').join('') + '</div>') +
+          '<section>' + cardHead('Invoices', '', btn('Export', 'export-invoices', { cls: 'sm', icon: 'download' })) + A.table('invoices') + '</section></div>';
+      } },
+      settings: { title: 'Settings', render: (id) => { const k = settingsPages[id] ? id : 'profile'; S.dirty = false; return '<div class="page">' + pageHead('Settings', 'Your profile, notifications and security.') + '<div class="sub"><nav class="subnav" aria-label="Settings">' + Object.entries(settingsPages).map(([p, [t]]) => '<a href="#/settings/' + p + '" data-nav="settings" data-id="' + p + '"' + (p === k ? ' aria-current="page"' : '') + '>' + t + '</a>').join('') + '</nav><section class="card">' + '<h2 style="margin-bottom:16px;font-size:var(--ds-text-lg)">' + settingsPages[k][0] + '</h2>' + settingsPages[k][1]() + '</section></div></div>'; } },
+      help: { title: 'Help', render: () => '<div class="page narrow">' + pageHead('Help', 'Short answers, and a way to reach us when they are not enough.') + '<div class="field"><label for="help-' + root.dataset.n + '">Search the answers</label><input class="in" id="help-' + root.dataset.n + '" type="search" data-act="help-q" value="' + esc(S.helpQ) + '" placeholder="invoice"></div><div class="card" data-faq>' + faqList() + '</div>' + card('<form class="form" data-act="contact" data-summary novalidate><div><h2>Write to support</h2><p class="muted">We answer within one working day.</p></div>' + field('Topic', 'topic', { options: [['', 'Choose a topic'], 'Billing', 'Users', 'Apps', 'Something else'], required: 'Choose a topic' }) + field('Message', 'text', { rows: 4, required: 'Describe what you need help with', min: 10 }) + '<div>' + btn('Send message', null, { type: 'submit', cls: 'primary' }) + '</div></form>') + '</div>' },
+      signin: { title: 'Sign in', render: () => '<div class="auth"><div class="stack tight"><span class="logo" aria-hidden="true">N</span><h1 tabindex="-1">Sign in to Northwind</h1><p class="muted">Use the email your invite was sent to.</p></div><form class="form card" data-act="signin" novalidate>' + field('Email', 'email', { type: 'email', required: 'Enter your email address', check: 'email', autocomplete: 'username', placeholder: 'name@example.com' }) + field('Password', 'pw', { type: 'password', required: 'Enter your password', autocomplete: 'current-password' }) + '<div class="row wrap"><label class="check"><input type="checkbox" data-act="show-pw"><span>Show password</span></label><span class="end">' + link('reset', '', 'Forgot password?', 'strong') + '</span></div>' + btn('Sign in', null, { type: 'submit', cls: 'primary' }) + '</form><p class="muted small">No account yet? Ask your workspace owner for an invite.</p></div>' },
+      reset: { title: 'Reset password', render: (sent) => '<div class="auth"><div class="stack tight"><h1 tabindex="-1">' + (sent ? 'Check your inbox' : 'Reset your password') + '</h1><p class="muted">' + (sent ? 'If the address has an account, a link is on its way. It works for one hour.' : 'We send you a link to choose a new one.') + '</p></div>' + (sent ? '' : '<form class="form card" data-act="reset" novalidate>' + field('Email', 'email', { type: 'email', required: 'Enter your email address', check: 'email', autocomplete: 'username' }) + btn('Send reset link', null, { type: 'submit', cls: 'primary' }) + '</form>') + '<p>' + link('signin', '', 'Back to sign in', 'strong') + '</p></div>' },
+      notFound: { title: 'Page not found', render: () => '<div class="page">' + pageHead('Page not found') + empty({ icon: 'search', title: 'There is nothing at this address', text: 'The page may have moved, or the record was removed. Your data is safe.', act: 'home', label: 'Go to the dashboard' }) + '</div>' },
+    };
+    const appList = () => { const q = S.appQ.trim().toLowerCase(); const l = D.apps.filter((a) => (!S.appCat || a.cat === S.appCat) && (!q || (a.name + a.text).toLowerCase().includes(q))); return l.length ? '<ul class="grid">' + l.map((a) => '<li class="card stack"><div class="row"><span class="logo" aria-hidden="true">' + a.name[0] + '</span><div class="grow"><h2>' + a.name + '</h2><span class="s">' + a.cat + '</span></div>' + (a.on ? tag('Connected', 'good') : '') + '</div><p class="muted">' + a.text + '</p><div>' + btn(a.on ? 'Disconnect' : 'Connect', 'app-toggle', { id: a.id, cls: 'sm', attrs: { 'aria-label': (a.on ? 'Disconnect ' : 'Connect ') + a.name } }) + '</div></li>').join('') + '</ul>' : empty({ title: 'No apps match', text: 'Try another word or category.', act: 'app-reset', label: 'Show all apps', primary: false }); };
+    const faqList = () => { const q = S.helpQ.trim().toLowerCase(); const l = FAQ.filter((f) => f.join(' ').toLowerCase().includes(q)); return l.map(([, t, a]) => '<details' + (q && l.length < 3 ? ' open' : '') + '><summary>' + t + '</summary><div>' + a + '</div></details>').join('') || '<p class="muted">No answer matches “' + esc(S.helpQ) + '”. Write to support below.</p>'; };
+    const unread = () => { const n = D.chats.reduce((s, c) => s + c.unread, 0); root.querySelectorAll('[data-unread]').forEach((el) => { el.innerHTML = n ? '<span class="tag warn">' + n + '<span class="sr"> unread</span></span>' : ''; }); };
+    const density = () => { A.app.classList.toggle('is-compact', D.prefs.density === 'compact'); root.classList.toggle('is-collapsed', D.prefs.side === 'rail'); A.$('[data-act="toggle-side"]').setAttribute('aria-expanded', String(D.prefs.side === 'open')); };
+    root.dataset.n = [...document.querySelectorAll('.c-admin-shell')].indexOf(root);
 
-    function render() {
-      const all = rows();
-      const pages = Math.max(1, Math.ceil(all.length / S.size));
-      S.page = Math.min(S.page, pages - 1);
-      const view = all.slice(S.page * S.size, (S.page + 1) * S.size);
-      tbody.innerHTML = view.length ? view.map((u) => {
-        const on = S.sel.has(u.id);
-        return '<tr class="' + (on ? 'is-sel' : '') + '" data-id="' + u.id + '">' +
-          '<td class="col-check"><input type="checkbox" data-act="row"' + (on ? ' checked' : '') + ' aria-label="Select ' + esc(u.name) + '"></td>' +
-          '<td><div class="who"><span class="av" aria-hidden="true">' + initials(u.name) + '</span><div><b>' + esc(u.name) + '</b><small>' + esc(u.email) + '</small></div></div></td>' +
-          '<td><span class="tag ' + u.status.toLowerCase() + '">' + u.status + '</span></td>' +
-          '<td>' + u.role + '</td>' +
-          '<td class="muted">' + ago(u.seen) + '</td>' +
-          '<td class="row-menu"><button class="icon-btn" type="button" data-act="menu" aria-haspopup="menu" aria-expanded="' + (S.menu === u.id) + '" aria-label="Actions for ' + esc(u.name) + '">' + svg('dots') + '</button>' +
-          (S.menu === u.id ? '<ul class="menu" role="menu"><li><button role="menuitem" type="button" data-act="edit">Edit</button></li><li><button role="menuitem" type="button" data-act="resend">Resend invite</button></li><li><button role="menuitem" type="button" class="danger" data-act="suspend">' + (u.status === 'Suspended' ? 'Reactivate' : 'Suspend') + '</button></li></ul>' : '') +
-          '</td></tr>';
-      }).join('') : '<tr><td colspan="6" class="empty">No users match these filters.</td></tr>';
-
-      const allBox = $('[data-act="all"]');
-      const onPage = view.filter((u) => S.sel.has(u.id)).length;
-      allBox.checked = view.length > 0 && onPage === view.length;
-      allBox.indeterminate = onPage > 0 && onPage < view.length;
-      root.querySelectorAll('th[data-k]').forEach((th) => th.setAttribute('aria-sort', th.dataset.k === S.key ? (S.dir > 0 ? 'ascending' : 'descending') : 'none'));
-      $('[data-out="sel"]').textContent = S.sel.size + ' of ' + all.length + ' selected';
-      $('[data-out="page"]').textContent = 'Page ' + (S.page + 1) + ' of ' + pages;
-      $('[data-act="prev"]').disabled = S.page === 0;
-      $('[data-act="next"]').disabled = S.page >= pages - 1;
-      $('.bulk').hidden = S.sel.size === 0;
-      $('.bulk b').textContent = S.sel.size + ' selected';
-      $('[data-act="reset"]').hidden = !(S.q || S.status || S.role);
-      if (S.menu !== null) { const first = tbody.querySelector('.menu button'); if (first) first.focus(); }
-    }
-
-    root.querySelectorAll('[data-f]').forEach((el) => el.addEventListener('input', () => {
-      const k = el.dataset.f;
-      S[k] = k === 'size' ? Number(el.value) : el.value;
-      S.page = 0;
-      render();
-    }));
-
-    root.querySelectorAll('th[data-k] button').forEach((b) => b.addEventListener('click', () => {
-      const k = b.parentElement.dataset.k;
-      S.dir = S.key === k ? -S.dir : 1;
-      S.key = k;
-      render();
-    }));
-
-    root.addEventListener('click', (e) => {
-      const t = e.target.closest('[data-act]');
-      if (!t || !root.contains(t)) { if (S.menu !== null && !e.target.closest('.menu')) { S.menu = null; render(); } return; }
-      const id = Number(t.closest('tr') && t.closest('tr').dataset.id);
-      const u = users.find((x) => x.id === id);
-      const act = t.dataset.act;
-      if (act === 'toggle') {
-        const narrow = root.offsetWidth <= 760;
-        root.classList.toggle(narrow ? 'is-open' : 'is-collapsed');
-        t.setAttribute('aria-expanded', String(narrow ? root.classList.contains('is-open') : !root.classList.contains('is-collapsed')));
-        return;
-      }
-      if (act === 'row') { t.checked ? S.sel.add(id) : S.sel.delete(id); }
-      else if (act === 'all') {
-        const view = rows().slice(S.page * S.size, (S.page + 1) * S.size);
-        view.forEach((x) => (t.checked ? S.sel.add(x.id) : S.sel.delete(x.id)));
-      }
-      else if (act === 'prev') S.page -= 1;
-      else if (act === 'next') S.page += 1;
-      else if (act === 'reset') { S.q = S.status = S.role = ''; root.querySelectorAll('.tools [data-f]').forEach((el) => { el.value = ''; }); }
-      else if (act === 'menu') S.menu = S.menu === id ? null : id;
-      else if (act === 'suspend') { u.status = u.status === 'Suspended' ? 'Active' : 'Suspended'; S.menu = null; say(u.name + ' is now ' + u.status.toLowerCase()); }
-      else if (act === 'edit' || act === 'resend') { S.menu = null; say(act === 'edit' ? 'Editing ' + u.name : 'Invite sent again to ' + u.email); }
-      else if (act === 'bulk-suspend') { users.forEach((x) => { if (S.sel.has(x.id)) x.status = 'Suspended'; }); say(S.sel.size + ' users suspended'); S.sel.clear(); }
-      else if (act === 'bulk-role') { users.forEach((x) => { if (S.sel.has(x.id) && x.role !== 'Owner') x.role = 'Viewer'; }); say('Role set to Viewer for ' + S.sel.size + ' users'); S.sel.clear(); }
-      else return;
-      render();
+    A = createApp(root, {
+      name: 'Northwind', start: 'dashboard', pages,
+      load: () => { const d = S.demo; S.demo = ''; return d ? wait(d === 'error' ? 700 : 1600, d === 'error') : null; },
+      leave: (proceed) => { if (!S.dirty) return true; A.confirm('Leave without saving?', 'The changes to your profile will be lost.', 'Discard changes', () => { S.dirty = false; proceed(); }); return false; },
+      onRoute: ({ page, id }, p) => {
+        S.dirty = false;
+        if (page !== 'user') S.userTab = 'overview';
+        const trail = page === 'user' ? [link('users', '', 'Users', ''), esc((user(id) || { name: 'Not found' }).name)] : page === 'settings' ? [link('settings', '', 'Settings', ''), (settingsPages[id] || settingsPages.profile)[0]] : [p.title];
+        root.querySelector('.crumbs').innerHTML = [link('dashboard', '', 'Northwind', ''), ...trail].map((t, i, a) => '<li' + (i === a.length - 1 ? ' aria-current="page"' : '') + '>' + t + '</li>').join('');
+      },
+      tables: {
+        users: { label: 'Users', noun: { one: 'user', other: 'users' }, sort: 'name', rows: () => D.users, name: (u) => u.name, find: (u) => u.name + ' ' + u.email, placeholder: 'Name or email', menu: 'user', bulk: [['Suspend', 'bulk-suspend'], ['Reactivate', 'bulk-activate']],
+          filters: [{ k: 'status', label: 'Status', all: 'All statuses', options: ['Active', 'Invited', 'Suspended'] }, { k: 'role', label: 'Role', all: 'All roles', options: ['Owner', ...ROLES] }],
+          cols: [{ k: 'name', label: 'Name', cell: (u) => '<div class="row"><span class="hide-sm">' + avatar(u.name) + '</span><div style="min-width:0">' + link('user', u.id, u.name) + '<span class="s" style="overflow-wrap:anywhere">' + esc(u.email) + '</span><span class="only-sm" style="margin-top:4px">' + tag(u.status, TONE[u.status]) + ' <span class="muted small">' + u.role + '</span></span></div></div>' }, { k: 'status', label: 'Status', hide: true, cell: (u) => tag(u.status, TONE[u.status]) }, { k: 'role', label: 'Role', hide: true }, { k: 'seen', label: 'Last active', hide: true, sort: (u) => (u.status === 'Invited' ? 1e9 : u.seen), text: (u) => (u.status === 'Invited' ? '' : ago(u.seen)), cell: (u) => '<span class="muted">' + (u.status === 'Invited' ? 'Not yet' : ago(u.seen)) + '</span>' }],
+          empty: { icon: 'users', title: 'No users yet', text: 'Invite the people you work with. They see only what their role allows.', act: 'invite', label: 'Invite user' } },
+        tasks: { label: 'Tasks', noun: { one: 'task', other: 'tasks' }, sort: 'due', rows: () => D.tasks, name: (t) => t.title, find: (t) => t.title + ' ' + (user(t.who) || {}).name, placeholder: 'Title or owner', menu: 'task',
+          filters: [{ k: 'lane', label: 'Status', all: 'All statuses', options: LANES }, { k: 'prio', label: 'Priority', all: 'All priorities', options: ['High', 'Medium', 'Low'] }],
+          cols: [{ k: 'title', label: 'Task', cell: (t) => '<button type="button" class="link" data-act="edit-task" data-id="' + t.id + '" style="text-decoration:none">' + esc(t.title) + '</button><span class="only-sm muted small">' + t.lane + ', due ' + day(t.due) + '</span>' }, { k: 'lane', label: 'Status', hide: true, sort: (t) => LANES.indexOf(t.lane), cell: (t) => tag(t.lane, t.lane === 'Done' ? 'good' : '') }, { k: 'prio', label: 'Priority', hide: true, sort: (t) => ['High', 'Medium', 'Low'].indexOf(t.prio), cell: (t) => tag(t.prio, TONE[t.prio]) }, { k: 'due', label: 'Due', hide: true, cell: (t) => '<span class="' + (isLate(t) ? 'strong' : '') + '">' + (isLate(t) ? 'Overdue, ' : '') + day(t.due) + '</span>' }],
+          empty: { icon: 'tasks', title: 'No tasks yet', text: 'Tasks keep the next step, the owner and the date in one place.', act: 'new-task', label: 'Create a task' } },
+        invoices: { label: 'Invoices', noun: { one: 'invoice', other: 'invoices' }, sort: 'date', dir: -1, size: 6, rows: () => D.invoices, name: (i) => 'invoice ' + i.id, find: (i) => i.id + ' ' + i.status, placeholder: 'Invoice number', menu: 'invoice',
+          filters: [{ k: 'status', label: 'Status', all: 'All statuses', options: ['Open', 'Paid'] }],
+          cols: [{ k: 'id', label: 'Number', cell: (i) => '<span class="strong num">' + i.id + '</span><span class="only-sm muted small">' + day(i.date) + '</span>' }, { k: 'date', label: 'Date', hide: true, cell: (i) => day(i.date, { dateStyle: 'medium' }) }, { k: 'status', label: 'Status', cell: (i) => tag(i.status, TONE[i.status]) }, { k: 'amount', label: 'Amount', num: true, cell: (i) => money(i.amount) }],
+          empty: { icon: 'card', title: 'No invoices yet', text: 'Your first invoice arrives on the first day of next month.' } },
+      },
+      menus: {
+        workspace: () => [{ label: 'Northwind Studio', icon: 'check', run: () => A.toast('You are in Northwind Studio') }, { label: 'Harbor Works', icon: 'grid', run: () => { A.toast('Switching workspace needs your own data source', { icon: 'info' }); A.emit('workspace', { id: 'harbor' }); } }, '-', { label: 'Workspace settings', icon: 'gear', run: () => A.go('settings') }],
+        account: () => [{ label: 'Your profile', icon: 'user', run: () => A.go('settings', 'profile') }, { label: 'Billing', icon: 'card', run: () => A.go('billing') }, '-', { label: 'Sign out', icon: 'out', run: () => A.go('signin') }],
+        user: (id) => { const u = user(id); return [{ label: 'Open', icon: 'user', run: () => A.go('user', id) }, { label: 'Edit', icon: 'edit', run: () => editUser(id) }, ...(u.status === 'Invited' ? [{ label: 'Resend invite', icon: 'mail', run: () => A.toast('Invite sent again to ' + u.email) }] : []), ...(u.role === 'Owner' ? [] : [{ label: u.status === 'Suspended' ? 'Reactivate' : 'Suspend', icon: 'pause', run: () => setStatus([u.id], u.status === 'Suspended' ? 'Active' : 'Suspended') }, '-', { label: 'Remove user', icon: 'trash', danger: true, run: () => removeUser(id) }])]; },
+        task: (id) => [{ label: 'Edit', icon: 'edit', run: () => editTask(id) }, '-', ...LANES.filter((l) => l !== task(id).lane).map((l) => ({ label: 'Move to ' + l, icon: 'right', run: () => moveTask(id, l) })), '-', { label: 'Delete task', icon: 'trash', danger: true, run: () => deleteTask(id) }],
+        invoice: (id) => { const i = D.invoices.find((x) => x.id === id); return [{ label: 'Download invoice', icon: 'download', run: () => { A.emit('invoice', { id }); A.toast('Download started: invoice ' + id); } }, ...(i.status === 'Open' ? [{ label: 'Pay now', icon: 'card', run: () => { i.status = 'Paid'; A.render(); A.toast('Invoice ' + id + ' paid'); } }] : [])]; },
+      },
+      commands: (q) => [
+        ...['dashboard', 'tasks', 'chats', 'users', 'apps', 'billing', 'settings', 'help'].map((p, i) => ({ group: 'Pages', label: pages[p].title, icon: ['home', 'tasks', 'chat', 'users', 'grid', 'card', 'gear', 'help'][i], run: () => A.go(p) })),
+        { group: 'Actions', label: 'Invite user', icon: 'plus', run: invite }, { group: 'Actions', label: 'New task', icon: 'plus', run: () => editTask() },
+        ...(q ? D.users.map((u) => ({ group: 'Users', label: u.name, hint: u.role, icon: 'user', run: () => A.go('user', u.id) })) : []), ...(q ? D.tasks.map((t) => ({ group: 'Tasks', label: t.title, hint: t.lane, icon: 'tasks', run: () => editTask(t.id) })) : []),
+        ...[['loading', 'Preview loading state'], ['error', 'Preview error state'], ['404', 'Preview not-found page'], ['signin', 'Preview sign-in page']].map(([k, label]) => ({ group: 'Preview states', label, icon: 'info', run: () => { if (k === '404') A.go('missing'); else if (k === 'signin') A.go('signin'); else { S.demo = k; A.go(A.route().page, A.route().id); } } })),
+      ],
+      actions: {
+        home: () => A.go('dashboard'), invite, 'new-task': () => editTask(), 'edit-task': (el) => editTask(el.dataset.id), 'edit-user': (el) => editUser(el.dataset.id), 'remove-user': (el) => removeUser(el.dataset.id),
+        'suspend-user': (el) => { const u = user(el.dataset.id); setStatus([u.id], u.status === 'Suspended' ? 'Active' : 'Suspended'); },
+        'bulk-suspend': () => { const s = A.tstate('users').sel; const ids = [...s]; s.clear(); setStatus(ids, 'Suspended'); }, 'bulk-activate': () => { const s = A.tstate('users').sel; const ids = [...s]; s.clear(); setStatus(ids, 'Active'); },
+        'export-users': () => { const r = A.trows('users'); A.save('users.csv', A.csv(r, [{ k: 'name', label: 'Name' }, { k: 'email', label: 'Email' }, { k: 'status', label: 'Status' }, { k: 'role', label: 'Role' }, { k: 'joined', label: 'Joined' }])); A.toast(plural(r.length, { one: 'Export started: {n} user', other: 'Export started: {n} users' })); },
+        'export-invoices': () => { const r = A.trows('invoices'); A.save('invoices.csv', A.csv(r, [{ k: 'id', label: 'Number' }, { k: 'date', label: 'Date' }, { k: 'status', label: 'Status' }, { k: 'amount', label: 'Amount' }])); A.toast(plural(r.length, { one: 'Export started: {n} invoice', other: 'Export started: {n} invoices' })); },
+        'task-view': (el) => { S.taskView = el.dataset.id; A.render(); }, 'user-tab': (el) => { S.userTab = el.dataset.id; A.render(); },
+        'app-q': (el) => { S.appQ = el.value; A.paint(A.$('[data-apps]'), appList()); }, 'app-cat': (el) => { S.appCat = el.dataset.id; A.render(); }, 'app-reset': () => { S.appQ = S.appCat = ''; A.render(); },
+        'app-toggle': (el) => { const a = D.apps.find((x) => x.id === el.dataset.id); a.on = !a.on; A.paint(A.$('[data-apps]'), appList()); A.toast(a.name + (a.on ? ' connected' : ' disconnected'), a.on ? {} : { undo: () => { a.on = true; A.render(); } }); A.emit('integration', { id: a.id, on: a.on }); },
+        'help-q': (el) => { S.helpQ = el.value; A.$('[data-faq]').innerHTML = faqList(); },
+        contact: (f) => { A.emit('support', A.values(f)); f.reset(); A.toast('Message sent. We answer within one working day.'); },
+        send: (f) => { const t = f.elements.text; if (!t.value.trim()) { t.focus(); return; } const c = D.chats.find((x) => x.id === f.dataset.id); c.log.push(['me', t.value.trim(), 'Now']); A.emit('message', { to: c.who, text: t.value.trim() }); t.value = ''; A.render(); A.$('.thread textarea').focus(); },
+        pref: (el) => { D.prefs[el.dataset.id] = el.checked; A.emit('prefs', { ...D.prefs }); A.say('Saved'); if (el.dataset.id === 'twoStep') D.setup[3][1] = el.checked; },
+        'pref-radio': (el) => { D.prefs[el.name] = el.value; A.emit('prefs', { ...D.prefs }); density(); A.say('Saved'); },
+        'save-profile': (f) => { Object.assign(D.me, A.values(f)); S.dirty = false; A.$('[data-dirty]').hidden = true; A.toast('Profile saved'); }, 'save-password': (f) => { f.reset(); A.toast('Password changed'); },
+        'delete-ws': () => A.dialog({ title: 'Delete Northwind Studio?', danger: true, ok: 'Delete workspace', text: 'This deletes ' + D.users.length + ' users, ' + D.tasks.length + ' tasks and every chat. It cannot be undone.', body: field('Type Northwind Studio to confirm', 'name', { required: 'Type the workspace name', autocomplete: 'off' }), onOk: (v) => { if (v.name !== 'Northwind Studio') return { name: 'Type Northwind Studio exactly as written' }; A.emit('delete-workspace'); A.go('signin'); return true; } }),
+        'change-plan': () => A.dialog({ title: 'Change plan', wide: true, ok: 'Change plan', body: radios('Plan', 'plan', PLANS.map(([n, t, p]) => [n, n + ', ' + money(p), t]), D.plan, { hideLegend: true }) + '<p class="muted small">Upgrades start now. Downgrades start on 1 January.</p>', onOk: (v) => { if (v.plan === D.plan) return true; if (v.plan === 'Starter' && D.users.length > 5) return { top: 'Starter allows 5 users and you have ' + D.users.length + '. Remove users first, or choose another plan.' }; D.plan = v.plan; A.render(); A.toast('You are now on ' + v.plan); return true; } }),
+        'replace-card': () => A.dialog({ title: 'Replace card', ok: 'Continue', text: 'Card details are entered on your payment provider’s own page, never here.', onOk: () => { A.emit('replace-card'); } }),
+        'toggle-side': () => {
+          if (root.offsetWidth > 700) { D.prefs.side = D.prefs.side === 'open' ? 'rail' : 'open'; density(); return; }
+          const side = A.$('.side'); const home = side.parentElement;
+          A.dialog({ title: 'Menu', sheet: true, cls: 'start', onOpen: (d) => { A.$('.dlg-body', d).append(side); A.$('.nav a[aria-current], .nav a', side).focus(); }, onClose: () => home.prepend(side) });
+        },
+        'show-pw': (el) => { el.form.elements.pw.type = el.checked ? 'text' : 'password'; },
+        signin: () => { A.go('dashboard'); A.toast('Signed in as Maja Holm'); }, reset: () => A.go('reset', 'sent'),
+      },
     });
 
-    $('.scrim').addEventListener('click', () => { root.classList.remove('is-open'); });
-    root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && S.menu !== null) { const id = S.menu; S.menu = null; render(); const b = tbody.querySelector('tr[data-id="' + id + '"] [data-act="menu"]'); if (b) b.focus(); }
-      if (e.key === 'Escape') root.classList.remove('is-open');
-    });
+    /* extras that need their own events: unsaved profile changes, Enter to send, drag between lanes */
+    root.addEventListener('input', (e) => { if (e.target.closest('[data-act="save-profile"]')) { S.dirty = true; A.$('[data-dirty]').hidden = false; } });
+    root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.matches('.thread textarea')) { e.preventDefault(); e.target.form.requestSubmit(); } });
+    let drag = null;
+    root.addEventListener('dragstart', (e) => { const t = e.target.closest('[data-task]'); if (t) { drag = t.dataset.task; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', drag); } });
+    root.addEventListener('dragover', (e) => { const l = e.target.closest('[data-lane]'); if (!drag) return; A.$$('.lane').forEach((x) => x.classList.toggle('is-over', x === l)); if (l) e.preventDefault(); });
+    root.addEventListener('drop', (e) => { const l = e.target.closest('[data-lane]'); if (drag && l) { e.preventDefault(); moveTask(drag, l.dataset.lane); } });
+    root.addEventListener('dragend', () => { drag = null; A.$$('.lane').forEach((x) => x.classList.remove('is-over')); });
 
-    render();
+    density(); unread();
+    A.start();
   });
 })();
 </script>

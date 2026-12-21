@@ -21,6 +21,19 @@ const categoryIds = kit.groups.flatMap((g) => g.categories.map((c) => c.id));
 const RELATIONS = ['original', 'inspired-by', 'adapted-from', 'ported-from'];
 const PREVIEWS = ['fill', 'center', 'slide'];
 
+// App screens share one interface layer. Its source is design-system/app-kit.{css,js}; the build copies it
+// between the app-kit markers of every component that has them, so each file still pastes as one block.
+const kitSrc = { css: read('design-system/app-kit.css').trim(), js: read('design-system/app-kit.js').trim() };
+function withAppKit(src, slug) {
+  const put = (text, open, close, body) => {
+    const a = text.indexOf(open), b = text.indexOf(close);
+    return a < 0 || b < a ? text : text.slice(0, a + open.length) + '\n' + body + '\n' + text.slice(b);
+  };
+  const css = kitSrc.css.replace(/&key-/g, `c-${slug}-`).replace(/&/g, `.c-${slug}`);
+  const ind = (s) => s.split('\n').map((l) => (l ? '  ' + l : l)).join('\n');
+  return put(put(src, '/* app-kit:css */', '/* app-kit:css end */', ind(css)), '/* app-kit:js */', '/* app-kit:js end */', ind(kitSrc.js));
+}
+
 const errors = [];
 const warnings = [];
 const fail = (file, msg) => errors.push(`${file}: ${msg}`);
@@ -94,7 +107,13 @@ for (const cat of readdirSync(join(ROOT, 'components')).sort()) {
   if (!categoryIds.includes(cat)) { fail(`components/${cat}`, `unknown category; add it to kit.json`); continue; }
   for (const f of readdirSync(dir).filter((n) => n.endsWith('.html')).sort()) {
     const file = `components/${cat}/${f}`;
-    const src = read(file);
+    let src = read(file);
+    const synced = withAppKit(src, basename(f, '.html'));
+    if (synced !== src) {
+      if (mode === 'write') writeFileSync(join(ROOT, file), synced);
+      else fail(file, 'the app-kit block is stale. Run: node scripts/build.mjs');
+      src = synced;
+    }
     lintText(src, file);
     const parsed = parseHeader(src, file);
     if (!parsed) continue;

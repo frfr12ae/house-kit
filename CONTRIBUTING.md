@@ -92,6 +92,18 @@ When code is adapted or ported, the upstream license text must be in `LICENSES/`
 - **Accessible.** Real buttons, labels on inputs, `aria-*` where a widget needs it, visible focus via `var(--ds-focus)`.
 - **Realistic placeholder copy**, never lorem ipsum.
 
+## App screens share app-kit
+
+The three apps in `components/apps/` stay one-block copies, but their common parts (frame, buttons, forms, tables, dialogs, menus, toasts, tabs, search palette, router) come from one source: `design-system/app-kit.css` and `design-system/app-kit.js`.
+
+- **Edit the source, never the copy.** The build writes it into every component that has the markers `/* app-kit:css */ ... /* app-kit:css end */` and `/* app-kit:js */ ... /* app-kit:js end */`. `--check` and `--lint` fail when a copy is stale.
+- In `app-kit.css`, `&` stands for the root class and `&key-` for the keyframe prefix. No commas inside `:is()`: the lint splits selectors on commas.
+- A page is `{ title, parent, render(id), mount(id) }` in `createApp(root, { pages })`. `render` returns markup with one `h1`. After a page change focus goes to that `h1`, unless `mount` focuses a field itself.
+- Buttons and forms carry `data-act="name"`, handled in `actions`. Escape every value from data with `esc()`.
+- Put errors next to the field: return `{ fieldName: 'What to do' }` from a dialog's `onOk`. Prefer Undo in a toast over a confirmation; confirm only what cannot be undone.
+- A class added in one app must not reuse an app-kit name (`.legend`, `.top`, `.tag` and so on).
+- Text inputs are 16px and controls 44px under 700px. Check 1280, 390 and 320px, both house themes, keyboard only, and the component pasted twice.
+
 ## Adding a brand theme
 
 Copy `design-system/themes/house.css` to `design-system/themes/<brand>.css`, change values (never names), run the build. Or use **Theme builder** in the navigator, which exports the file for you.
