@@ -30,7 +30,7 @@
     cursor: pointer;
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-toast .btn:hover { border-color: var(--ds-muted); background: var(--ds-surface); }
+  @media (hover: hover) { .c-toast .btn:hover { border-color: var(--ds-muted); background: var(--ds-surface); } }
   .c-toast .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-toast .dot { width: 8px; height: 8px; border-radius: var(--ds-radius-pill); background: var(--c, var(--ds-muted)); }
 
@@ -84,7 +84,7 @@
     color: var(--ds-muted);
     cursor: pointer;
   }
-  .c-toast .close:hover { background: var(--ds-panel); color: var(--ds-ink); }
+  @media (hover: hover) { .c-toast .close:hover { background: var(--ds-panel); color: var(--ds-ink); } }
   .c-toast .close:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-toast .close svg { width: 12px; height: 12px; }
   .c-toast .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--c) 22%, transparent); }
@@ -95,7 +95,7 @@
     transform-origin: left center;
     animation: c-toast-life var(--life, 5000ms) linear forwards;
   }
-  .c-toast .item:hover .bar i, .c-toast .item:focus-within .bar i { animation-play-state: paused; }
+  .c-toast .item:hover .bar i, .c-toast .item:focus-within .bar i { /* touch: a tap triggers this too */ animation-play-state: paused; }
   @keyframes c-toast-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   @media (prefers-reduced-motion: reduce) {
     .c-toast .bar i { animation: none; }

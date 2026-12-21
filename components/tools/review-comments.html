@@ -62,7 +62,7 @@
   .c-review-comments .pop .row .grow { flex: 1; }
 
   .c-review-comments .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; }
-  .c-review-comments .btn:hover:not(:disabled) { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-review-comments .btn:hover:not(:disabled) { border-color: var(--ds-neutral-line); } }
   .c-review-comments .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .c-review-comments .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-review-comments .btn.is-primary { border-color: var(--ds-action); background: var(--ds-action); color: var(--ds-on-action); }
@@ -75,7 +75,7 @@
   .c-review-comments .list { display: grid; gap: var(--ds-space-2); max-height: 300px; margin: 0 0 var(--ds-space-4); padding: 0; list-style: none; overflow: auto; }
   .c-review-comments .list .empty { padding: var(--ds-space-4); border: var(--ds-hairline) dashed var(--ds-line); border-radius: var(--ds-radius-md); font-size: var(--ds-text-sm); color: var(--ds-muted); }
   .c-review-comments .entry { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--ds-space-3); width: 100%; padding: var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); text-align: left; cursor: pointer; }
-  .c-review-comments .entry:hover { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-review-comments .entry:hover { border-color: var(--ds-neutral-line); } }
   .c-review-comments .entry:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-review-comments .entry i { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--ds-highlight-fill); border: var(--ds-hairline) solid var(--ds-highlight-line); font-style: normal; font-size: var(--ds-text-xs); font-weight: 800; color: var(--ds-ink); }
   .c-review-comments .entry small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ds-text-xs); color: var(--ds-muted); }

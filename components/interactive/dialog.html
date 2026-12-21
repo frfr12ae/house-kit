@@ -15,6 +15,7 @@
     color: var(--ds-text);
   }
   .c-dialog .btn {
+    -webkit-tap-highlight-color: transparent; /* it draws its own pressed state */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -31,9 +32,9 @@
   .c-dialog .btn:active { transform: translateY(1px); }
   .c-dialog .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-dialog .btn--filled { background: var(--ds-action); color: var(--ds-on-action); }
-  .c-dialog .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); }
+  @media (hover: hover) { .c-dialog .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
   .c-dialog .btn--outlined { background: transparent; color: var(--ds-ink); border-color: var(--ds-line); }
-  .c-dialog .btn--outlined:hover { border-color: var(--ds-muted); background: var(--ds-surface); }
+  @media (hover: hover) { .c-dialog .btn--outlined:hover { border-color: var(--ds-muted); background: var(--ds-surface); } }
   .c-dialog .result { min-height: 1.5em; font-size: var(--ds-text-sm); color: var(--ds-muted); }
 
   .c-dialog .modal {
@@ -45,7 +46,8 @@
     background: var(--ds-raised);
     color: var(--ds-text);
     box-shadow: var(--ds-shadow-lg);
-    overflow: hidden;
+    overflow: auto; /* a short screen scrolls the dialog, never clips its buttons */
+    overscroll-behavior: contain;
   }
   .c-dialog .modal[open] { animation: c-dialog-in var(--ds-dur-base) var(--ds-ease-spring); }
   .c-dialog .modal::backdrop {

@@ -40,8 +40,7 @@
   .c-dependency-matrix tbody th { padding-left: var(--ds-space-5); font-size: var(--ds-text-sm); font-weight: 600; color: var(--ds-ink); background: var(--ds-raised); }
   .c-dependency-matrix .needs { width: 80px; font-size: var(--ds-text-xs); color: var(--ds-muted); font-variant-numeric: tabular-nums; border-left: var(--ds-hairline) solid var(--ds-line); }
   .c-dependency-matrix tbody .needs { font-size: var(--ds-text-sm); font-weight: 600; color: var(--ds-text); }
-  .c-dependency-matrix tbody tr:hover td,
-  .c-dependency-matrix tbody tr:hover th { background-image: linear-gradient(color-mix(in srgb, var(--ds-panel) 70%, transparent), color-mix(in srgb, var(--ds-panel) 70%, transparent)); }
+  @media (hover: hover) { .c-dependency-matrix tbody tr:hover td, .c-dependency-matrix tbody tr:hover th { background-image: linear-gradient(color-mix(in srgb, var(--ds-panel) 70%, transparent), color-mix(in srgb, var(--ds-panel) 70%, transparent)); } }
   .c-dependency-matrix .dot { display: block; width: 14px; height: 14px; margin: 0 auto; border-radius: 50%; background: var(--ds-info-line); }
   .c-dependency-matrix .is-top { background: color-mix(in srgb, var(--ds-highlight-fill) 80%, transparent); }
   .c-dependency-matrix thead .is-top { background: var(--ds-highlight-fill); color: var(--ds-ink); }

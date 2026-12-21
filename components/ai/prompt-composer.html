@@ -88,7 +88,7 @@
   }
   .c-prompt-composer .file span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .c-prompt-composer .file button { display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ds-muted); cursor: pointer; }
-  .c-prompt-composer .file button:hover { color: var(--ds-ink); background: var(--ds-line); }
+  @media (hover: hover) { .c-prompt-composer .file button:hover { color: var(--ds-ink); background: var(--ds-line); } }
   .c-prompt-composer .file button svg { width: 10px; height: 10px; }
   .c-prompt-composer .bar { display: flex; align-items: center; gap: var(--ds-space-2); }
   .c-prompt-composer .grow { flex: 1; }
@@ -105,7 +105,7 @@
     cursor: pointer;
     transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-prompt-composer .icon-btn:hover { background: var(--ds-panel); color: var(--ds-ink); }
+  @media (hover: hover) { .c-prompt-composer .icon-btn:hover { background: var(--ds-panel); color: var(--ds-ink); } }
   .c-prompt-composer .icon-btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-prompt-composer .icon-btn svg { width: 18px; height: 18px; }
   .c-prompt-composer .chip {
@@ -120,7 +120,7 @@
     font-size: var(--ds-text-sm);
     font-weight: 600;
   }
-  .c-prompt-composer .chip:hover { border-color: var(--ds-muted); }
+  @media (hover: hover) { .c-prompt-composer .chip:hover { border-color: var(--ds-muted); } }
   .c-prompt-composer .chip:focus-within { box-shadow: var(--ds-focus); }
   .c-prompt-composer .chip select {
     height: 100%;
@@ -137,6 +137,7 @@
   }
   .c-prompt-composer .chip svg { position: absolute; right: var(--ds-space-3); top: 50%; width: 12px; height: 12px; margin-top: -6px; pointer-events: none; color: var(--ds-muted); }
   .c-prompt-composer .send {
+    -webkit-tap-highlight-color: transparent; /* it draws its own pressed state */
     display: grid;
     place-items: center;
     width: 36px;
@@ -182,7 +183,7 @@
       </label>
       <span class="grow"></span>
       <button class="send" type="submit" aria-label="Send prompt" disabled>
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
       </button>
     </div>
   </form>
@@ -220,7 +221,7 @@
         const x = document.createElement('button');
         x.type = 'button';
         x.setAttribute('aria-label', 'Remove ' + name);
-        x.innerHTML = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
+        x.innerHTML = '<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
         x.addEventListener('click', () => { attached.splice(i, 1); renderFiles(); });
         chip.append(label, x);
         files.appendChild(chip);

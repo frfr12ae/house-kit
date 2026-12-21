@@ -35,7 +35,7 @@
     cursor: pointer;
     transition: border-color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-command-palette .open:hover { border-color: var(--ds-muted); }
+  @media (hover: hover) { .c-command-palette .open:hover { border-color: var(--ds-muted); } }
   .c-command-palette .open:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-command-palette .open svg { width: 16px; height: 16px; }
   .c-command-palette kbd {
@@ -97,7 +97,7 @@
   }
   .c-command-palette .input:focus-visible { box-shadow: none; }
   .c-command-palette .input::placeholder { color: var(--ds-muted); }
-  .c-command-palette .results { flex: 1; min-height: 0; margin: 0; padding: var(--ds-space-2); overflow-y: auto; list-style: none; }
+  .c-command-palette .results { flex: 1; min-height: 0; margin: 0; padding: var(--ds-space-2); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
   .c-command-palette .group-title { padding: var(--ds-space-3) var(--ds-space-3) var(--ds-space-1); color: var(--ds-muted); font-size: var(--ds-text-xs); font-weight: 700; }
   .c-command-palette .group-list { margin: 0; padding: 0; list-style: none; }
   .c-command-palette .opt {
@@ -131,7 +131,7 @@
     <div class="bar">
       <b>Workspace</b>
       <button class="open" type="button" aria-haspopup="dialog">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.875" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
         Search or jump to
         <kbd class="mod">Ctrl K</kbd>
       </button>
@@ -143,7 +143,7 @@
   <div class="scrim" aria-hidden="true">
     <div class="dialog" role="dialog" aria-modal="true" aria-label="Command palette">
       <div class="search">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2L17 17"/></svg>
         <input class="input" type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="c-command-palette-list" aria-label="Search commands" placeholder="Type a command or search..." autocomplete="off" spellcheck="false">
         <kbd>Esc</kbd>
       </div>
@@ -197,7 +197,7 @@
     let shown = [];   // flat list of currently visible items
     let active = 0;
 
-    const svg = (key) => '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[key] + '</svg>';
+    const svg = (key) => '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[key] + '</svg>';
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const mark = (name, q) => {
       const i = q ? name.toLowerCase().indexOf(q) : -1;

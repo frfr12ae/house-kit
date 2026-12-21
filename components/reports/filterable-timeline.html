@@ -23,7 +23,7 @@
   .c-filterable-timeline .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); margin-bottom: var(--ds-space-5); }
   .c-filterable-timeline .filters .lab { margin-right: var(--ds-space-2); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
   .c-filterable-timeline .chip { min-height: 34px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-text); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease); }
-  .c-filterable-timeline .chip:hover { border-color: var(--ds-neutral-line); color: var(--ds-ink); }
+  @media (hover: hover) { .c-filterable-timeline .chip:hover { border-color: var(--ds-neutral-line); color: var(--ds-ink); } }
   .c-filterable-timeline .chip:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-filterable-timeline .chip[aria-pressed="true"] { border-color: var(--ds-action); background: var(--ds-action); color: var(--ds-on-action); }
   .c-filterable-timeline .chip small { margin-left: 6px; font-size: var(--ds-text-xs); font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }

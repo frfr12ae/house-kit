@@ -80,7 +80,7 @@
     align-content: start;
     gap: 1.6cqi;
     padding: 2.4cqi;
-    overflow: auto;
+    overflow: auto; overscroll-behavior: contain;
     background: var(--ds-panel);
   }
   .c-full-launch-keynote .thumb {
@@ -93,7 +93,7 @@
     transition: transform var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
   }
   .c-full-launch-keynote .thumb::before { content: ""; display: block; padding-top: 56.25%; }
-  .c-full-launch-keynote .thumb:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-md); }
+  @media (hover: hover) { .c-full-launch-keynote .thumb:hover { transform: translateY(-2px); box-shadow: var(--ds-shadow-md); } }
   .c-full-launch-keynote .thumb:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-full-launch-keynote .thumb[aria-current="true"] { border-color: var(--ds-highlight-line); box-shadow: 0 0 0 2px var(--ds-highlight-line); }
   /* each thumbnail holds a full-size 1280 x 720 slide scaled by JS, so type never hits a minimum font size */
@@ -136,7 +136,7 @@
     display: grid;
     place-items: center;
     padding: var(--ds-space-4);
-    overflow: auto;
+    overflow: auto; overscroll-behavior: contain;
     background: color-mix(in srgb, var(--ds-ink) 38%, transparent);
   }
   .c-full-launch-keynote .help-card {
@@ -227,7 +227,7 @@
     cursor: pointer;
     transition: border-color var(--ds-dur-fast) var(--ds-ease), background var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-full-launch-keynote .btn:hover:not(:disabled) { border-color: var(--ds-muted); }
+  @media (hover: hover) { .c-full-launch-keynote .btn:hover:not(:disabled) { border-color: var(--ds-muted); } }
   .c-full-launch-keynote .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-full-launch-keynote .btn:disabled { color: var(--ds-muted); background: var(--ds-panel); cursor: not-allowed; opacity: 0.6; }
   .c-full-launch-keynote .btn[aria-pressed="true"] { background: var(--ds-action); border-color: var(--ds-action); color: var(--ds-on-action); }
@@ -257,7 +257,7 @@
   }
   .c-full-launch-keynote:fullscreen .notes-panel { display: none; }
   .c-full-launch-keynote:fullscreen .bar { opacity: 0.55; transition: opacity var(--ds-dur-base) var(--ds-ease); }
-  .c-full-launch-keynote:fullscreen .bar:hover, .c-full-launch-keynote:fullscreen .bar:focus-within { opacity: 1; }
+  .c-full-launch-keynote:fullscreen .bar:hover, .c-full-launch-keynote:fullscreen .bar:focus-within { /* touch: a tap triggers this too */ opacity: 1; }
 
   /* Print and PDF: one slide per landscape 16:9 page, chrome hidden.
      The slides use a named page, so only they print at 1280 x 720 px and
@@ -602,11 +602,11 @@
 
   <div class="bar">
     <button class="btn" type="button" data-act="prev" aria-label="Previous slide">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
     </button>
     <span class="count" aria-live="polite">1 / 9</span>
     <button class="btn" type="button" data-act="next" aria-label="Next slide">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
     </button>
     <span class="spacer"></span>
     <span class="hint">Arrow keys to move, ? for shortcuts</span>
@@ -614,7 +614,7 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>
     </button>
     <button class="btn" type="button" data-act="notes" aria-pressed="false" aria-label="Speaker notes" title="Speaker notes (N)">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5h10M3 7h10M3 10.5h6"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5h10M3 7h10M3 10.5h6"/></svg>
     </button>
     <button class="btn" type="button" data-act="presenter" aria-label="Open presenter window" title="Presenter window (P)">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8" rx="1.4"/><path d="M6 13.5h4M8 10.5v3"/></svg>
@@ -626,7 +626,7 @@
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M6.2 6.3a1.9 1.9 0 0 1 3.7.6c0 1.2-1.9 1.4-1.9 2.6M8 11.6v.1"/></svg>
     </button>
     <button class="btn" type="button" data-act="fs" aria-label="Toggle fullscreen" title="Fullscreen (F)">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>
     </button>
   </div>
 </section>

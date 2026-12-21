@@ -106,7 +106,7 @@
     animation: c-phone-mockup-scroll calc(var(--ds-dur-story) * 9) var(--ds-ease-in-out) 600ms infinite alternate;
   }
   .c-phone-mockup:hover .feed,
-  .c-phone-mockup:focus-within .feed { animation-play-state: paused; }
+  .c-phone-mockup:focus-within .feed { /* touch: a tap triggers this too */ animation-play-state: paused; }
   @keyframes c-phone-mockup-scroll {
     from { transform: translateY(0); }
     to { transform: translateY(calc(var(--dist) * -1)); }

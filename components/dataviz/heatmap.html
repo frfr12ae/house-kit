@@ -24,7 +24,7 @@
   .c-heatmap svg { display: block; width: 100%; height: auto; overflow: visible; }
   .c-heatmap text { font-family: var(--ds-font-sans); font-size: 12px; fill: var(--ds-muted); }
   .c-heatmap .cell { stroke: transparent; stroke-width: 1.5; }
-  .c-heatmap .cell:hover { stroke: var(--ds-ink); }
+  @media (hover: hover) { .c-heatmap .cell:hover { stroke: var(--ds-ink); } }
   .c-heatmap .l0 { fill: color-mix(in srgb, var(--ds-line) 55%, transparent); }
   .c-heatmap .l1 { fill: color-mix(in srgb, var(--ds-series-1) 28%, transparent); }
   .c-heatmap .l2 { fill: color-mix(in srgb, var(--ds-series-1) 52%, transparent); }

@@ -75,6 +75,9 @@ When code is adapted or ported, the upstream license text must be in `LICENSES/`
 6. **No document-wide at-rules.** `@page` must be a named page starting with `c-<slug>`, assigned with `page: c-<slug>` on the root inside `@media print`, with `!important` sizes so a host's own `@page` cannot override it. No `@import`.
 7. **Readable themes.** In every theme, `--ds-ink`, `--ds-text` and `--ds-muted` reach 4.5:1 on `bg`, `surface`, `panel`, `raised` and every `*-fill`, and `--ds-on-action` on `--ds-action`.
 
+8. **Hover is for pointers that hover.** Every `:hover` sits in `@media (hover: hover)`, or it sticks after a tap. Keep `:focus-visible` and selected states outside it. A hover that does something on tap (shows a tooltip, pauses movement) stays unguarded, with a `/* touch: ... */` comment inside the rule.
+9. **Overlays keep their scroll.** A positioned layer that scrolls has `overscroll-behavior: contain`.
+
 ## Rules for the design system
 
 - **Tokens only.** Colours, fonts, radii, shadows, spacing and durations come from `--ds-*` variables (see `design-system/tokens.css` and `design-system/themes/house.css`). The build warns on hardcoded hex or rgb colours in CSS. `color-mix(in srgb, var(--ds-x) 20%, transparent)` is the way to get a tint.
@@ -82,6 +85,8 @@ When code is adapted or ported, the upstream license text must be in `LICENSES/`
 - **Colour means a category.** `info` for data and results, `neutral` for system and given, `note` for annotation and positive, `highlight` for the one step that matters, `danger` for errors and negative change. Never colour something just to make it louder.
 - **Mono only for code, paths and literal data.** Headings and labels use the sans.
 - **One display element per component**: a title or one big number, not both.
+- **Icons paint a 1.5px line** (`--ds-stroke`) at the size they are shown. `stroke-width` scales with the drawing: a 24px icon shown at 20px needs 1.8. An icon beside a label sits 2px closer to the button's edge than the text does.
+- **Nested corners are concentric**: outer radius = inner radius + the padding between them. A menu is `--ds-radius-lg` with `--ds-space-1` padding and `--ds-radius-sm` items.
 - **Air over density.** Generous padding; hierarchy by nesting containers, not heavier borders.
 - **Slides** (`@preview slide`): the root is `width: 100%; aspect-ratio: 16 / 9; container-type: inline-size;` and sizes everything in `cqi` units, so a slide scales to any width.
 - **Motion** reads `--ds-dur-*` and `--ds-ease*`, and respects `prefers-reduced-motion` (the tokens drop to 0ms; JS animations check `matchMedia('(prefers-reduced-motion: reduce)')`).

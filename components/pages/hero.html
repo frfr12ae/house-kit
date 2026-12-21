@@ -72,11 +72,11 @@
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
   }
   .c-hero .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
-  .c-hero .btn svg { width: 16px; height: 16px; }
+  .c-hero .btn svg { width: 16px; height: 16px; margin-inline-end: -2px; }
   .c-hero .btn--filled { background: var(--ds-action); color: var(--ds-on-action); }
-  .c-hero .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); }
+  @media (hover: hover) { .c-hero .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
   .c-hero .btn--outlined { background: transparent; color: var(--ds-ink); border-color: var(--ds-line); }
-  .c-hero .btn--outlined:hover { border-color: var(--ds-muted); background: var(--ds-surface); }
+  @media (hover: hover) { .c-hero .btn--outlined:hover { border-color: var(--ds-muted); background: var(--ds-surface); } }
   .c-hero .proof { display: flex; align-items: center; gap: var(--ds-space-3); margin-top: var(--ds-space-3); font-size: var(--ds-text-sm); color: var(--ds-muted); }
   .c-hero .faces { display: flex; flex: none; }
   .c-hero .faces i {
@@ -173,7 +173,7 @@
       <div class="ctas">
         <a class="btn btn--filled" href="#">
           Start free trial
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
         </a>
         <a class="btn btn--outlined" href="#">Book a demo</a>
       </div>

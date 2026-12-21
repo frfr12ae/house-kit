@@ -33,7 +33,7 @@
     cursor: pointer;
     transition: color var(--ds-dur-fast) var(--ds-ease), background var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-tabs .tab:hover { color: var(--ds-ink); background: var(--ds-surface); }
+  @media (hover: hover) { .c-tabs .tab:hover { color: var(--ds-ink); background: var(--ds-surface); } }
   .c-tabs .tab[aria-selected="true"] { color: var(--ds-ink); }
   .c-tabs .tab:focus-visible { outline: none; box-shadow: inset var(--ds-focus); }
   .c-tabs .ink {

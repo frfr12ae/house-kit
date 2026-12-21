@@ -33,7 +33,7 @@
   .c-marquee .row--rev .track { animation-direction: reverse; animation-duration: 52s; }
   .c-marquee.is-in .track { animation-play-state: running; }
   .c-marquee:hover .track,
-  .c-marquee:focus-within .track { animation-play-state: paused; }
+  .c-marquee:focus-within .track { /* touch: a tap triggers this too */ animation-play-state: paused; }
   .c-marquee .chip {
     flex: none;
     display: inline-flex;

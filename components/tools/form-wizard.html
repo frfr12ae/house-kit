@@ -21,7 +21,7 @@
   .c-form-wizard .hint { margin: var(--ds-space-1) 0 0; font-size: var(--ds-text-sm); color: var(--ds-muted); }
   .c-form-wizard .saved { display: flex; align-items: center; gap: var(--ds-space-3); font-size: var(--ds-text-xs); color: var(--ds-muted); }
   .c-form-wizard .link { padding: var(--ds-space-1) var(--ds-space-2); border: 0; border-radius: var(--ds-radius-sm); background: transparent; color: var(--ds-text); font-size: var(--ds-text-xs); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .c-form-wizard .link:hover { color: var(--ds-ink); }
+  @media (hover: hover) { .c-form-wizard .link:hover { color: var(--ds-ink); } }
   .c-form-wizard .link:focus-visible { outline: none; box-shadow: var(--ds-focus); }
 
   .c-form-wizard .rail { display: flex; margin: 0 0 var(--ds-space-6); padding: 0; list-style: none; }
@@ -37,7 +37,7 @@
   .c-form-wizard li.is-done .dot { border-color: var(--ds-neutral-line); background: var(--ds-neutral-fill); color: var(--ds-ink); }
   .c-form-wizard li.is-done .dot .n { display: none; }
   .c-form-wizard li.is-done .dot .tick { display: block; }
-  .c-form-wizard li.is-done .rail-btn:not(:disabled):hover { color: var(--ds-ink); }
+  @media (hover: hover) { .c-form-wizard li.is-done .rail-btn:not(:disabled):hover { color: var(--ds-ink); } }
   .c-form-wizard li.is-current .dot { border-color: var(--ds-highlight-line); background: var(--ds-highlight-fill); color: var(--ds-ink); }
   .c-form-wizard li.is-current .rail-btn { color: var(--ds-ink); }
 
@@ -66,14 +66,14 @@
   .c-form-wizard .face { display: grid; gap: 2px; height: 100%; padding: var(--ds-space-3) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); transition: border-color var(--ds-dur-fast) var(--ds-ease), background var(--ds-dur-fast) var(--ds-ease); }
   .c-form-wizard .face b { font-size: var(--ds-text-sm); color: var(--ds-ink); }
   .c-form-wizard .face small { font-size: var(--ds-text-xs); color: var(--ds-muted); }
-  .c-form-wizard .card:hover .face { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-form-wizard .card:hover .face { border-color: var(--ds-neutral-line); } }
   .c-form-wizard .card input:checked + .face { border-color: var(--ds-info-line); background: var(--ds-info-fill); box-shadow: inset 0 0 0 1px var(--ds-info-line); }
   .c-form-wizard .card input:focus-visible + .face { box-shadow: var(--ds-focus); }
   .c-form-wizard .cards[aria-invalid="true"] .face { border-color: var(--ds-danger-line); }
 
   .c-form-wizard .stepper { display: inline-flex; align-items: center; border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-surface); }
   .c-form-wizard .stepper button { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--ds-ink); font-size: var(--ds-text-lg); line-height: 1; cursor: pointer; }
-  .c-form-wizard .stepper button:hover { background: var(--ds-panel); }
+  @media (hover: hover) { .c-form-wizard .stepper button:hover { background: var(--ds-panel); } }
   .c-form-wizard .stepper button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-form-wizard .stepper input { width: 64px; min-height: 44px; border: 0; background: transparent; color: var(--ds-ink); font-size: var(--ds-text-md); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
   .c-form-wizard .stepper input::-webkit-outer-spin-button,
@@ -83,7 +83,7 @@
 
   .c-form-wizard .toggles { display: grid; gap: var(--ds-space-3); }
   .c-form-wizard .toggle { display: flex; align-items: center; gap: var(--ds-space-4); width: 100%; padding: var(--ds-space-3) var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); text-align: left; cursor: pointer; }
-  .c-form-wizard .toggle:hover { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-form-wizard .toggle:hover { border-color: var(--ds-neutral-line); } }
   .c-form-wizard .toggle:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-form-wizard .toggle .txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .c-form-wizard .toggle .txt b { font-size: var(--ds-text-sm); color: var(--ds-ink); }
@@ -104,7 +104,7 @@
 
   .c-form-wizard .nav { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-3); margin-top: var(--ds-space-6); padding-top: var(--ds-space-5); border-top: var(--ds-hairline) solid var(--ds-line); }
   .c-form-wizard .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--ds-space-5); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; }
-  .c-form-wizard .btn:hover { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-form-wizard .btn:hover { border-color: var(--ds-neutral-line); } }
   .c-form-wizard .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-form-wizard .btn.is-primary { border-color: var(--ds-action); background: var(--ds-action); color: var(--ds-on-action); }
   .c-form-wizard .btn[hidden] { display: none; }

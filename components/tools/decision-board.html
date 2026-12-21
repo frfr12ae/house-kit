@@ -69,7 +69,7 @@
   .c-decision-board .controls { margin-top: auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--ds-space-4); }
   .c-decision-board .choices { display: inline-flex; flex-wrap: wrap; gap: var(--ds-space-2); }
   .c-decision-board .choice { min-height: 38px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease); }
-  .c-decision-board .choice:hover { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-decision-board .choice:hover { border-color: var(--ds-neutral-line); } }
   .c-decision-board .choice:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-decision-board .choice[aria-pressed="true"][data-s="approved"] { border-color: var(--ds-note-line); background: var(--ds-note-fill); }
   .c-decision-board .choice[aria-pressed="true"][data-s="rejected"] { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }

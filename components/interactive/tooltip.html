@@ -28,7 +28,7 @@
     cursor: pointer;
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-tooltip .trigger:hover { border-color: var(--ds-muted); background: var(--ds-raised); }
+  @media (hover: hover) { .c-tooltip .trigger:hover { border-color: var(--ds-muted); background: var(--ds-raised); } }
   .c-tooltip .trigger:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-tooltip .trigger svg { width: 20px; height: 20px; }
   .c-tooltip .bubble {
@@ -76,37 +76,37 @@
   }
   /* hover waits a beat so passing the pointer across does not flicker; focus shows at once */
   .c-tooltip .tip:hover:not(.is-dismissed) .bubble,
-  .c-tooltip .tip:focus-within:not(.is-dismissed) .bubble {
+  .c-tooltip .tip:focus-within:not(.is-dismissed) .bubble { /* touch: a tap triggers this too */
     opacity: 1;
     visibility: visible;
     transform: translate(-50%, 0);
     transition-delay: 0s;
   }
-  .c-tooltip .tip:hover:not(.is-dismissed) .bubble { transition-delay: 350ms; }
+  .c-tooltip .tip:hover:not(.is-dismissed) .bubble { /* touch: a tap triggers this too */ transition-delay: 350ms; }
 </style>
 
 <div class="c-tooltip">
   <span class="tip">
     <button class="trigger" type="button" aria-label="Copy link" aria-describedby="c-tooltip-1">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
     </button>
     <span class="bubble" role="tooltip" id="c-tooltip-1">Copy link <kbd>L</kbd></span>
   </span>
   <span class="tip">
     <button class="trigger" type="button" aria-label="Share" aria-describedby="c-tooltip-2">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
     </button>
     <span class="bubble" role="tooltip" id="c-tooltip-2">Share with reviewers</span>
   </span>
   <span class="tip">
     <button class="trigger" type="button" aria-label="Archive" aria-describedby="c-tooltip-3">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9M10 13h4"/></svg>
     </button>
     <span class="bubble" role="tooltip" id="c-tooltip-3">Archive <kbd>E</kbd></span>
   </span>
   <span class="tip">
     <button class="trigger" type="button" aria-label="Delete" aria-describedby="c-tooltip-4">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>
     </button>
     <span class="bubble" role="tooltip" id="c-tooltip-4">Delete permanently</span>
   </span>

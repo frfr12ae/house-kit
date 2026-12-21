@@ -60,9 +60,9 @@
   }
   .c-cta-band .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-on-action) 55%, transparent); }
   .c-cta-band .btn--inverse { background: var(--ds-on-action); color: var(--ds-action); }
-  .c-cta-band .btn--inverse:hover { background: color-mix(in srgb, var(--ds-on-action) 88%, var(--ds-action)); }
+  @media (hover: hover) { .c-cta-band .btn--inverse:hover { background: color-mix(in srgb, var(--ds-on-action) 88%, var(--ds-action)); } }
   .c-cta-band .btn--ghost { color: var(--ds-on-action); border-color: color-mix(in srgb, var(--ds-on-action) 35%, transparent); }
-  .c-cta-band .btn--ghost:hover { background: color-mix(in srgb, var(--ds-on-action) 10%, transparent); }
+  @media (hover: hover) { .c-cta-band .btn--ghost:hover { background: color-mix(in srgb, var(--ds-on-action) 10%, transparent); } }
   .c-cta-band .fine { font-size: var(--ds-text-sm); color: color-mix(in srgb, var(--ds-on-action) 62%, transparent); }
   @media (max-width: 600px) {
     .c-cta-band { padding: var(--ds-space-7) var(--ds-space-4); }

@@ -75,7 +75,7 @@
   .c-layered-architecture .axis { stroke: var(--ds-neutral-line); stroke-opacity: 0.6; stroke-width: 1; fill: none; }
   .c-layered-architecture .toggle { display: inline-flex; max-width: 100%; margin-bottom: var(--ds-space-4); padding: var(--ds-space-1); background: var(--ds-panel); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); }
   .c-layered-architecture .opt { height: 36px; padding: 0 var(--ds-space-5); border: 0; border-radius: var(--ds-radius-pill); background: transparent; color: var(--ds-text); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-base) var(--ds-ease), color var(--ds-dur-base) var(--ds-ease); }
-  .c-layered-architecture .opt:hover { color: var(--ds-ink); }
+  @media (hover: hover) { .c-layered-architecture .opt:hover { color: var(--ds-ink); } }
   .c-layered-architecture .opt[aria-pressed="true"] { background: var(--ds-action); color: var(--ds-on-action); }
   .c-layered-architecture .opt:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-layered-architecture .caption { min-height: 3.2em; margin: var(--ds-space-4) 0 0; font-size: var(--ds-text-sm); line-height: var(--ds-leading-snug); color: var(--ds-text); }

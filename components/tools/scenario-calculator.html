@@ -20,7 +20,7 @@
   .c-scenario-calculator .hint { margin: var(--ds-space-1) 0 0; font-size: var(--ds-text-sm); color: var(--ds-muted); }
   .c-scenario-calculator .btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2); }
   .c-scenario-calculator .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: 36px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; }
-  .c-scenario-calculator .btn:hover:not(:disabled) { border-color: var(--ds-neutral-line); }
+  @media (hover: hover) { .c-scenario-calculator .btn:hover:not(:disabled) { border-color: var(--ds-neutral-line); } }
   .c-scenario-calculator .btn:disabled { color: var(--ds-muted); cursor: not-allowed; opacity: 0.6; }
   .c-scenario-calculator .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-scenario-calculator .btn.is-danger { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
@@ -29,7 +29,7 @@
 
   .c-scenario-calculator .tabs { display: flex; align-items: flex-end; gap: var(--ds-space-1); overflow-x: auto; scrollbar-width: thin; border-bottom: var(--ds-hairline) solid var(--ds-line); }
   .c-scenario-calculator .tab { flex: none; max-width: 220px; padding: var(--ds-space-3) var(--ds-space-5); border: var(--ds-hairline) solid transparent; border-bottom: 0; border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0; background: transparent; color: var(--ds-muted); font-size: var(--ds-text-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-  .c-scenario-calculator .tab:hover { color: var(--ds-ink); }
+  @media (hover: hover) { .c-scenario-calculator .tab:hover { color: var(--ds-ink); } }
   .c-scenario-calculator .tab[aria-selected="true"] { margin-bottom: -1px; border-color: var(--ds-line); background: var(--ds-raised); color: var(--ds-ink); }
   .c-scenario-calculator .tab:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-scenario-calculator .tab.add { padding: var(--ds-space-3) var(--ds-space-4); color: var(--ds-text); }
@@ -43,7 +43,7 @@
 
   .c-scenario-calculator .seg { display: inline-flex; padding: var(--ds-space-1); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-panel); }
   .c-scenario-calculator .seg button { height: 32px; padding: 0 var(--ds-space-4); border: 0; border-radius: var(--ds-radius-pill); background: transparent; color: var(--ds-text); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-base) var(--ds-ease), color var(--ds-dur-base) var(--ds-ease); }
-  .c-scenario-calculator .seg button:hover { color: var(--ds-ink); }
+  @media (hover: hover) { .c-scenario-calculator .seg button:hover { color: var(--ds-ink); } }
   .c-scenario-calculator .seg button[aria-checked="true"] { background: var(--ds-action); color: var(--ds-on-action); }
   .c-scenario-calculator .seg button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
 
@@ -62,7 +62,7 @@
   .c-scenario-calculator .cert[data-cert="likely"] { border-color: var(--ds-highlight-line); background: var(--ds-highlight-fill); }
   .c-scenario-calculator .cert[data-cert="possible"] { border-color: var(--ds-neutral-line); background: var(--ds-neutral-fill); }
   .c-scenario-calculator .x { width: 36px; height: 36px; border: 0; border-radius: var(--ds-radius-md); background: transparent; color: var(--ds-muted); font-size: var(--ds-text-lg); line-height: 1; cursor: pointer; }
-  .c-scenario-calculator .x:hover { background: var(--ds-danger-fill); color: var(--ds-ink); }
+  @media (hover: hover) { .c-scenario-calculator .x:hover { background: var(--ds-danger-fill); color: var(--ds-ink); } }
   .c-scenario-calculator .x:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-scenario-calculator .empty { margin: 0 0 var(--ds-space-3); font-size: var(--ds-text-sm); color: var(--ds-muted); }
 

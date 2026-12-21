@@ -94,6 +94,22 @@ function lintCssScope(css, root, file) {
   }
 }
 
+// Two mistakes a desktop browser never shows: a hover style that sticks after a tap, and an overlay
+// that scrolls the page behind it. A hover that does something on tap (a tooltip, pausing movement)
+// stays unguarded and says so in its rule: /* touch: ... */
+function lintPointer(css, file) {
+  const stack = [];
+  let head = '';
+  for (const ch of css.replace(/\/\*(?!\s*touch:)[\s\S]*?\*\//g, '')) {
+    if (ch === '{') { stack.push(head.trim()); head = ''; continue; }
+    if (ch !== '}') { head += ch; continue; }
+    const sel = stack.pop() || '';
+    if (sel.includes(':hover') && !/hover:\s*hover/.test(stack.join(' ')) && !head.includes('/* touch:')) fail(file, `"${sel}" sticks after a tap; wrap it in @media (hover: hover), or say what a tap does in a /* touch: ... */ comment inside the rule`);
+    if (/position:\s*(absolute|fixed)/.test(head) && /overflow(-y)?:\s*(auto|scroll)/.test(head) && !head.includes('overscroll-behavior')) fail(file, `"${sel}" is an overlay that scrolls; add overscroll-behavior: contain`);
+    head = '';
+  }
+}
+
 function lintText(text, file) {
   if (/[\u2013\u2014]/.test(text)) fail(file, 'contains an en or em dash; use a comma, colon or full stop');
 }
@@ -133,7 +149,7 @@ for (const cat of readdirSync(join(ROOT, 'components')).sort()) {
     const parts = splitBody(body);
     const root = `.c-${slug}`;
     if (!new RegExp(`class="[^"]*\\bc-${slug}\\b`).test(parts.html)) fail(file, `root element needs class "c-${slug}"`);
-    if (parts.css) lintCssScope(parts.css, root, file);
+    if (parts.css) { lintCssScope(parts.css, root, file); lintPointer(parts.css, file); }
     for (const m of (parts.css + parts.html).matchAll(/(--ds-[a-z0-9-]+)\s*:/g)) {
       if (!declared.includes(m[1])) fail(file, `${m[1]} is not a design-system token; name component-local variables without the --ds- prefix`);
     }

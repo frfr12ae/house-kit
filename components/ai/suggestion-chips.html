@@ -43,6 +43,7 @@
   .c-suggestion-chips .sub { margin: 0; font-size: var(--ds-text-md); color: var(--ds-muted); }
   .c-suggestion-chips .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ds-space-2); }
   .c-suggestion-chips .chip {
+    -webkit-tap-highlight-color: transparent; /* it draws its own pressed state */
     padding: var(--ds-space-3) var(--ds-space-4);
     border: var(--ds-hairline) solid var(--ds-line);
     border-radius: var(--ds-radius-pill);
@@ -54,7 +55,7 @@
     cursor: pointer;
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-suggestion-chips .chip:hover { background: var(--ds-raised); border-color: var(--ds-muted); }
+  @media (hover: hover) { .c-suggestion-chips .chip:hover { background: var(--ds-raised); border-color: var(--ds-muted); } }
   .c-suggestion-chips .chip:active { transform: translateY(1px); }
   .c-suggestion-chips .chip:focus-visible { outline: none; box-shadow: var(--ds-focus); }
   .c-suggestion-chips .chip.is-on { background: var(--ds-info-fill); border-color: var(--ds-info-line); color: var(--ds-ink); }
@@ -120,7 +121,7 @@
   <form class="field" autocomplete="off">
     <label><span class="sr">Message</span><input type="text" placeholder="Ask anything"></label>
     <button class="send" type="submit" aria-label="Send" disabled>
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg>
     </button>
   </form>
 </section>

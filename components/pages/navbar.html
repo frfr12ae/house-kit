@@ -55,7 +55,7 @@
     text-decoration: none;
     transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-navbar .link:hover { background: var(--ds-panel); color: var(--ds-ink); }
+  @media (hover: hover) { .c-navbar .link:hover { background: var(--ds-panel); color: var(--ds-ink); } }
   .c-navbar .link[aria-current="page"] { color: var(--ds-ink); background: var(--ds-panel); }
   .c-navbar .actions { display: flex; align-items: center; gap: var(--ds-space-2); }
   .c-navbar .btn {
@@ -75,9 +75,9 @@
     transition: background var(--ds-dur-fast) var(--ds-ease);
   }
   .c-navbar .btn--filled { background: var(--ds-action); color: var(--ds-on-action); }
-  .c-navbar .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); }
+  @media (hover: hover) { .c-navbar .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
   .c-navbar .btn--text { background: transparent; color: var(--ds-ink); padding: 0 var(--ds-space-3); }
-  .c-navbar .btn--text:hover { background: var(--ds-panel); }
+  @media (hover: hover) { .c-navbar .btn--text:hover { background: var(--ds-panel); } }
   .c-navbar .brand:focus-visible,
   .c-navbar .link:focus-visible,
   .c-navbar .btn:focus-visible,
