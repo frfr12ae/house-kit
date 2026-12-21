@@ -49,7 +49,8 @@ const ICONS = {
   out: '<path d="M14 4h6v16h-6M4 12h11M11 8l4 4-4 4"/>',
 };
 const LANG = 'en-GB';
-const svg = (n) => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
+const FLIP = new Set(['left', 'right', 'send', 'out', 'list', 'panel']); // follow the reading direction
+const svg = (n) => '<svg class="i' + (FLIP.has(n) ? ' flip' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (n, o) => new Intl.NumberFormat(LANG, o).format(n);
 const money = (n) => num(n, { style: 'currency', currency: 'DKK', maximumFractionDigits: 0 });
@@ -57,12 +58,16 @@ const day = (d, o = { day: 'numeric', month: 'short' }) => new Intl.DateTimeForm
 // Whole sentences per plural form, so they translate: plural(3, { one: '{n} user', other: '{n} users' }).
 const plural = (n, forms) => (forms[new Intl.PluralRules(LANG).select(n)] || forms.other).replace('{n}', num(n));
 const ago = (min) => { const [v, u] = min < 60 ? [min, 'minute'] : min < 1440 ? [min / 60, 'hour'] : [min / 1440, 'day']; return new Intl.RelativeTimeFormat(LANG, { numeric: 'auto', style: 'short' }).format(-Math.round(v), u); };
+// An email address breaks at the @ first, never one letter before the end.
+const addr = (s) => esc(s).replace('@', '<wbr>@');
 const initials = (n) => n.split(' ').map((p) => p[0]).slice(0, 2).join('');
 const attrs = (o) => Object.entries(o || {}).map(([k, v]) => (v === true ? ' ' + k : v === false || v == null ? '' : ' ' + k + '="' + esc(v) + '"')).join('');
 
 /* ---- markup helpers: each returns a string ---- */
-const btn = (label, act, o = {}) => '<button type="' + (o.type || 'button') + '" class="btn ' + (o.cls || '') + '"' + attrs({ 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + (o.icon ? svg(o.icon) : '') + esc(label) + '</button>';
-const iconBtn = (label, icon, act, o = {}) => '<button type="button" class="icon-btn ' + (o.cls || '') + '"' + attrs({ 'aria-label': label, 'data-tip': label, 'data-act': act, 'data-id': o.id, disabled: o.disabled, ...o.attrs }) + '>' + svg(icon) + '</button>';
+// o.disabled sets aria-disabled: the button keeps keyboard focus, and the click listener ignores it.
+const off = (o) => ({ 'aria-disabled': o.disabled ? 'true' : null });
+const btn = (label, act, o = {}) => '<button type="' + (o.type || 'button') + '" class="btn ' + (o.cls || '') + '"' + attrs({ 'data-act': act, 'data-id': o.id, ...off(o), ...o.attrs }) + '>' + (o.icon ? svg(o.icon) : '') + esc(label) + '</button>';
+const iconBtn = (label, icon, act, o = {}) => '<button type="button" class="icon-btn ' + (o.cls || '') + '"' + attrs({ 'aria-label': label, 'data-tip': label, 'data-act': act, 'data-id': o.id, ...off(o), ...o.attrs }) + '>' + svg(icon) + '</button>';
 const menuBtn = (label, menu, id, o = {}) => '<button type="button" class="' + (o.text ? 'btn' : 'icon-btn') + ' ' + (o.cls || '') + '"' + attrs({ 'aria-label': o.text ? null : label, 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'data-menu': menu, 'data-id': id }) + '>' + (o.text ? esc(o.text) + svg('down') : svg(o.icon || 'dots')) + '</button>';
 const tag = (label, tone = '') => '<span class="tag ' + tone + '">' + esc(label) + '</span>';
 const avatar = (name, cls = '') => '<span class="av ' + cls + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
@@ -78,6 +83,9 @@ const kpi = (label, val, foot, right = '') => card('<div class="lab"><h2>' + esc
 const seg = (label, act, items, value) => '<div class="seg" role="group" aria-label="' + esc(label) + '">' + items.map(([v, t]) => '<button type="button" data-act="' + act + '" data-id="' + esc(v) + '" aria-pressed="' + (String(v) === String(value)) + '">' + esc(t) + '</button>').join('') + '</div>';
 const skeleton = () => '<div class="page" aria-hidden="true"><div class="stack tight"><span class="sk" style="width:220px;height:30px"></span><span class="sk" style="width:min(340px,80%)"></span></div><div class="grid">' + '<div class="card stack"><span class="sk" style="width:40%"></span><span class="sk" style="width:70%;height:26px"></span></div>'.repeat(4) + '</div><div class="card stack">' + '<span class="sk" style="height:22px"></span>'.repeat(7) + '</div></div>';
 const spark = (vals, label) => { const mx = Math.max(...vals); const mn = Math.min(...vals); return '<svg viewBox="0 0 80 24" width="80" height="24" role="img" aria-label="' + esc(label) + '"><polyline fill="none" stroke="var(--ds-series-2)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="' + vals.map((v, i) => (2 + (i / (vals.length - 1)) * 76).toFixed(1) + ',' + (21 - ((v - mn) / (mx - mn || 1)) * 18).toFixed(1)).join(' ') + '"/></svg>'; };
+
+// Search box with a visible icon, so the placeholder is free to show an example.
+const findBox = (act, value, o) => '<span class="find-in">' + svg('search') + '<input class="in q" type="search"' + attrs({ 'data-act': act, 'data-id': o.id, value, placeholder: o.placeholder, 'aria-label': o.label, autocomplete: 'off' }) + '></span>';
 
 // Form field. rules: required (message), min (length), check: 'email' | 'url' | 'number'.
 let fieldNo = 0;
@@ -104,7 +112,11 @@ function createApp(root, cfg) {
   let token = 0; // counts page changes, so late loads and closing dialogs know the page moved on
   const live = layer('<p class="sr" role="status" aria-live="polite"></p>');
   const toasts = layer('<div class="toasts" role="region" aria-label="Notifications"></div>');
-  const say = (t) => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 60); };
+  // An open dialog makes the page behind it inert, so the message goes to the dialog's own region.
+  const say = (t) => { live.textContent = ''; setTimeout(() => { const d = $$('dialog[open]').pop(); ((d && $('.sr[role="status"]', d)) || live).textContent = t; }, 60); };
+  let typing;
+  const sayLater = (t) => { clearTimeout(typing); typing = setTimeout(() => say(t), 500); }; // while someone types
+  const isRtl = () => getComputedStyle(root).direction === 'rtl';
   // Every user action also leaves the component as an event, so real code can listen for it.
   const emit = (type, detail = {}) => root.dispatchEvent(new CustomEvent('app:' + type, { bubbles: true, detail }));
   const visible = (el) => el && el.getClientRects().length > 0;
@@ -117,32 +129,43 @@ function createApp(root, cfg) {
     if (to) to.focus({ preventScroll: true });
     return to;
   };
-  const paint = (host, html) => {
+  // Text someone typed but has not sent yet also survives, and so does the position of inner scrollers. fresh: a new page, so nothing carries over.
+  const drafts = (host) => new Map($$('input[name],textarea[name],select[name]', host).filter((el) => !/^(range|checkbox|radio|hidden)$/.test(el.type)).map((el) => [[el.form && el.form.dataset.act, el.form && el.form.dataset.id, el.name].join('|'), el]));
+  const edited = (el) => (el.options ? ![...el.options].some((o) => o.selected && o.defaultSelected) && [...el.options].some((o) => o.defaultSelected) : el.value !== el.defaultValue);
+  const SCROLLS = '.table, .board, .seg, .tabs, nav, .scroll';
+  const paint = (host, html, fresh) => {
     const a = document.activeElement;
     const inside = host.contains(a);
     const key = inside ? keyOf(a) : '';
     let caret = null;
     if (inside) try { caret = a.selectionStart; } catch { caret = null; }
+    const typed = fresh ? [] : [...drafts(host)].filter(([, el]) => edited(el)).map(([k, el]) => [k, el.value]);
+    const at = fresh ? [] : $$(SCROLLS, host).map((el) => [el.scrollLeft, el.scrollTop]);
     host.innerHTML = html;
+    if (at.some(([x, y]) => x || y)) { const now = $$(SCROLLS, host); if (now.length === at.length) now.forEach((el, i) => { [el.scrollLeft, el.scrollTop] = at[i]; }); }
+    if (typed.length) { const now = drafts(host); typed.forEach(([k, v]) => { if (now.has(k)) now.get(k).value = v; }); }
     if (!inside) return;
     const t = refocus(key);
     if (caret != null && t && t.setSelectionRange) try { t.setSelectionRange(caret, caret); } catch { /* not a text field */ }
   };
 
-  /* toasts: plain ones leave after 6 s (paused on hover and focus), ones with an action stay */
+  /* toasts: a plain confirmation leaves after 6 s (paused on hover and focus). One with Undo or its own
+     icon (info, alert) says something the person must act on, so it stays until it is dismissed. */
   const toast = (text, o = {}) => {
     const el = document.createElement('div');
     el.className = 'toast';
     el.innerHTML = svg(o.icon || 'check') + '<span>' + esc(text) + '</span>' + (o.undo ? '<button type="button" class="btn sm">Undo</button>' : '') + '<button type="button" class="icon-btn" aria-label="Dismiss notification">' + svg('x') + '</button>';
-    let timer;
+    let timer; const stays = o.undo || o.icon;
     const close = () => { clearTimeout(timer); const had = el.contains(document.activeElement); el.remove(); if (had) refocus(''); };
-    const wait = () => { if (!o.undo) timer = setTimeout(close, 6000); };
+    const wait = () => { if (!stays) timer = setTimeout(close, 6000); };
     el.lastElementChild.addEventListener('click', close);
     if (o.undo) $('.btn', el).addEventListener('click', () => { o.undo(); close(); say('Undone'); });
     ['pointerenter', 'focusin'].forEach((e) => el.addEventListener(e, () => clearTimeout(timer)));
     ['pointerleave', 'focusout'].forEach((e) => el.addEventListener(e, wait));
+    if (stays) el.dataset.stays = '';
     toasts.append(el);
-    while (toasts.children.length > 3) toasts.firstElementChild.remove();
+    $$('.toast:not([data-stays])', toasts).slice(0, Math.max(0, toasts.children.length - 3)).forEach((x) => { if (x !== el) x.remove(); });
+    toasts.scrollTop = toasts.scrollHeight;
     say(text + (o.undo ? '. Undo is available' : ''));
     wait();
   };
@@ -198,7 +221,7 @@ function createApp(root, cfg) {
     const id = uid + '-d' + (fieldNo += 1);
     d.setAttribute('aria-labelledby', id);
     d.innerHTML = '<form class="dlg" novalidate><header><h2 id="' + id + '">' + esc(o.title) + '</h2>' + iconBtn('Close', 'x', null, { attrs: { 'data-close': '', 'data-tip': null } }) + '</header><div class="dlg-body">' + (o.text ? '<p>' + esc(o.text) + '</p>' : '') + (o.body || '') + '</div>' +
-      (o.ok || o.foot ? '<footer>' + (o.foot || '') + (o.ok ? '<button type="button" class="btn" data-close>' + esc(o.cancel || 'Cancel') + '</button><button type="submit" class="btn ' + (o.danger ? 'danger' : 'primary') + '">' + esc(o.ok) + '</button>' : '') + '</footer>' : '') + '</form>';
+      (o.ok || o.foot ? '<footer>' + (o.foot || '') + (o.ok ? '<button type="button" class="btn" data-close>' + esc(o.cancel || 'Cancel') + '</button><button type="submit" class="btn ' + (o.danger ? 'danger' : 'primary') + '">' + esc(o.ok) + '</button>' : '') + '</footer>' : '') + '</form><p class="sr" role="status"></p>';
     app.append(d);
     const form = $('form', d);
     let dirty = false;
@@ -212,7 +235,8 @@ function createApp(root, cfg) {
     if (o.onOpen) o.onOpen(d);
     return d;
   };
-  // Destructive and irreversible only; use toast(text, { undo }) for anything that can be reversed.
+  // Destructive and irreversible only, because its button is red. Use dialog({ ok }) to confirm anything else,
+  // and toast(text, { undo }) for what can be reversed. Never offer Undo for work that has already started.
   const confirm = (title, text, ok, onOk, body = '') => dialog({ title, text, ok, onOk, body, danger: true });
 
   /* menu button: one floating menu in its own layer, so scroll containers never clip it */
@@ -222,7 +246,7 @@ function createApp(root, cfg) {
     const r = from.getBoundingClientRect(); const a = app.getBoundingClientRect(); const w = el.offsetWidth; const h = el.offsetHeight;
     const below = r.bottom - a.top + gap;
     el.style.top = (below + h > a.height - 8 ? Math.max(8, r.top - a.top - h - gap) : below) + 'px';
-    el.style.left = Math.max(8, Math.min(r.left - a.left + (el.classList.contains('tip') ? (r.width - w) / 2 : r.width > w ? 0 : r.width - w), a.width - w - 8)) + 'px';
+    el.style.left = Math.max(8, Math.min(r.left - a.left + (el.classList.contains('tip') ? (r.width - w) / 2 : r.width > w || isRtl() ? 0 : r.width - w), a.width - w - 8)) + 'px';
   };
   const openMenu = (from, last) => {
     if (menu && menu.from === from) { closeMenu(true); return; }
@@ -281,9 +305,9 @@ function createApp(root, cfg) {
       : empty(spec.empty);
     return (spec.bulk && s.sel.size ? '<div class="bulk"><b>' + plural(s.sel.size, { one: '{n} selected', other: '{n} selected' }) + '</b>' + spec.bulk.map(([label, act]) => btn(label, act, { cls: 'sm', id: n })).join('') + btn('Clear selection', 't-clear', { cls: 'sm quiet', id: n }) + '</div>' : '') +
       '<div class="table" role="region" tabindex="0" aria-label="' + esc(spec.label) + ', table"><table><thead><tr>' +
-      (spec.bulk ? '<th class="c-check"><label><input type="checkbox" data-act="t-all" data-id="' + n + '"' + (on && on === rows.length ? ' checked' : '') + (on && on < rows.length ? ' data-mixed' : '') + '><span class="sr">Select all on this page</span></label></th>' : '') +
+      (spec.bulk ? '<th scope="col" class="c-check"><label><input type="checkbox" data-act="t-all" data-id="' + n + '"' + (on && on === rows.length ? ' checked' : '') + (on && on < rows.length ? ' data-mixed' : '') + '><span class="sr">Select all on this page</span></label></th>' : '') +
       spec.cols.map((c) => '<th scope="col" class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '"' + (c.nosort ? '' : ' aria-sort="' + (s.key === c.k ? (s.dir > 0 ? 'ascending' : 'descending') : 'none') + '"') + '>' + (c.nosort ? esc(c.label) : '<button type="button" class="sort" data-act="t-sort" data-id="' + n + ':' + c.k + '">' + esc(c.label) + '</button>') + '</th>').join('') +
-      (spec.menu ? '<th class="c-act"><span class="sr">Actions</span></th>' : '') + '</tr></thead><tbody>' +
+      (spec.menu ? '<th scope="col" class="c-act"><span class="sr">Actions</span></th>' : '') + '</tr></thead><tbody>' +
       rows.map((r) => '<tr class="' + (s.sel.has(r.id) ? 'is-sel' : '') + '">' +
         (spec.bulk ? '<td class="c-check"><label><input type="checkbox" data-act="t-row" data-id="' + n + ':' + r.id + '"' + (s.sel.has(r.id) ? ' checked' : '') + '><span class="sr">Select ' + esc(spec.name(r)) + '</span></label></td>' : '') +
         spec.cols.map((c, i) => { const el = i ? 'td' : 'th'; return '<' + el + (i ? '' : ' scope="row"') + ' class="' + (c.num ? 'num ' : '') + (c.hide ? 'hide-sm' : '') + '">' + (c.cell ? c.cell(r) : esc(r[c.k])) + '</' + el + '>'; }).join('') +
@@ -293,11 +317,13 @@ function createApp(root, cfg) {
   };
   const table = (n) => {
     const spec = cfg.tables[n]; const s = tstate(n);
-    return '<div data-table="' + n + '"><div class="tools"><input class="in q" type="search" data-act="t-q" data-id="' + n + '" value="' + esc(s.q) + '" placeholder="' + esc(spec.placeholder) + '" aria-label="Search ' + esc(spec.noun.other) + '" autocomplete="off">' +
+    return '<div data-table="' + n + '"><div class="tools">' + findBox('t-q', s.q, { id: n, placeholder: spec.placeholder, label: 'Search ' + spec.noun.other }) +
       (spec.filters || []).map((f) => '<select class="in" data-act="t-f" data-id="' + n + ':' + f.k + '" aria-label="' + esc(f.label) + '"><option value="">' + esc(f.all) + '</option>' + f.options.map((o) => '<option' + (s.f[f.k] === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>').join('') +
       '<button type="button" class="btn quiet" data-act="t-reset" data-id="' + n + '"' + (s.q || Object.values(s.f).some(Boolean) ? '' : ' hidden') + '>Clear filters</button></div><div data-body>' + tbody(n) + '</div></div>';
   };
-  const mixed = () => $$('[data-mixed]').forEach((el) => { el.indeterminate = true; });
+  // A scroller that hides something at its far edge gets .is-more, which fades that edge.
+  const edges = () => $$('.table, .seg, .tabs, .board').forEach((el) => el.classList.toggle('is-more', el.scrollWidth - el.clientWidth - Math.abs(el.scrollLeft) > 2));
+  const mixed = () => { $$('[data-mixed]').forEach((el) => { el.indeterminate = true; }); edges(); };
   const redraw = (n, announce) => {
     const host = $('[data-table="' + n + '"]'); if (!host) return;
     const s = tstate(n);
@@ -305,9 +331,8 @@ function createApp(root, cfg) {
     paint($('[data-body]', host), tbody(n)); mixed();
     if (announce) say(plural(trows(n).length, { one: '{n} result', other: '{n} results' }));
   };
-  let typing;
   const tableActs = {
-    't-q': (el) => { const s = tstate(el.dataset.id); s.q = el.value; s.page = 0; redraw(el.dataset.id); clearTimeout(typing); typing = setTimeout(() => say(plural(trows(el.dataset.id).length, { one: '{n} result', other: '{n} results' })), 500); },
+    't-q': (el) => { const s = tstate(el.dataset.id); s.q = el.value; s.page = 0; redraw(el.dataset.id); sayLater(plural(trows(el.dataset.id).length, { one: '{n} result', other: '{n} results' })); },
     't-f': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.f[k] = el.value; s.page = 0; redraw(n, true); },
     't-reset': (el) => { const n = el.dataset.id; Object.assign(tstate(n), { q: '', f: {}, page: 0 }); $$('.tools .in', $('[data-table="' + n + '"]')).forEach((x) => { x.value = ''; }); redraw(n, true); $('[data-table="' + n + '"] .q').focus(); },
     't-sort': (el) => { const [n, k] = el.dataset.id.split(':'); const s = tstate(n); s.dir = s.key === k ? -s.dir : 1; s.key = k; redraw(n); },
@@ -325,7 +350,7 @@ function createApp(root, cfg) {
     const d = document.createElement('dialog');
     d.className = 'palette';
     d.setAttribute('aria-label', 'Search and commands');
-    d.innerHTML = '<div class="find">' + svg('search') + '<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + uid + '-pl" aria-label="Search pages, records and actions" placeholder="Search pages, records and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div role="listbox" id="' + uid + '-pl" aria-label="Results"></div>';
+    d.innerHTML = '<div class="find">' + svg('search') + '<input type="text" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="' + uid + '-pl" aria-label="Search pages, records and actions" placeholder="Search pages, records and actions" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div role="listbox" id="' + uid + '-pl" aria-label="Results"></div><p class="none" hidden></p><p class="sr" role="status"></p>';
     app.append(d);
     const input = $('input', d); const box = $('[role="listbox"]', d);
     let shown = []; let at = 0;
@@ -334,12 +359,14 @@ function createApp(root, cfg) {
       const q = input.value.trim().toLowerCase();
       shown = cfg.commands(q).filter((c) => !q || (c.label + ' ' + (c.hint || '') + ' ' + c.group).toLowerCase().includes(q)).slice(0, 24); at = 0;
       const groups = [...new Set(shown.map((c) => c.group))]; shown.sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group));
-      box.innerHTML = groups.map((g) => '<div role="group" aria-label="' + esc(g) + '"><span aria-hidden="true">' + esc(g) + '</span>' + shown.map((c, i) => (c.group === g ? '<div role="option" id="' + uid + '-o' + i + '" data-i="' + i + '">' + svg(c.icon || 'right') + esc(c.label) + (c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + '</div>' : '')).join('') + '</div>').join('') || '<p class="none">No results for “' + esc(input.value) + '”. Try a page name or a person.</p>';
+      box.innerHTML = groups.map((g) => '<div role="group" aria-label="' + esc(g) + '"><span aria-hidden="true">' + esc(g) + '</span>' + shown.map((c, i) => (c.group === g ? '<div role="option" id="' + uid + '-o' + i + '" data-i="' + i + '">' + svg(c.icon || 'right') + esc(c.label) + (c.hint ? '<small>' + esc(c.hint) + '</small>' : '') + '</div>' : '')).join('') + '</div>').join('');
+      const none = $('.none', d); none.hidden = box.hidden = false; (shown.length ? none : box).hidden = true; input.setAttribute('aria-expanded', String(!!shown.length));
+      none.textContent = 'No results for “' + input.value + '”. Try a page name or a person.';
       pick();
     };
     let chosen = null;
     const run = (i) => { chosen = shown[i]; if (chosen) d.close(); };
-    input.addEventListener('input', () => { draw(); say(plural(shown.length, { one: '{n} result', other: '{n} results' })); });
+    input.addEventListener('input', () => { draw(); sayLater(plural(shown.length, { one: '{n} result', other: '{n} results' })); });
     input.addEventListener('keydown', (e) => {
       const to = { ArrowDown: (at + 1) % shown.length, ArrowUp: (at - 1 + shown.length) % shown.length }[e.key];
       if (to != null && shown.length) { e.preventDefault(); at = to; pick(); } else if (e.key === 'Enter') { e.preventDefault(); run(at); }
@@ -353,17 +380,20 @@ function createApp(root, cfg) {
   /* router: in memory by default. data-router="hash" on the root gives real URLs and a working Back button. */
   const useHash = root.dataset.router === 'hash';
   let route = { page: '', id: '' };
-  const render = () => {
+  const seen = {}; // scroll position per page, so Back returns to the row you left
+  let going = false;
+  const render = (fresh) => {
     const p = cfg.pages[route.page] || cfg.pages.notFound;
     root.dataset.page = route.page;
-    paint(view, p.render(route.id)); mixed();
+    paint(view, p.render(route.id), fresh === true); mixed();
     if (p.mount) p.mount(route.id);
   };
-  const show = (page, id = '', focus = true) => {
+  const show = (page, id = '', focus = true, back = false) => {
     const known = cfg.pages[page] && page !== 'notFound';
     // cfg.leave(proceed) returns false to hold the page back, for example while a form has unsaved changes.
     if (cfg.leave && route.page && cfg.leave(() => go(page, id, focus)) === false) { if (useHash) history.replaceState(null, '', '#/' + route.page + (route.id ? '/' + route.id : '')); return; }
     closeMenu(); hideTip();
+    if (route.page) seen[route.page + '/' + route.id] = view.scrollTop;
     route = { page: known ? page : 'notFound', id };
     const p = cfg.pages[route.page];
     const parent = p.parent || route.page;
@@ -371,7 +401,7 @@ function createApp(root, cfg) {
     if (cfg.onRoute) cfg.onRoute(route, p);
     if (useHash) document.title = p.title + (cfg.name ? ', ' + cfg.name : '');
     const mine = (token += 1);
-    const done = () => { if (mine !== token) return; view.removeAttribute('aria-busy'); view.scrollTop = 0; const was = document.activeElement; render(); const now = document.activeElement; if (focus && (now === was || !view.contains(now))) { const h = $('h1', view); if (h) h.focus({ preventScroll: true }); } }; // a page that focuses its own field in mount() keeps it
+    const done = () => { if (mine !== token) return; view.removeAttribute('aria-busy'); const was = document.activeElement; render(true); view.scrollTop = back ? seen[route.page + '/' + route.id] || 0 : 0; const now = document.activeElement; if (focus && (now === was || !view.contains(now))) { const h = $('h1', view); if (h) h.focus({ preventScroll: true }); } }; // a page that focuses its own field in mount() keeps it
     // cfg.load(page, id) may return a promise: the page shows a skeleton, then content or an error with a retry.
     const wait = cfg.load && cfg.load(route.page, route.id);
     if (!wait || !wait.then) { done(); return; }
@@ -385,9 +415,10 @@ function createApp(root, cfg) {
   };
   const go = (page, id = '', focus = true) => {
     const h = '#/' + page + (id !== '' ? '/' + encodeURIComponent(id) : '');
-    if (useHash && location.hash !== h) location.hash = h; else show(page, id, focus);
+    if (useHash && location.hash !== h) { going = true; location.hash = h; } else show(page, id, focus);
   };
-  const fromHash = (focus) => { const [p, id = ''] = location.hash.replace(/^#\/?/, '').split('/'); show(p || cfg.start, decodeURIComponent(id), focus); };
+  // A hash change that go() did not start is Back, Forward or a typed address.
+  const fromHash = (focus) => { const back = !going; going = false; const [p, id = ''] = location.hash.replace(/^#\/?/, '').split('/'); show(p || cfg.start, decodeURIComponent(id), focus, back); };
 
   /* one listener per event type; pages only declare data-act */
   const acts = { ...tableActs, 'k-retry': () => show(route.page, route.id), 'k-search': palette, ...cfg.actions };
@@ -401,6 +432,7 @@ function createApp(root, cfg) {
     const nav = e.target.closest('a[data-nav]');
     if (nav) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const open = nav.closest('dialog'); if (open) open.close(); go(nav.dataset.nav, nav.dataset.id || ''); return; }
     const t = e.target.closest('[data-act]');
+    if (t && t.getAttribute('aria-disabled') === 'true') return;
     if (t && !isField(t) && t.tagName !== 'FORM' && acts[t.dataset.act]) acts[t.dataset.act](t, e);
   });
   root.addEventListener('input', (e) => {
@@ -416,11 +448,13 @@ function createApp(root, cfg) {
     if (e.key === 'Escape') hideTip();
     if (e.target.getAttribute('role') === 'tab') {
       const list = $$('[role="tab"]', e.target.closest('[role="tablist"]')); const i = list.indexOf(e.target);
-      const to = { ArrowRight: (i + 1) % list.length, ArrowLeft: (i - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[e.key];
+      const step = isRtl() ? -1 : 1; const at = (n) => (i + n + list.length) % list.length;
+      const to = { ArrowRight: at(step), ArrowLeft: at(-step), Home: 0, End: list.length - 1 }[e.key];
       if (to != null) { e.preventDefault(); const key = keyOf(list[to]); list[to].click(); refocus(key); }
     }
   });
-  view.addEventListener('scroll', () => { closeMenu(); hideTip(); }, { passive: true, capture: true });
+  view.addEventListener('scroll', () => { closeMenu(); hideTip(); edges(); }, { passive: true, capture: true });
+  new ResizeObserver(edges).observe(view);
   document.addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k' || e.defaultPrevented || $('dialog[open]')) return;
     if (!root.contains(document.activeElement) && document.activeElement !== document.body) return;
@@ -433,5 +467,5 @@ function createApp(root, cfg) {
   if (skip) skip.addEventListener('click', () => { const h = $('h1', view); if (h) h.focus(); });
 
   const start = () => { if (useHash) { addEventListener('hashchange', () => fromHash(true)); fromHash(false); } else show(cfg.start, '', false); };
-  return { root, app, view, $, $$, say, emit, toast, dialog, confirm, tabs, panel, table, redraw, tstate, trows, csv, save, paint, render, go, start, validate, refuse, values, palette, route: () => route };
+  return { root, app, view, $, $$, say, sayLater, emit, toast, dialog, confirm, tabs, panel, table, redraw, tstate, trows, csv, save, paint, render, go, start, validate, refuse, values, palette, route: () => route };
 }

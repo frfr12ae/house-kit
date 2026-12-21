@@ -101,6 +101,12 @@ The three apps in `components/apps/` stay one-block copies, but their common par
 - A page is `{ title, parent, render(id), mount(id) }` in `createApp(root, { pages })`. `render` returns markup with one `h1`. After a page change focus goes to that `h1`, unless `mount` focuses a field itself.
 - Buttons and forms carry `data-act="name"`, handled in `actions`. Escape every value from data with `esc()`.
 - Put errors next to the field: return `{ fieldName: 'What to do' }` from a dialog's `onOk`. Prefer Undo in a toast over a confirmation; confirm only what cannot be undone.
+- Never offer Undo for work that has already left (a sent email, a started job). `confirm()` has a red button, so use `dialog({ ok })` for anything that is not destructive.
+- A toast with Undo or its own icon stays until it is dismissed; a plain one leaves after 6 seconds.
+- Use the `disabled` option of `btn()` and `iconBtn()`, not the attribute: it sets `aria-disabled`, so the button keeps keyboard focus.
+- Clear a form (`form.reset()`) before `render()` when it was submitted. `render()` keeps text that was typed and not sent.
+- Say the result of every filter or search with `say()` or `sayLater()`. A column with `hide: true` needs its value in an `only-sm` line or on a detail page.
+- Offsets with no logical property multiply by `var(--x)`, which is -1 in right-to-left.
 - A class added in one app must not reuse an app-kit name (`.legend`, `.top`, `.tag` and so on).
 - Text inputs are 16px and controls 44px under 700px. Check 1280, 390 and 320px, both house themes, keyboard only, and the component pasted twice.
 
