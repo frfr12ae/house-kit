@@ -257,6 +257,7 @@ code, kbd, pre { font-family: var(--mono); }
   transition: border-color 120ms var(--ease), background 120ms var(--ease);
 }
 @media (hover: hover) { .btn:hover { border-color: var(--muted); color: var(--ink); } }
+.btn[hidden] { display: none; }
 .btn svg { width: 15px; height: 15px; }
 .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--card); }
 @media (hover: hover) { .btn.primary:hover { background: #2a2925; } }

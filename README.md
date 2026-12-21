@@ -19,7 +19,7 @@ Each component offers:
 | **Standalone file** | You want a complete `.html` file that opens on its own |
 | **Prompt for AI** | Handing it to Claude, Cursor or another coding agent: the prompt carries the integration rules and the code, and asks the agent to convert it to the project's framework |
 
-**Copying several at once.** Tick components on their cards, or use *Select all* on a category, a group or a search, then *Copy as markdown* or *Download .md*. You get one file with a contents list, the shared tokens once, and each component between `<!-- house-kit:begin component id="..." -->` and `<!-- house-kit:end component id="..." -->` lines. The file explains its own format, so another AI can split it without extra instructions. Large selections (all decks, for example) are too long for most chats; download those.
+**Copying several at once.** Tick components on their cards, or use *Select all* on a category, a group or a search, then *Copy as markdown*. You get one file with a contents list, the shared tokens once, and each component between `<!-- house-kit:begin component id="..." -->` and `<!-- house-kit:end component id="..." -->` lines. The file explains its own format, so another AI can split it without extra instructions. Selections above about 100k tokens (all decks, for example) also get *Copy part 1 of N*: each click copies the next part, and every part is complete on its own, with its own instructions and tokens.
 
 ## Layout
 

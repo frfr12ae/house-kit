@@ -237,15 +237,15 @@ ${snippet(c, true)}
     return `${fence}${lang}\n${code}\n${fence}`;
   };
 
-  function markdown(list) {
+  function markdown(list, part = null) {
     const n = `${list.length} component${list.length === 1 ? '' : 's'}`;
     const tokenUsers = list.filter((c) => !isEmail(c));
     const tokens = tokenBlock({ tokens: [...new Set(tokenUsers.flatMap((c) => c.tokens))] });
     const head = [
-      `# ${R.kit.name}: ${n}`,
+      `# ${R.kit.name}: ${n}${part ? ` (part ${part.i} of ${part.of})` : ''}`,
       '## How to read this file',
       [
-        `This file holds ${n}${tokens ? ' and one shared token block' : ''}, exported with the ${themeLabel(S.theme)} theme.`,
+        `This file holds ${n}${tokens ? ' and one shared token block' : ''}, exported with the ${themeLabel(S.theme)} theme.${part ? ` It is part ${part.i} of ${part.of} of a larger selection. Each part is complete on its own, so you can work on it without the others.` : ''}`,
         '',
         `- Each component sits between a line starting \`<!-- house-kit:begin component\` and the matching \`<!-- house-kit:end component\` line. Both carry the same \`id\`. Split on those lines only, not on headings or code fences, because a component can contain markdown of its own.`,
         '- Inside a block, the code is everything between the first and the last code fence line. Fences can be longer than three backticks.',
@@ -287,11 +287,22 @@ ${snippet(c, true)}
     const rank = (c) => { const i = (cat.groups || []).indexOf(c.group); return i < 0 ? Infinity : i; };
     return cat.groups ? list.map((c, i) => [c, rank(c), i]).sort((a, b) => (a[1] === b[1] ? a[2] - b[2] : a[1] - b[1])).map(([c]) => c) : list;
   });
-  const pickedName = (list) => {
-    const cats = [...new Set(list.map((c) => c.category))];
-    return `house-kit-${list.length === 1 ? list[0].slug : cats.length === 1 ? cats[0] : 'selection'}.md`;
-  };
-  const LARGE = 600000; // characters, about 150k tokens: more than most chats take in one paste
+  // Above this, offer the selection in parts: about 100k tokens, which fits one paste in most chats.
+  const LARGE = 400000;
+  const tokensOf = (chars) => `${Math.max(1, Math.round(chars / 4000))}k tokens`;
+  // Whole components only, in library order; each part leaves room for its intro and tokens.
+  function partsOf(list) {
+    const parts = [];
+    let room = 0;
+    list.forEach((c) => {
+      const len = snippet(c, false).length + c.description.length + 600;
+      if (!parts.length || len > room) { parts.push([]); room = LARGE - 12000; }
+      parts[parts.length - 1].push(c);
+      room -= len;
+    });
+    return parts;
+  }
+  let nextPart = 0;
 
   const pickBtn = (c) => `<button class="pick" type="button" data-pick="${esc(c.id)}" aria-pressed="false" aria-label="Select ${esc(c.title)}">${icon('check')}</button>`;
   const pickAllBtn = (list) => `<button class="btn pick-all" type="button" data-pick-all="${esc(list.map((c) => c.id).join(' '))}"></button>`;
@@ -311,15 +322,24 @@ ${snippet(c, true)}
     const bar = $('#pickbar');
     bar.hidden = !picked.size;
     if (!picked.size) return;
-    const size = markdown(pickedList()).length;
+    const list = pickedList();
+    const size = markdown(list).length;
     const large = size > LARGE;
+    const parts = large ? partsOf(list).length : 1;
     $('#pick-count').textContent = `${picked.size} selected`;
-    $('#pick-size').textContent = `About ${Math.max(1, Math.round(size / 4000))}k tokens${large ? '. Too long for most chats: download it instead' : ''}`;
+    $('#pick-size').textContent = `About ${tokensOf(size)}${large ? '. Too long for most chats: copy it in parts' : ''}`;
     bar.classList.toggle('is-large', large);
+    const partBtn = $('[data-pick-act="part"]');
+    const allBtn = $('[data-pick-act="copy"]');
+    partBtn.hidden = !large;
+    if (!partBtn.classList.contains('is-done')) partBtn.innerHTML = `${icon('copy')}Copy part ${nextPart + 1} of ${parts}`;
+    allBtn.classList.toggle('primary', !large);
+    if (!allBtn.classList.contains('is-done')) allBtn.innerHTML = `${icon('copy')}${large ? 'Copy all' : 'Copy as markdown'}`;
   }
 
   function setPicks(ids, on) {
     ids.forEach((id) => (on ? picked.add(id) : picked.delete(id)));
+    nextPart = 0;
     store.set('ok.picked', JSON.stringify([...picked]));
     syncPicks();
   }
@@ -333,14 +353,19 @@ ${snippet(c, true)}
     if (!act) return;
     const list = pickedList();
     if (act === 'copy') copy(markdown(list), e.target.closest('button'));
-    if (act === 'download') download(pickedName(list), markdown(list), 'text/markdown');
+    if (act === 'part') {
+      const parts = partsOf(list);
+      const i = nextPart;
+      copy(markdown(parts[i], { i: i + 1, of: parts.length }), e.target.closest('button'), `Copied part ${i + 1} of ${parts.length}`)
+        .then((ok) => { if (ok) nextPart = (i + 1) % parts.length; });
+    }
     if (act === 'clear') { setPicks([...picked], false); $('#view').focus({ preventScroll: true }); }
   });
 
   $('#pickbar').innerHTML = `<div class="pick-info" role="status"><b id="pick-count"></b><span id="pick-size"></span></div>
     <button class="btn" type="button" data-pick-act="clear">Clear</button>
-    <button class="btn" type="button" data-pick-act="download">${icon('download')}Download .md</button>
-    <button class="btn primary" type="button" data-pick-act="copy">${icon('copy')}Copy as markdown</button>`;
+    <button class="btn" type="button" data-pick-act="copy"></button>
+    <button class="btn primary" type="button" data-pick-act="part" hidden></button>`;
 
   /* ---------- syntax highlighting (small, regex based) ---------- */
 
@@ -389,7 +414,7 @@ ${snippet(c, true)}
     flashTimer = setTimeout(() => el.classList.remove('is-on'), 1600);
   }
 
-  async function copy(text, btn) {
+  async function copy(text, btn, msg = 'Copied to clipboard') {
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; } catch {
       const ta = Object.assign(document.createElement('textarea'), { value: text });
@@ -399,13 +424,14 @@ ${snippet(c, true)}
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       ta.remove();
     }
-    flash(ok ? 'Copied to clipboard' : 'Copy failed: select the code and copy manually');
+    flash(ok ? msg : 'Copy failed: select the code and copy manually');
     if (ok && btn && !btn.classList.contains('is-done')) {
       const html = btn.innerHTML;
       btn.classList.add('is-done');
       btn.innerHTML = `${icon('check')}Copied`;
-      setTimeout(() => { btn.classList.remove('is-done'); btn.innerHTML = html; }, 1400);
+      setTimeout(() => { btn.classList.remove('is-done'); btn.innerHTML = html; if (btn.closest('#pickbar')) syncPicks(); }, 1400);
     }
+    return ok;
   }
 
   function download(name, text, type = 'text/html') {
