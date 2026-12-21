@@ -226,6 +226,122 @@ ${snippet(c, true)}
 `;
   }
 
+  /* ---------- selection: many components as one markdown file ---------- */
+
+  // The receiving AI sees only the paste, so the file explains its own format. Blocks are split
+  // on marker lines, never on headings or fences: some components contain markdown themselves.
+  const mark = (edge, kind, id) => `<!-- house-kit:${edge} ${kind}${id ? ` id="${id}"` : ''} -->`;
+  const fenced = (code, lang) => {
+    const longest = Math.max(0, ...(code.match(/`+/g) || []).map((r) => r.length));
+    const fence = '`'.repeat(Math.max(3, longest + 1));
+    return `${fence}${lang}\n${code}\n${fence}`;
+  };
+
+  function markdown(list) {
+    const n = `${list.length} component${list.length === 1 ? '' : 's'}`;
+    const tokenUsers = list.filter((c) => !isEmail(c));
+    const tokens = tokenBlock({ tokens: [...new Set(tokenUsers.flatMap((c) => c.tokens))] });
+    const head = [
+      `# ${R.kit.name}: ${n}`,
+      '## How to read this file',
+      [
+        `This file holds ${n}${tokens ? ' and one shared token block' : ''}, exported with the ${themeLabel(S.theme)} theme.`,
+        '',
+        `- Each component sits between a line starting \`<!-- house-kit:begin component\` and the matching \`<!-- house-kit:end component\` line. Both carry the same \`id\`. Split on those lines only, not on headings or code fences, because a component can contain markdown of its own.`,
+        '- Inside a block, the code is everything between the first and the last code fence line. Fences can be longer than three backticks.',
+        '- Components are independent. Use one, some or all of them, and save each to its own file.',
+        ...(tokens ? ['- The `house-kit:begin tokens` block is shared. Add it to the project once, before the components. It has zero specificity, so `--ds-*` values the project already defines win.'] : []),
+      ].join('\n'),
+      '## How to use the components',
+      [
+        '- Keep each `c-<slug>` root class and the scoped selectors, so styles cannot leak.',
+        '- Colours, type, radii, spacing and motion come from `--ds-*` custom properties. Never hardcode them. If the project has brand tokens, map them onto these names.',
+        '- In a framework project (React, Vue, Svelte, Astro), convert each one to an idiomatic component with the same class names and tokens. Otherwise paste it as plain HTML.',
+        '- Replace placeholder copy and data with real content, and keep the credit comments.',
+        ...(list.some(isEmail) ? ['- Email components have their token values filled in already, because email clients ignore CSS variables.'] : []),
+      ].join('\n'),
+      '## Contents',
+      list.map((c, i) => `${i + 1}. \`${c.id}\`: ${c.title}`).join('\n'),
+    ];
+    if (tokens) head.push([mark('begin', 'tokens'), '## Shared tokens', fenced(tokens, 'css'), mark('end', 'tokens')].join('\n\n'));
+    const blocks = list.map((c) => [
+      mark('begin', 'component', c.id),
+      `## ${c.title}`,
+      [
+        `- Category: ${catById[c.category].label}${c.group ? ` / ${c.group}` : ''}`,
+        `- What it is: ${c.description}`,
+        `- Root class: \`c-${c.slug}\``,
+        `- Suggested file: \`${c.id}.html\``,
+      ].join('\n'),
+      fenced(snippet(c, false), 'html'),
+      mark('end', 'component', c.id),
+    ].join('\n\n'));
+    return `${[...head, ...blocks].join('\n\n')}\n`;
+  }
+
+  const picked = new Set();
+  try { JSON.parse(store.get('ok.picked') || '[]').forEach((id) => { if (byId[id]) picked.add(id); }); } catch { /* start empty */ }
+  // Library order, whatever order things were ticked in.
+  const pickedList = () => CATS.flatMap((cat) => {
+    const list = inCat(cat.id).filter((c) => picked.has(c.id));
+    const rank = (c) => { const i = (cat.groups || []).indexOf(c.group); return i < 0 ? Infinity : i; };
+    return cat.groups ? list.map((c, i) => [c, rank(c), i]).sort((a, b) => (a[1] === b[1] ? a[2] - b[2] : a[1] - b[1])).map(([c]) => c) : list;
+  });
+  const pickedName = (list) => {
+    const cats = [...new Set(list.map((c) => c.category))];
+    return `house-kit-${list.length === 1 ? list[0].slug : cats.length === 1 ? cats[0] : 'selection'}.md`;
+  };
+  const LARGE = 600000; // characters, about 150k tokens: more than most chats take in one paste
+
+  const pickBtn = (c) => `<button class="pick" type="button" data-pick="${esc(c.id)}" aria-pressed="false" aria-label="Select ${esc(c.title)}">${icon('check')}</button>`;
+  const pickAllBtn = (list) => `<button class="btn pick-all" type="button" data-pick-all="${esc(list.map((c) => c.id).join(' '))}"></button>`;
+
+  function syncPicks() {
+    $$('[data-pick]').forEach((b) => {
+      const on = picked.has(b.dataset.pick);
+      b.setAttribute('aria-pressed', on);
+      b.closest('.card')?.classList.toggle('is-picked', on);
+      const lbl = b.querySelector('.lbl');
+      if (lbl) lbl.textContent = on ? 'Selected' : 'Select';
+    });
+    $$('[data-pick-all]').forEach((b) => {
+      const ids = b.dataset.pickAll.split(' ');
+      b.textContent = ids.every((id) => picked.has(id)) ? 'Deselect all' : `Select all ${ids.length}`;
+    });
+    const bar = $('#pickbar');
+    bar.hidden = !picked.size;
+    if (!picked.size) return;
+    const size = markdown(pickedList()).length;
+    const large = size > LARGE;
+    $('#pick-count').textContent = `${picked.size} selected`;
+    $('#pick-size').textContent = `About ${Math.max(1, Math.round(size / 4000))}k tokens${large ? '. Too long for most chats: download it instead' : ''}`;
+    bar.classList.toggle('is-large', large);
+  }
+
+  function setPicks(ids, on) {
+    ids.forEach((id) => (on ? picked.add(id) : picked.delete(id)));
+    store.set('ok.picked', JSON.stringify([...picked]));
+    syncPicks();
+  }
+
+  document.addEventListener('click', (e) => {
+    const one = e.target.closest('[data-pick]');
+    if (one) { setPicks([one.dataset.pick], !picked.has(one.dataset.pick)); return; }
+    const all = e.target.closest('[data-pick-all]');
+    if (all) { const ids = all.dataset.pickAll.split(' '); setPicks(ids, !ids.every((id) => picked.has(id))); return; }
+    const act = e.target.closest('[data-pick-act]')?.dataset.pickAct;
+    if (!act) return;
+    const list = pickedList();
+    if (act === 'copy') copy(markdown(list), e.target.closest('button'));
+    if (act === 'download') download(pickedName(list), markdown(list), 'text/markdown');
+    if (act === 'clear') { setPicks([...picked], false); $('#view').focus({ preventScroll: true }); }
+  });
+
+  $('#pickbar').innerHTML = `<div class="pick-info" role="status"><b id="pick-count"></b><span id="pick-size"></span></div>
+    <button class="btn" type="button" data-pick-act="clear">Clear</button>
+    <button class="btn" type="button" data-pick-act="download">${icon('download')}Download .md</button>
+    <button class="btn primary" type="button" data-pick-act="copy">${icon('copy')}Copy as markdown</button>`;
+
   /* ---------- syntax highlighting (small, regex based) ---------- */
 
   const RULES = {
@@ -284,7 +400,7 @@ ${snippet(c, true)}
       ta.remove();
     }
     flash(ok ? 'Copied to clipboard' : 'Copy failed: select the code and copy manually');
-    if (ok && btn) {
+    if (ok && btn && !btn.classList.contains('is-done')) {
       const html = btn.innerHTML;
       btn.classList.add('is-done');
       btn.innerHTML = `${icon('check')}Copied`;
@@ -335,13 +451,13 @@ ${snippet(c, true)}
 
   function card(c, { showCat = true } = {}) {
     const credit = c.sources.length ? `${REL[c.sources[0].relation]} ${c.sources[0].name}` : 'Original';
-    return `<a class="card" href="#/x/${c.id}">
+    return `<div class="card"><a class="card-link" href="#/x/${c.id}">
       <div class="thumb" data-id="${esc(c.id)}"><div class="loading"></div></div>
       <div class="card-meta">
         <div class="card-title">${esc(c.title)}${c.replay ? '<span class="badge motion">Motion</span>' : ''}</div>
         <div class="card-sub">${showCat ? `${esc(catById[c.category].label)} · ` : ''}${esc(credit)}</div>
       </div>
-    </a>`;
+    </a>${pickBtn(c)}</div>`;
   }
 
   function activateThumbs(root) { $$('.thumb', root).forEach((b) => lazyObserver.observe(b)); }
@@ -396,7 +512,7 @@ ${snippet(c, true)}
     });
     q.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { q.value = ''; q.blur(); location.replace('#/'); }
-      if (e.key === 'Enter') { const first = $('#view .card'); if (first) location.hash = first.getAttribute('href'); }
+      if (e.key === 'Enter') { const first = $('#view .card-link'); if (first) location.hash = first.getAttribute('href'); }
     });
   }
 
@@ -438,6 +554,7 @@ ${snippet(c, true)}
           <span><i>1</i>Pick a preview theme, top right</span>
           <span><i>2</i>Open a component</span>
           <span><i>3</i>Copy the snippet: tokens come bundled</span>
+          <span><i>+</i>Or tick several and copy them as one markdown file</span>
         </div>
       </div>
       ${featured.length ? section('Featured', featured, null) : ''}
@@ -449,7 +566,7 @@ ${snippet(c, true)}
     if (!list.length) return '';
     return `<section class="section">
       <div class="section-head"><h2>${esc(title)}</h2><span class="count">${list.length}</span>
-        ${cat ? `<a class="more" href="#/c/${cat.id}">View all ${icon('chev')}</a>` : ''}</div>
+        ${pickAllBtn(list)}${cat ? `<a class="more" href="#/c/${cat.id}">View all ${icon('chev')}</a>` : ''}</div>
       <div class="grid row">${list.slice(0, 4).map((c) => card(c, { showCat: !cat })).join('')}</div>
     </section>`;
   }
@@ -459,14 +576,14 @@ ${snippet(c, true)}
     const list = inCat(id);
     setActiveNav(`#/c/${id}`);
     setCrumbs([{ label: 'Home', href: '#/' }, { label: cat.label }]);
-    const head = `<div class="view-head"><h1>${esc(cat.label)}</h1><p>${esc(cat.blurb || '')}</p><span class="meta">${list.length} component${list.length === 1 ? '' : 's'}</span></div>`;
+    const head = `<div class="view-head"><h1>${esc(cat.label)}</h1><p>${esc(cat.blurb || '')}</p><span class="meta">${list.length} component${list.length === 1 ? '' : 's'}</span>${list.length ? pickAllBtn(list) : ''}</div>`;
     if (cat.groups && list.length) {
       // Categories with sub-groups render one section per group, with jump chips on top.
       const order = [...cat.groups, ''];
       const sections = order.map((g) => [g, list.filter((c) => (cat.groups.includes(c.group) ? c.group : '') === g)]).filter(([, l]) => l.length);
       view().innerHTML = `${head}
         <div class="group-chips">${sections.map(([g, l], i) => `<button type="button" class="tag" data-jump="g${i}">${esc(g || 'Other')} <span>${l.length}</span></button>`).join('')}</div>
-        ${sections.map(([g, l], i) => `<section class="section" id="g${i}"><div class="section-head"><h2>${esc(g || 'Other')}</h2><span class="count">${l.length}</span></div>
+        ${sections.map(([g, l], i) => `<section class="section" id="g${i}"><div class="section-head"><h2>${esc(g || 'Other')}</h2><span class="count">${l.length}</span>${pickAllBtn(l)}</div>
           <div class="grid">${l.map((c) => card(c, { showCat: false })).join('')}</div></section>`).join('')}`;
       $$('[data-jump]', view()).forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.jump).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })));
     } else {
@@ -482,7 +599,7 @@ ${snippet(c, true)}
     const list = newest();
     const days = [...new Set(list.map((c) => c.added))];
     view().innerHTML = `<div class="view-head"><h1>Newest</h1><p>Most recently added first.</p></div>
-      ${days.map((d) => `<section class="section"><div class="section-head"><h2>${fmtDate(d)}</h2><span class="count">${list.filter((c) => c.added === d).length}</span></div>
+      ${days.map((d) => `<section class="section"><div class="section-head"><h2>${fmtDate(d)}</h2><span class="count">${list.filter((c) => c.added === d).length}</span>${pickAllBtn(list.filter((c) => c.added === d))}</div>
         <div class="grid">${list.filter((c) => c.added === d).map((c) => card(c)).join('')}</div></section>`).join('')}`;
     activateThumbs(view());
   }
@@ -501,7 +618,7 @@ ${snippet(c, true)}
       return s ? sum + s : -1;
     }, 0);
     const list = R.components.map((c) => [c, score(c)]).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1] || byTitle(a[0], b[0])).map(([c]) => c);
-    view().innerHTML = `<div class="view-head"><h1>Search</h1><p>${list.length} result${list.length === 1 ? '' : 's'} for "${esc(q)}"</p></div>
+    view().innerHTML = `<div class="view-head"><h1>Search</h1><p>${list.length} result${list.length === 1 ? '' : 's'} for "${esc(q)}"</p>${list.length ? pickAllBtn(list) : ''}</div>
       ${list.length ? `<div class="grid">${list.map((c) => card(c)).join('')}</div>` : '<div class="empty">No matches. Try a tag like chart, slide, chat or button.</div>'}`;
     activateThumbs(view());
   }
@@ -552,6 +669,7 @@ ${snippet(c, true)}
           </div>
           <span class="spacer"></span>
           <label class="check" id="bundle-wrap"><input type="checkbox" id="bundle" ${S.bundle ? 'checked' : ''}>Bundle tokens</label>
+          <button class="btn pick-inline" type="button" data-pick="${esc(c.id)}" aria-pressed="false" title="Add to the markdown selection">${icon('check')}<span class="lbl">Select</span></button>
           <button class="btn" type="button" data-act="download">${icon('download')}Download</button>
           <button class="btn primary" type="button" data-act="copy">${icon('copy')}Copy</button>
         </div>
@@ -899,6 +1017,7 @@ ${snippet(c, true)}
     else if (a === 'f' && b === 'space') viewSpace();
     else if (a === 'f' && b === 'theme') viewThemeBuilder();
     else viewHome();
+    syncPicks();
     if (a !== 'search') {
       window.scrollTo(0, 0);
       // Move keyboard and screen-reader users to the new content, not on first load.

@@ -7,6 +7,10 @@ This repo is a library of copy-paste UI components on one design system. Use it 
 - `navigator/registry.js` holds every component as JSON (`window.OK_REGISTRY.components`): `id`, `title`, `description`, `tags`, `category`, `html`, `css`, `js`, `tokens`, `sources`. Search it instead of opening every file.
 - Or list `components/<category>/*.html`. Categories are in `kit.json`.
 
+## Reading a multi-component markdown export
+
+A file that starts with `# House Kit: N components` came from the navigator's selection. Split it on the `<!-- house-kit:begin component id="..." -->` and `<!-- house-kit:end component id="..." -->` lines only, never on headings or fences. Inside a block, the code runs from the first fence line to the last. Add the `house-kit:begin tokens` block to the project once.
+
 ## Using a component in a project
 
 1. Copy the component's `<style>`, markup and `<script>` as one block. Keep the `c-<slug>` root class and the scoped selectors.
