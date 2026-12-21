@@ -43,11 +43,11 @@
 
   .c-gantt-lanes .bar { position: absolute; top: 11px; bottom: 11px; display: flex; align-items: center; padding: 0 var(--ds-space-3); border: var(--ds-stroke) solid var(--ds-info-line); border-radius: var(--ds-radius-md); background: var(--ds-info-fill); color: var(--ds-ink); font-size: var(--ds-text-xs); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; transition: box-shadow var(--ds-dur-fast) var(--ds-ease); }
   .c-gantt-lanes .bar.is-client { border-color: var(--ds-neutral-line); background: var(--ds-neutral-fill); }
-  .c-gantt-lanes .bar:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-gantt-lanes .bar:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   @media (hover: hover) { .c-gantt-lanes .bar:hover { box-shadow: var(--ds-focus); } }
   .c-gantt-lanes .refine { position: absolute; top: 8px; bottom: 8px; display: flex; align-items: center; padding: 0 var(--ds-space-3); border: var(--ds-stroke) dashed var(--ds-note-line); border-radius: var(--ds-radius-sm); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ds-note-line) 55%, transparent) 0 2px, var(--ds-note-fill) 2px 7px); color: var(--ds-ink); font-size: var(--ds-text-xs); font-weight: 700; white-space: nowrap; overflow: hidden; cursor: default; }
   .c-gantt-lanes .refine span { padding: 1px 6px; border-radius: 4px; background: var(--ds-note-fill); }
-  .c-gantt-lanes .refine:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-gantt-lanes .refine:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   @media (hover: hover) { .c-gantt-lanes .refine:hover { box-shadow: var(--ds-focus); } }
 
   .c-gantt-lanes .gate { position: absolute; top: 0; bottom: 0; width: 0; }
@@ -55,7 +55,7 @@
   .c-gantt-lanes .gate b { position: absolute; top: 26px; left: 0; transform: translateX(-50%); font-size: var(--ds-text-xs); font-weight: 700; color: var(--ds-ink); white-space: nowrap; }
   .c-gantt-lanes .gate-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: var(--ds-stroke) dashed var(--ds-highlight-line); pointer-events: none; opacity: 0.8; }
   .c-gantt-lanes .gate-hit { position: absolute; top: 0; bottom: 0; width: 28px; margin-left: -14px; }
-  .c-gantt-lanes .gate-hit:focus-visible { outline: none; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-sm); }
+  .c-gantt-lanes .gate-hit:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-sm); }
 
   .c-gantt-lanes .today { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + (100% - var(--lw)) * var(--f)); width: 0; border-left: 2px solid var(--ds-action); pointer-events: none; z-index: 3; }
   .c-gantt-lanes .today span { position: absolute; top: 9px; left: 0; transform: translateX(-50%); padding: 2px 8px; border-radius: var(--ds-radius-pill); background: var(--ds-action); color: var(--ds-on-action); font-size: var(--ds-text-xs); font-weight: 700; }

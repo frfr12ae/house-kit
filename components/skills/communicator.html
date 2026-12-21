@@ -75,6 +75,7 @@
   .c-communicator .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-2); padding: var(--ds-space-2) var(--ds-space-3); background: var(--ds-raised); border-bottom: var(--ds-hairline) solid var(--ds-line); font-size: var(--ds-text-sm); }
   .c-communicator .bar code { color: var(--ds-ink); }
   .c-communicator .panel pre { margin: 0; border-radius: 0; }
+  .c-communicator .panel pre:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-communicator pre {
     margin: var(--ds-space-3) 0 0; padding: var(--ds-space-4);
     max-height: 420px; overflow: auto;
@@ -86,7 +87,7 @@
     .c-communicator { padding: var(--ds-space-6) var(--ds-space-4); }
     .c-communicator .steps, .c-communicator .tests, .c-communicator .meta { grid-template-columns: minmax(0, 1fr); }
     .c-communicator td:first-child { width: 42%; }
-    .c-communicator .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--ds-space-1); }
+    .c-communicator .tabs { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px 4px var(--ds-space-1); } /* room for the focus ring */
     .c-communicator .tab { flex: none; }
   }
 </style>

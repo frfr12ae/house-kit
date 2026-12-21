@@ -24,7 +24,7 @@
   .c-filterable-timeline .filters .lab { margin-right: var(--ds-space-2); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
   .c-filterable-timeline .chip { min-height: 34px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-text); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease); }
   @media (hover: hover) { .c-filterable-timeline .chip:hover { border-color: var(--ds-neutral-line); color: var(--ds-ink); } }
-  .c-filterable-timeline .chip:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-filterable-timeline .chip:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-filterable-timeline .chip[aria-pressed="true"] { border-color: var(--ds-action); background: var(--ds-action); color: var(--ds-on-action); }
   .c-filterable-timeline .chip small { margin-left: 6px; font-size: var(--ds-text-xs); font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
 
@@ -60,7 +60,7 @@
   .c-filterable-timeline .mk { position: absolute; display: grid; place-items: center; width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: var(--ds-stroke) solid var(--ds-neutral-line); border-radius: 50%; background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-xs); font-weight: 800; font-variant-numeric: tabular-nums; cursor: pointer; }
   .c-filterable-timeline .mk.is-actual { border-color: var(--ds-note-line); background: var(--ds-note-fill); }
   .c-filterable-timeline .mk.is-late { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
-  .c-filterable-timeline .mk:focus-visible, .c-filterable-timeline .mk.is-on { outline: none; box-shadow: var(--ds-focus); }
+  .c-filterable-timeline .mk:focus-visible, .c-filterable-timeline .mk.is-on { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-filterable-timeline .pva-detail { min-height: 1.6em; margin: var(--ds-space-3) 0 0; font-size: var(--ds-text-sm); color: var(--ds-muted); }
   .c-filterable-timeline .pva-detail b { color: var(--ds-ink); }
   .c-filterable-timeline .pva-empty { margin: 0; padding: var(--ds-space-5) 0; font-size: var(--ds-text-sm); color: var(--ds-muted); }
@@ -72,7 +72,7 @@
 
   .c-filterable-timeline .reg { margin: 0; padding: 0; list-style: none; }
   .c-filterable-timeline .reg-wrap { max-height: 520px; overflow-y: auto; padding: var(--ds-space-1) var(--ds-space-2) var(--ds-space-1) var(--ds-space-1); }
-  .c-filterable-timeline .reg-wrap:focus-visible { outline: none; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-md); }
+  .c-filterable-timeline .reg-wrap:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-md); }
   .c-filterable-timeline .entry { position: relative; display: grid; grid-template-columns: 92px 28px minmax(0, 1fr); column-gap: var(--ds-space-3); padding-bottom: var(--ds-space-5); }
   .c-filterable-timeline .entry .date { padding-top: 4px; text-align: right; font-size: var(--ds-text-sm); font-weight: 600; color: var(--ds-muted); font-variant-numeric: tabular-nums; }
   .c-filterable-timeline .entry .rail-c { position: relative; display: flex; justify-content: center; }

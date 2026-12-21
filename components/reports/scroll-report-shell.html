@@ -30,7 +30,7 @@
     scrollbar-color: var(--ds-line) transparent;
     position: relative;
   }
-  .c-scroll-report-shell .scroller:focus-visible { box-shadow: inset var(--ds-focus); }
+  .c-scroll-report-shell .scroller:focus-visible { box-shadow: var(--ds-focus-inset); outline: 2px solid transparent; outline-offset: -2px; }
   .c-scroll-report-shell .page { max-width: 720px; margin: 0 auto; padding: var(--ds-space-9) var(--ds-space-8) var(--ds-space-9) var(--ds-space-6); }
 
   .c-scroll-report-shell .kicker { margin: 0 0 var(--ds-space-3); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
@@ -87,7 +87,7 @@
     text-align: left;
     cursor: pointer;
   }
-  .c-scroll-report-shell .qa button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scroll-report-shell .qa button:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-scroll-report-shell .qa .plus { position: relative; flex: none; width: 14px; height: 14px; color: var(--ds-muted); }
   .c-scroll-report-shell .qa .plus::before,
   .c-scroll-report-shell .qa .plus::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; border-radius: 1px; background: currentColor; transition: transform var(--ds-dur-base) var(--ds-ease); }
@@ -107,7 +107,7 @@
   .c-scroll-report-shell .dots { position: absolute; z-index: 3; right: var(--ds-space-3); top: 50%; transform: translateY(-50%); display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
   .c-scroll-report-shell .dots li { position: relative; }
   .c-scroll-report-shell .dots button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; }
-  .c-scroll-report-shell .dots button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scroll-report-shell .dots button:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-scroll-report-shell .dots button i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in srgb, var(--ds-muted) 45%, transparent); transition: transform var(--ds-dur-fast) var(--ds-ease), background var(--ds-dur-fast) var(--ds-ease); }
   @media (hover: hover) { .c-scroll-report-shell .dots button:hover i { background: var(--ds-muted); } }
   .c-scroll-report-shell .dots button[aria-current="true"] i { background: var(--ds-ink); transform: scale(1.5); }

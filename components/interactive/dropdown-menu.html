@@ -35,7 +35,7 @@
   }
   @media (hover: hover) { .c-dropdown-menu .trigger:hover { border-color: var(--ds-muted); background: var(--ds-raised); } }
   .c-dropdown-menu .trigger[aria-expanded="true"] { border-color: var(--ds-muted); background: var(--ds-raised); }
-  .c-dropdown-menu .trigger:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-dropdown-menu .trigger:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-dropdown-menu .trigger .chev { width: 14px; height: 14px; color: var(--ds-muted); transition: transform var(--ds-dur-base) var(--ds-ease); }
   .c-dropdown-menu .trigger[aria-expanded="true"] .chev { transform: rotate(180deg); }
   .c-dropdown-menu .menu {
@@ -76,11 +76,11 @@
   .c-dropdown-menu .item svg { flex: none; width: 16px; height: 16px; color: var(--ds-muted); }
   .c-dropdown-menu .item .name { flex: 1; }
   .c-dropdown-menu .item kbd { color: var(--ds-muted); font-family: var(--ds-font-sans); font-size: var(--ds-text-xs); }
-  .c-dropdown-menu .item:focus-visible { outline: none; background: var(--ds-panel); color: var(--ds-ink); }
+  .c-dropdown-menu .item:focus-visible { outline: 2px solid transparent; outline-offset: -2px; background: var(--ds-panel); color: var(--ds-ink); }
   @media (hover: hover) { .c-dropdown-menu .item:hover { background: var(--ds-panel); color: var(--ds-ink); } }
   .c-dropdown-menu .item:focus-visible svg { color: var(--ds-ink); }
   @media (hover: hover) { .c-dropdown-menu .item:hover svg { color: var(--ds-ink); } }
-  .c-dropdown-menu .item:focus-visible { box-shadow: inset 0 0 0 var(--ds-stroke) color-mix(in srgb, var(--ds-info-line) 55%, transparent); }
+  .c-dropdown-menu .item:focus-visible { box-shadow: var(--ds-focus-inset); }
   .c-dropdown-menu .item--danger,
   .c-dropdown-menu .item--danger svg { color: var(--ds-danger-line); }
   .c-dropdown-menu .item--danger:focus-visible { background: var(--ds-danger-fill); color: var(--ds-danger-line); }

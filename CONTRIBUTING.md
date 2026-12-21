@@ -94,7 +94,7 @@ When code is adapted or ported, the upstream license text must be in `LICENSES/`
 - **Social** (`components/social/`): `@preview center`, root `width: min(540px, 100%); aspect-ratio: 4 / 5; container-type: inline-size;`, sizes in `cqi`, so it exports at 1080x1350 by scaling.
 - **Fonts**: `--ds-font-sans`, `--ds-font-display`, `--ds-font-serif` (editorial quotes), `--ds-font-hand` (hand annotations only), `--ds-font-mono`.
 - **Responsive.** Works from 360px wide upward. Test the mobile viewport in the navigator.
-- **Accessible.** Real buttons, labels on inputs, `aria-*` where a widget needs it, visible focus via `var(--ds-focus)`.
+- **Accessible.** Real buttons, labels on inputs, `aria-*` where a widget needs it, visible focus via `outline: 2px solid transparent; box-shadow: var(--ds-focus);`. Never `outline: none` with a shadow: high-contrast mode drops shadows and paints the outline instead. Inside a parent that clips, use `var(--ds-focus-inset)` with `outline-offset: -2px`.
 - **Realistic placeholder copy**, never lorem ipsum.
 
 ## App screens share app-kit

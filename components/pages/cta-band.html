@@ -58,7 +58,7 @@
     text-decoration: none;
     transition: background var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-cta-band .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-on-action) 55%, transparent); }
+  .c-cta-band .btn:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 2px var(--ds-action), 0 0 0 4px var(--ds-on-action); }
   .c-cta-band .btn--inverse { background: var(--ds-on-action); color: var(--ds-action); }
   @media (hover: hover) { .c-cta-band .btn--inverse:hover { background: color-mix(in srgb, var(--ds-on-action) 88%, var(--ds-action)); } }
   .c-cta-band .btn--ghost { color: var(--ds-on-action); border-color: color-mix(in srgb, var(--ds-on-action) 35%, transparent); }

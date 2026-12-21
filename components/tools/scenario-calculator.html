@@ -22,30 +22,30 @@
   .c-scenario-calculator .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2); min-height: 36px; padding: 0 var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-raised); color: var(--ds-ink); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; }
   @media (hover: hover) { .c-scenario-calculator .btn:hover:not(:disabled) { border-color: var(--ds-neutral-line); } }
   .c-scenario-calculator .btn:disabled { color: var(--ds-muted); cursor: not-allowed; opacity: 0.6; }
-  .c-scenario-calculator .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-scenario-calculator .btn.is-danger { border-color: var(--ds-danger-line); background: var(--ds-danger-fill); }
   .c-scenario-calculator .link { padding: var(--ds-space-1) var(--ds-space-2); border: 0; border-radius: var(--ds-radius-sm); background: transparent; color: var(--ds-text); font-size: var(--ds-text-xs); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .c-scenario-calculator .link:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .link:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
 
   .c-scenario-calculator .tabs { display: flex; align-items: flex-end; gap: var(--ds-space-1); overflow-x: auto; scrollbar-width: thin; border-bottom: var(--ds-hairline) solid var(--ds-line); }
   .c-scenario-calculator .tab { flex: none; max-width: 220px; padding: var(--ds-space-3) var(--ds-space-5); border: var(--ds-hairline) solid transparent; border-bottom: 0; border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0; background: transparent; color: var(--ds-muted); font-size: var(--ds-text-sm); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   @media (hover: hover) { .c-scenario-calculator .tab:hover { color: var(--ds-ink); } }
   .c-scenario-calculator .tab[aria-selected="true"] { margin-bottom: -1px; border-color: var(--ds-line); background: var(--ds-raised); color: var(--ds-ink); }
-  .c-scenario-calculator .tab:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .tab:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-scenario-calculator .tab.add { padding: var(--ds-space-3) var(--ds-space-4); color: var(--ds-text); }
 
   .c-scenario-calculator .board { padding: var(--ds-space-5); background: var(--ds-raised); border: var(--ds-hairline) solid var(--ds-line); border-top: 0; border-radius: 0 0 var(--ds-radius-lg) var(--ds-radius-lg); }
   .c-scenario-calculator .tools { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ds-space-4); margin-bottom: var(--ds-space-5); }
   .c-scenario-calculator .lab { display: block; margin-bottom: var(--ds-space-2); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
   .c-scenario-calculator .control { min-height: 40px; padding: 0 var(--ds-space-3); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); color: var(--ds-ink); font-size: var(--ds-text-sm); min-width: 0; }
-  .c-scenario-calculator .control:focus-visible { outline: none; border-color: var(--ds-info-line); box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .control:focus-visible { outline: 2px solid transparent; border-color: var(--ds-info-line); box-shadow: var(--ds-focus); }
   .c-scenario-calculator .name-field .control { width: min(320px, 100%); font-weight: 600; }
 
   .c-scenario-calculator .seg { display: inline-flex; padding: var(--ds-space-1); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-pill); background: var(--ds-panel); }
   .c-scenario-calculator .seg button { height: 32px; padding: 0 var(--ds-space-4); border: 0; border-radius: var(--ds-radius-pill); background: transparent; color: var(--ds-text); font-size: var(--ds-text-sm); font-weight: 600; cursor: pointer; transition: background var(--ds-dur-base) var(--ds-ease), color var(--ds-dur-base) var(--ds-ease); }
   @media (hover: hover) { .c-scenario-calculator .seg button:hover { color: var(--ds-ink); } }
   .c-scenario-calculator .seg button[aria-checked="true"] { background: var(--ds-action); color: var(--ds-on-action); }
-  .c-scenario-calculator .seg button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .seg button:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
 
   .c-scenario-calculator .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-5); }
   .c-scenario-calculator .group { min-width: 0; padding: var(--ds-space-4); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-md); background: var(--ds-surface); }
@@ -63,7 +63,7 @@
   .c-scenario-calculator .cert[data-cert="possible"] { border-color: var(--ds-neutral-line); background: var(--ds-neutral-fill); }
   .c-scenario-calculator .x { width: 36px; height: 36px; border: 0; border-radius: var(--ds-radius-md); background: transparent; color: var(--ds-muted); font-size: var(--ds-text-lg); line-height: 1; cursor: pointer; }
   @media (hover: hover) { .c-scenario-calculator .x:hover { background: var(--ds-danger-fill); color: var(--ds-ink); } }
-  .c-scenario-calculator .x:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-scenario-calculator .x:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-scenario-calculator .empty { margin: 0 0 var(--ds-space-3); font-size: var(--ds-text-sm); color: var(--ds-muted); }
 
   .c-scenario-calculator .totals { position: sticky; top: var(--ds-space-3); z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ds-space-4); margin-bottom: var(--ds-space-5); padding: var(--ds-space-4) var(--ds-space-5); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-surface); box-shadow: var(--ds-shadow-md); }
@@ -86,7 +86,7 @@
   .c-scenario-calculator tbody th { font-weight: 600; color: var(--ds-ink); }
   .c-scenario-calculator tbody tr.is-active { background: var(--ds-highlight-fill); }
   .c-scenario-calculator .pick { display: inline-block; vertical-align: middle; min-height: 24px; line-height: 24px; max-width: 220px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--ds-line); text-underline-offset: 3px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-  .c-scenario-calculator .pick:focus-visible { outline: none; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-sm); }
+  .c-scenario-calculator .pick:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-sm); }
   .c-scenario-calculator .neg { color: var(--ds-danger-line); }
   .c-scenario-calculator td.res { font-weight: 700; color: var(--ds-ink); }
   .c-scenario-calculator td.res.neg { color: var(--ds-ink); }

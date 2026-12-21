@@ -28,7 +28,7 @@
 & svg.i * { vector-effect: non-scaling-stroke; } /* the same line weight at every size */
 & svg.i.flip { scale: var(--x) 1; }
 & .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-& :focus-visible { outline: 2px solid var(--ds-info-line); outline-offset: 2px; box-shadow: none; border-radius: var(--ds-radius-sm); }
+& :focus-visible { outline: 2px solid var(--ds-focus-color); outline-offset: 2px; box-shadow: none; border-radius: var(--ds-radius-sm); }
 & [tabindex="-1"]:focus-visible { outline: none; }
 & .skip { position: absolute; inset-block-start: var(--ds-space-2); inset-inline-start: var(--ds-space-2); z-index: 60; padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-md); background: var(--ds-action); color: var(--ds-on-action); font-weight: 600; transform: translateY(-200%); }
 & .skip:focus { transform: none; }
@@ -224,7 +224,7 @@
 /* layers: menu, tooltip, toast, dialog, sheet */
 & .menu { position: absolute; z-index: 40; min-width: 184px; max-width: 280px; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-1); border: var(--ds-hairline) solid var(--ds-line); border-radius: var(--ds-radius-lg); background: var(--ds-raised); box-shadow: var(--ds-shadow-md); }
 & .menu [role="menuitem"] { display: flex; align-items: center; gap: var(--ds-space-3); width: 100%; min-height: var(--ctl); padding: 6px var(--ds-space-3); border: 0; border-radius: var(--ds-radius-sm); background: none; color: var(--ds-ink); text-align: start; cursor: pointer; }
-& .menu [role="menuitem"]:focus { background: var(--ds-panel); outline: 2px solid var(--ds-info-line); outline-offset: -2px; }
+& .menu [role="menuitem"]:focus { background: var(--ds-panel); outline: 2px solid var(--ds-focus-color); outline-offset: -2px; }
 & .menu hr { margin: var(--ds-space-1) 0; border: 0; border-top: var(--ds-hairline) solid var(--ds-line); }
 & .menu .is-danger svg { color: var(--ds-danger-line); }
 & .tip { position: absolute; z-index: 50; max-width: 240px; padding: 4px 8px; border-radius: var(--ds-radius-sm); background: var(--ds-action); color: var(--ds-on-action); font-size: var(--ds-text-xs); font-weight: 500; pointer-events: none; }
@@ -251,7 +251,7 @@
 & dialog.palette { width: min(560px, calc(100% - 32px)); margin-block-start: min(96px, 10vh); }
 & .palette .find { display: flex; align-items: center; gap: var(--ds-space-3); padding-inline: var(--ds-space-4); border-bottom: var(--ds-hairline) solid var(--ds-line); }
 & .palette .find input { flex: 1; min-width: 0; height: 52px; border: 0; background: none; font-size: var(--ds-text-md); color: var(--ds-ink); outline: none; }
-& .palette .find:focus-within { box-shadow: inset 0 -2px 0 var(--ds-info-line); } /* the input is the only stop here, so the row shows its focus */
+& .palette .find:focus-within { box-shadow: inset 0 -2px 0 var(--ds-focus-color); } /* the input is the only stop here, so the row shows its focus */
 & .palette [role="listbox"] { max-height: 380px; overflow-y: auto; overscroll-behavior: contain; padding: var(--ds-space-2); }
 & .palette [role="group"] > span { display: block; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-1); font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-muted); }
 & .palette [role="option"] { display: flex; align-items: center; gap: var(--ds-space-3); min-height: 40px; padding: 6px var(--ds-space-3); border-radius: var(--ds-radius-sm); color: var(--ds-ink); cursor: pointer; }

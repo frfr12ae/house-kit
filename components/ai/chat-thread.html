@@ -76,7 +76,7 @@
     transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
   }
   @media (hover: hover) { .c-chat-thread .act:hover { background: var(--ds-panel); color: var(--ds-ink); } }
-  .c-chat-thread .act:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-chat-thread .act:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-chat-thread .act svg { width: 16px; height: 16px; }
   .c-chat-thread .act[aria-pressed="true"] { color: var(--ds-ink); background: var(--ds-panel); }
   .c-chat-thread .act.is-done { color: var(--ds-note-line); }

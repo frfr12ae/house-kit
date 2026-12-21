@@ -72,6 +72,7 @@
   .c-agent-best-practices .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-2); padding: var(--ds-space-2) var(--ds-space-3); background: var(--ds-raised); border-bottom: var(--ds-hairline) solid var(--ds-line); font-size: var(--ds-text-sm); }
   .c-agent-best-practices .bar code { color: var(--ds-ink); }
   .c-agent-best-practices .panel pre { margin: 0; border-radius: 0; }
+  .c-agent-best-practices .panel pre:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-agent-best-practices pre {
     margin: var(--ds-space-3) 0 0; padding: var(--ds-space-4);
     max-height: 420px; overflow: auto;
@@ -83,7 +84,7 @@
     .c-agent-best-practices { padding: var(--ds-space-6) var(--ds-space-4); }
     .c-agent-best-practices .steps, .c-agent-best-practices .meta { grid-template-columns: minmax(0, 1fr); }
     .c-agent-best-practices td:first-child { width: 42%; }
-    .c-agent-best-practices .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--ds-space-1); }
+    .c-agent-best-practices .tabs { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px 4px var(--ds-space-1); } /* room for the focus ring */
     .c-agent-best-practices .tab { flex: none; }
   }
 </style>

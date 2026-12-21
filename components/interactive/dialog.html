@@ -30,7 +30,7 @@
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease);
   }
   .c-dialog .btn:active { transform: translateY(1px); }
-  .c-dialog .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-dialog .btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-dialog .btn--filled { background: var(--ds-action); color: var(--ds-on-action); }
   @media (hover: hover) { .c-dialog .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
   .c-dialog .btn--outlined { background: transparent; color: var(--ds-ink); border-color: var(--ds-line); }

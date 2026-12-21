@@ -53,7 +53,7 @@
     transition: background var(--ds-dur-base) var(--ds-ease), color var(--ds-dur-base) var(--ds-ease);
   }
   .c-pricing .cycle button[aria-pressed="true"] { background: var(--ds-action); color: var(--ds-on-action); }
-  .c-pricing .cycle button:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-pricing .cycle button:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-pricing .save {
     padding: 1px var(--ds-space-2);
     border: var(--ds-hairline) solid var(--ds-note-line);
@@ -122,7 +122,7 @@
     text-decoration: none;
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-pricing .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-pricing .btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-pricing .btn--filled { background: var(--ds-action); color: var(--ds-on-action); }
   @media (hover: hover) { .c-pricing .btn--filled:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
   .c-pricing .btn--outlined { background: transparent; color: var(--ds-ink); border-color: var(--ds-line); }

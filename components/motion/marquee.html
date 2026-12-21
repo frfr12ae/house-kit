@@ -22,6 +22,7 @@
     mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
   }
   .c-marquee .row { display: flex; overflow: hidden; }
+  .c-marquee .row:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-marquee .track {
     display: flex;
     flex: none;

@@ -36,7 +36,7 @@
     cursor: pointer;
   }
   @media (hover: hover) { .c-tool-call-card .head:hover { background: var(--ds-panel); } }
-  .c-tool-call-card .head:focus-visible { outline: none; box-shadow: inset var(--ds-focus); }
+  .c-tool-call-card .head:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-tool-call-card .chev { flex: none; width: 16px; height: 16px; color: var(--ds-muted); transition: transform var(--ds-dur-base) var(--ds-ease); }
   .c-tool-call-card .card.is-open .chev { transform: rotate(90deg); }
   .c-tool-call-card .name { font-family: var(--ds-font-mono); font-size: var(--ds-text-sm); font-weight: 600; color: var(--ds-ink); }

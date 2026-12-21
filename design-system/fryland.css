@@ -126,7 +126,7 @@
 .fr-field label { font-size: var(--ds-text-xs); font-weight: 600; color: var(--ds-ink); }
 .fr-input { font: inherit; font-size: var(--ds-text-sm); color: var(--ds-ink); background: var(--ds-surface); border: 1px solid var(--ds-line);
   border-radius: var(--ds-radius-md); padding: 10px 12px; width: 100%; }
-.fr-input:focus { outline: none; border-color: var(--ds-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fr-honey, var(--ds-highlight-line)) 55%, transparent); }
+.fr-input:focus { outline: 2px solid transparent; border-color: var(--ds-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fr-honey, var(--ds-highlight-line)) 55%, transparent); }
 .fr-field small { color: var(--ds-muted); font-size: var(--ds-text-xs); }
 .fr-check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--ds-text-sm); }
 .fr-check input { accent-color: var(--ds-action); width: 16px; height: 16px; }

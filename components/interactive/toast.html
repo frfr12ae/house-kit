@@ -31,7 +31,7 @@
     transition: background var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease);
   }
   @media (hover: hover) { .c-toast .btn:hover { border-color: var(--ds-muted); background: var(--ds-surface); } }
-  .c-toast .btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-toast .btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-toast .dot { width: 8px; height: 8px; border-radius: var(--ds-radius-pill); background: var(--c, var(--ds-muted)); }
 
   .c-toast .stack {
@@ -85,7 +85,7 @@
     cursor: pointer;
   }
   @media (hover: hover) { .c-toast .close:hover { background: var(--ds-panel); color: var(--ds-ink); } }
-  .c-toast .close:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-toast .close:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-toast .close svg { width: 12px; height: 12px; }
   .c-toast .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in srgb, var(--c) 22%, transparent); }
   .c-toast .bar i {

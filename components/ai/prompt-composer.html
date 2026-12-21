@@ -55,7 +55,7 @@
     box-shadow: var(--ds-shadow-md);
     transition: border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-prompt-composer .box:focus-within { border-color: var(--ds-info-line); box-shadow: var(--ds-shadow-md), var(--ds-focus); }
+  .c-prompt-composer .box:has(textarea:focus-visible) { border-color: var(--ds-info-line); box-shadow: var(--ds-shadow-md), var(--ds-focus); outline: 2px solid transparent; }
   .c-prompt-composer textarea {
     display: block;
     width: 100%;
@@ -106,7 +106,7 @@
     transition: background var(--ds-dur-fast) var(--ds-ease), color var(--ds-dur-fast) var(--ds-ease);
   }
   @media (hover: hover) { .c-prompt-composer .icon-btn:hover { background: var(--ds-panel); color: var(--ds-ink); } }
-  .c-prompt-composer .icon-btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-prompt-composer .icon-btn:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-prompt-composer .icon-btn svg { width: 18px; height: 18px; }
   .c-prompt-composer .chip {
     position: relative;
@@ -121,7 +121,7 @@
     font-weight: 600;
   }
   @media (hover: hover) { .c-prompt-composer .chip:hover { border-color: var(--ds-muted); } }
-  .c-prompt-composer .chip:focus-within { box-shadow: var(--ds-focus); }
+  .c-prompt-composer .chip:focus-within { box-shadow: var(--ds-focus); outline: 2px solid transparent; }
   .c-prompt-composer .chip select {
     height: 100%;
     padding: 0 var(--ds-space-6) 0 var(--ds-space-4);
@@ -151,7 +151,7 @@
     transition: transform var(--ds-dur-fast) var(--ds-ease), opacity var(--ds-dur-fast) var(--ds-ease);
   }
   .c-prompt-composer .send:not(:disabled):active { transform: scale(0.94); }
-  .c-prompt-composer .send:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-prompt-composer .send:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-prompt-composer .send:disabled { background: var(--ds-panel); color: var(--ds-muted); cursor: not-allowed; }
   .c-prompt-composer .send svg { width: 16px; height: 16px; }
   .c-prompt-composer .hint { text-align: center; font-size: var(--ds-text-xs); color: var(--ds-muted); }

@@ -70,6 +70,7 @@
   .c-workspace-audit .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-2); padding: var(--ds-space-2) var(--ds-space-3); background: var(--ds-raised); border-bottom: var(--ds-hairline) solid var(--ds-line); font-size: var(--ds-text-sm); }
   .c-workspace-audit .bar code { color: var(--ds-ink); }
   .c-workspace-audit .panel pre { margin: 0; border-radius: 0; }
+  .c-workspace-audit .panel pre:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-workspace-audit pre {
     margin: var(--ds-space-3) 0 0; padding: var(--ds-space-4);
     max-height: 420px; overflow: auto;
@@ -81,7 +82,7 @@
     .c-workspace-audit { padding: var(--ds-space-6) var(--ds-space-4); }
     .c-workspace-audit .steps, .c-workspace-audit .meta { grid-template-columns: minmax(0, 1fr); }
     .c-workspace-audit td:first-child { width: 42%; }
-    .c-workspace-audit .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: var(--ds-space-1); }
+    .c-workspace-audit .tabs { flex-wrap: nowrap; overflow-x: auto; margin: -4px; padding: 4px 4px var(--ds-space-1); } /* room for the focus ring */
     .c-workspace-audit .tab { flex: none; }
   }
 </style>

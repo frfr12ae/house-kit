@@ -106,6 +106,7 @@ function lintPointer(css, file) {
     const sel = stack.pop() || '';
     if (sel.includes(':hover') && !/hover:\s*hover/.test(stack.join(' ')) && !head.includes('/* touch:')) fail(file, `"${sel}" sticks after a tap; wrap it in @media (hover: hover), or say what a tap does in a /* touch: ... */ comment inside the rule`);
     if (/position:\s*(absolute|fixed)/.test(head) && /overflow(-y)?:\s*(auto|scroll)/.test(head) && !head.includes('overscroll-behavior')) fail(file, `"${sel}" is an overlay that scrolls; add overscroll-behavior: contain`);
+    if (sel.includes(':focus') && /box-shadow:\s*(?!none)/.test(head) && /outline:\s*(none|0)\b/.test(head)) fail(file, `"${sel}" loses its focus ring in high-contrast mode, which drops shadows; use outline: 2px solid transparent`);
     head = '';
   }
 }
@@ -220,6 +221,14 @@ for (const [name, css] of Object.entries(themes)) {
     if (!a || !b) { fail(`design-system/themes/${name}.css`, `cannot check ${fg} on ${bg}: use an opaque hex or rgb() colour, or var() of one`); continue; }
     const r = contrast(a, b);
     if (r < 4.5) fail(`design-system/themes/${name}.css`, `${fg} on ${bg} is ${r.toFixed(2)}:1; text needs 4.5:1`);
+  }
+  // The focus ring needs 3:1 on the same grounds (WCAG 1.4.11).
+  const mix = (decl['--ds-focus-color'] || '').match(/^color-mix\(in srgb, var\((--ds-[\w-]+)\) (\d+)%, var\((--ds-[\w-]+)\)\)$/);
+  const ringA = mix ? colour(mix[1]) : colour('--ds-focus-color'), ringB = mix && colour(mix[3]);
+  if (!ringA || (mix && !ringB)) fail(`design-system/themes/${name}.css`, 'cannot check --ds-focus-color: use an opaque colour, var() of one, or color-mix(in srgb, var(--a) N%, var(--b))');
+  else {
+    const ring = mix ? ringA.map((v, i) => (v * mix[2] + ringB[i] * (100 - mix[2])) / 100) : ringA;
+    for (const bg of grounds) { const r = colour(bg) && contrast(ring, colour(bg)); if (r && r < 3) fail(`design-system/themes/${name}.css`, `the focus ring on ${bg} is ${r.toFixed(2)}:1; it needs 3:1`); }
   }
 }
 

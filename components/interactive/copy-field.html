@@ -25,7 +25,7 @@
     background: var(--ds-surface);
     transition: border-color var(--ds-dur-fast) var(--ds-ease), box-shadow var(--ds-dur-fast) var(--ds-ease);
   }
-  .c-copy-field .field:focus-within { border-color: var(--ds-info-line); box-shadow: var(--ds-focus); }
+  .c-copy-field .field:has(.input:focus-visible) { border-color: var(--ds-info-line); box-shadow: var(--ds-focus); outline: 2px solid transparent; }
   .c-copy-field .input {
     flex: 1;
     min-width: 0;
@@ -59,7 +59,7 @@
     transition: background var(--ds-dur-base) var(--ds-ease), color var(--ds-dur-base) var(--ds-ease), border-color var(--ds-dur-base) var(--ds-ease);
   }
   @media (hover: hover) { .c-copy-field .copy:hover { background: color-mix(in srgb, var(--ds-action) 86%, var(--ds-on-action)); } }
-  .c-copy-field .copy:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-copy-field .copy:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-copy-field .copy svg { width: 16px; height: 16px; }
   .c-copy-field .copy .done { display: none; }
   .c-copy-field .copy.is-copied { background: var(--ds-note-fill); border-color: var(--ds-note-line); color: var(--ds-ink); }

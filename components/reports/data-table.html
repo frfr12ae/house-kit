@@ -32,7 +32,7 @@
     border: var(--ds-hairline) solid var(--ds-line);
     border-radius: var(--ds-radius-lg);
   }
-  .c-data-table .scroll:focus-visible { box-shadow: var(--ds-focus); }
+  .c-data-table .scroll:focus-visible { box-shadow: var(--ds-focus-inset); outline: 2px solid transparent; outline-offset: -2px; }
   .c-data-table table { width: 100%; min-width: 680px; border-collapse: separate; border-spacing: 0; font-size: var(--ds-text-sm); }
   .c-data-table th,
   .c-data-table td { padding: var(--ds-space-4) var(--ds-space-5); text-align: left; white-space: nowrap; }
@@ -68,7 +68,7 @@
     cursor: pointer;
   }
   @media (hover: hover) { .c-data-table .sort:hover { color: var(--ds-ink); } }
-  .c-data-table .sort:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+  .c-data-table .sort:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); }
   .c-data-table th.num .sort { flex-direction: row-reverse; }
   .c-data-table .ind { width: 8px; height: 12px; flex: none; }
   .c-data-table .ind path { fill: var(--ds-line); transition: fill var(--ds-dur-fast) var(--ds-ease); }

@@ -62,7 +62,7 @@
   }
   .c-priority-matrix .dot.is-hot { transform: scale(1.18); z-index: 2; }
   @media (hover: hover) { .c-priority-matrix .dot:hover { transform: scale(1.18); z-index: 2; } }
-  .c-priority-matrix .dot:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ds-raised), var(--ds-focus); z-index: 2; }
+  .c-priority-matrix .dot:focus-visible { outline: 2px solid transparent; box-shadow: 0 0 0 3px var(--ds-raised), 0 0 0 5px var(--ds-focus-color); z-index: 2; }
   .c-priority-matrix .q-win-c { --f: var(--ds-highlight-fill); --l: var(--ds-highlight-line); }
   .c-priority-matrix .q-bet-c { --f: var(--ds-info-fill); --l: var(--ds-info-line); }
   .c-priority-matrix .q-fill-c { --f: var(--ds-neutral-fill); --l: var(--ds-neutral-line); }

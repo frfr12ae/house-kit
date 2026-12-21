@@ -42,8 +42,11 @@
   --ds-shadow-md: 0 4px 16px color-mix(in srgb, var(--ds-ink) 8%, transparent), 0 1px 3px color-mix(in srgb, var(--ds-ink) 6%, transparent);
   --ds-shadow-lg: 0 18px 48px color-mix(in srgb, var(--ds-ink) 14%, transparent), 0 2px 6px color-mix(in srgb, var(--ds-ink) 6%, transparent);
 
-  /* focus */
-  --ds-focus: 0 0 0 3px color-mix(in srgb, var(--ds-info-line) 45%, transparent);
+  /* focus: 3:1 or better on every ground in every theme (the build checks it). Pair the shadow with
+     "outline: 2px solid transparent": high-contrast mode drops shadows and paints that outline */
+  --ds-focus-color: color-mix(in srgb, var(--ds-info-line) 80%, var(--ds-ink));
+  --ds-focus: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--ds-focus-color); /* the gap keeps it visible around a dark button */
+  --ds-focus-inset: inset 0 0 0 2px var(--ds-focus-color); /* inside a parent that clips */
 
   /* motion */
   --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);

@@ -73,7 +73,7 @@ code, kbd, pre { font-family: var(--mono); }
   transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
 }
 .search input::placeholder { color: var(--muted); }
-.search input:focus { border-color: var(--blue-line); box-shadow: 0 0 0 3px rgba(111, 163, 214, 0.25); }
+.search input:focus { border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); outline: 2px solid transparent; }
 .search kbd {
   position: absolute; right: 9px; top: 50%; transform: translateY(-50%);
   min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center;

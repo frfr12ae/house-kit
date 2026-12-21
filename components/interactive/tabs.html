@@ -35,7 +35,7 @@
   }
   @media (hover: hover) { .c-tabs .tab:hover { color: var(--ds-ink); background: var(--ds-surface); } }
   .c-tabs .tab[aria-selected="true"] { color: var(--ds-ink); }
-  .c-tabs .tab:focus-visible { outline: none; box-shadow: inset var(--ds-focus); }
+  .c-tabs .tab:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: var(--ds-focus-inset); }
   .c-tabs .ink {
     position: absolute;
     left: 0;
@@ -50,7 +50,7 @@
   .c-tabs .ink.is-ready { transition: transform var(--ds-dur-base) var(--ds-ease), width var(--ds-dur-base) var(--ds-ease); }
   .c-tabs .panel { padding: var(--ds-space-6) var(--ds-space-4); }
   .c-tabs .panel[hidden] { display: none; }
-  .c-tabs .panel:focus-visible { outline: none; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-md); }
+  .c-tabs .panel:focus-visible { outline: 2px solid transparent; box-shadow: var(--ds-focus); border-radius: var(--ds-radius-md); }
   .c-tabs .panel h3 { margin: 0 0 var(--ds-space-2); font-size: var(--ds-text-lg); font-weight: 700; color: var(--ds-ink); }
   .c-tabs .panel p { margin: 0; max-width: 42em; font-size: var(--ds-text-md); line-height: var(--ds-leading-body); }
   .c-tabs .panel.is-in { animation: c-tabs-in var(--ds-dur-base) var(--ds-ease); }
