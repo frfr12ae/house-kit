@@ -44,7 +44,9 @@
   background: var(--ds-action); color: var(--ds-on-action); cursor: pointer; text-decoration: none;
   transition: opacity var(--ds-dur-fast) var(--ds-ease), background var(--ds-dur-fast) var(--ds-ease); }
 .fr-btn:hover { opacity: .88; }
-.fr-btn:focus-visible { outline: 2px solid var(--fr-honey, var(--ds-highlight-line)); outline-offset: 2px; box-shadow: none; }
+/* honey ring with a thin ink line around it: honey alone is 1.45:1 on white. The outline is for high-contrast mode */
+.fr-btn:focus-visible { outline: 2px solid transparent; outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ds-bg), 0 0 0 4px var(--fr-honey, var(--ds-highlight-line)), 0 0 0 5px var(--ds-ink); }
 .fr-btn--secondary { background: var(--ds-surface); color: var(--ds-ink); border-color: var(--ds-line); }
 .fr-btn--secondary:hover { opacity: 1; background: var(--ds-panel); }
 .fr-btn--ghost { background: transparent; color: var(--ds-ink); }
